@@ -29,11 +29,50 @@ jobs:
           npm install
           npx cap add android
 
-      - name: Configure Android Microphone Permissions & MainActivity
+      - name: Configure Signing Keystore, Version & Permissions
         run: |
           python3 - << 'EOF'
-          import os
+          import os, base64, re
 
+          # 1. Chiave di firma permanente (identica ad ogni build per permettere gli aggiornamenti)
+          keystore_b64 = (
+              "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"
+          )
+          with open("android/app/campane-release.p12", "wb") as kf:
+              kf.write(base64.b64decode(keystore_b64))
+
+          # 2. Incremento automatico versionCode e firma in build.gradle
+          run_num = 100 + int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as gf:
+              gradle = gf.read()
+
+          gradle = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", gradle, count=1)
+          gradle = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.0.{run_num}"', gradle, count=1)
+
+          old_bt = "    buildTypes {\n        release {"
+          new_bt = '''    signingConfigs {
+        release {
+            storeFile file("campane-release.p12")
+            storeType "PKCS12"
+            storePassword "campane2026"
+            keyAlias "campanekey"
+            keyPassword "campane2026"
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
+        release {
+            signingConfig signingConfigs.release'''
+          if old_bt in gradle:
+              gradle = gradle.replace(old_bt, new_bt, 1)
+
+          with open(gradle_path, "w", encoding="utf-8") as gf:
+              gf.write(gradle)
+
+          # 3. Permessi microfono in AndroidManifest.xml
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
               manifest = f.read()
@@ -48,6 +87,7 @@ jobs:
           with open(manifest_path, "w", encoding="utf-8") as f:
               f.write(manifest)
 
+          # 4. Richiesta permesso runtime in MainActivity.java
           main_activity_path = "android/app/src/main/java/com/acousticlab/campanetibetane/MainActivity.java"
           os.makedirs(os.path.dirname(main_activity_path), exist_ok=True)
           main_activity_code = '''package com.acousticlab.campanetibetane;
@@ -83,15 +123,15 @@ jobs:
       - name: Sync Capacitor Web Assets
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Build Signed Release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Campane-Tibetane-Lab-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
