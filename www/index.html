@@ -54,8 +54,14 @@
   .tab-btn {
     border: none; background: transparent; color: var(--muted); padding: 9px 6px;
     border-radius: 9px; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   }
   .tab-btn.active { background: var(--accent); color: #0b0f17; }
+  .unsaved-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
+    display: none; flex-shrink: 0;
+  }
+  .tab-btn.active .unsaved-dot { background: #7f1d1d; }
   .view { display: none; }
   .view.active { display: block; }
   .card {
@@ -93,12 +99,37 @@
     background: #0f1521; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
     margin-bottom: 10px; font-size: 12px;
   }
+  .backup-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    border-radius: 9px; padding: 8px 10px; margin-bottom: 10px; font-size: 12px;
+  }
+  .backup-banner.warn {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fde68a;
+  }
+  .backup-banner.ok {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #a7f3d0;
+  }
+  .merge-feedback {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #e0f2fe;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    display: none;
+  }
   .pill {
     display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
     font-weight: 700; font-size: 11.5px; background: #1e293b; color: var(--muted);
   }
   .pill.live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
   .pill.trig { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); }
+  .pill.arch { background: rgba(56,189,248,0.2); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
   .mode-switch {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
@@ -127,8 +158,14 @@
   .form-row {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px;
   }
+  .form-row-3 {
+    display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 8px;
+  }
+  @media (max-width: 540px) {
+    .form-row-3 { grid-template-columns: 1fr; }
+  }
   .form-group { display: flex; flex-direction: column; gap: 4px; }
-  label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
   input, select, textarea {
     background: #0d131f; border: 1px solid var(--border); color: var(--text);
     padding: 8px 10px; border-radius: 8px; font-size: 13px; width: 100%;
@@ -142,11 +179,14 @@
   }
   .tag-f0 { background: rgba(245,158,11,0.2); color: #fbbf24; }
   .tag-f1 { background: rgba(56,189,248,0.2); color: #38bdf8; }
+  .tag-antica { background: rgba(245,158,11,0.22); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+  .tag-nuova { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
   .archive-card {
     background: #0e1420; border: 1px solid var(--border); border-radius: 10px;
     padding: 10px; margin-bottom: 8px;
   }
   .archive-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .archive-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .bar-meter { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
   .bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); width: 0%; transition: width 0.1s; }
   .help-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
@@ -179,6 +219,10 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px;
     background: #0e1420; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border);
   }
+  .inline-link {
+    background: none; border: none; color: var(--accent); font-size: 10.5px; font-weight: 700;
+    cursor: pointer; padding: 0; text-decoration: underline;
+  }
 </style>
 </head>
 <body>
@@ -196,7 +240,10 @@
 
 <div class="tabs">
   <button class="tab-btn active" data-tab="live">1. Misura Live</button>
-  <button class="tab-btn" data-tab="archive">2. Archivio (<span id="archCount">0</span>)</button>
+  <button class="tab-btn" data-tab="archive">
+    <span>2. Archivio (<span id="archCount">0</span>)</span>
+    <span class="unsaved-dot" id="archUnsavedDot" title="Modifiche non ancora esportate in JSON"></span>
+  </button>
   <button class="tab-btn" data-tab="compare">3. Confronto & Radar</button>
 </div>
 
@@ -336,7 +383,7 @@
         <strong id="evalSustainQual">--</strong>
       </div>
       <div class="eval-item">
-        <span>Vocazione Consigliata</span>
+        <span>Vocazione & Vibrazione Stimata</span>
         <strong id="evalVocation">--</strong>
       </div>
     </div>
@@ -440,6 +487,16 @@
         <input type="text" id="saveName" placeholder="Es. Jambati Antica 24cm" />
       </div>
       <div class="form-group">
+        <label>Epoca (Antica / Nuova)</label>
+        <select id="saveAge" onchange="saveSettings()">
+          <option value="Non specificata">-- Non specificata --</option>
+          <option value="Antica">Antica</option>
+          <option value="Nuova">Nuova</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
         <label>Tipo di Campana</label>
         <select id="saveType" onchange="saveSettings()">
           <option value="Jambati">Jambati</option>
@@ -455,15 +512,18 @@
           <option value="Altro">Altro</option>
         </select>
       </div>
+      <div class="form-group">
+        <label>Diametro (cm)</label>
+        <input type="number" id="saveDiameter" placeholder="Es. 22.5" step="0.5" min="4" max="100" oninput="onDiameterInput()" />
+      </div>
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label>Diametro (cm)</label>
-        <input type="number" id="saveDiameter" placeholder="Es. 22.5" step="0.5" min="4" max="100" />
-      </div>
-      <div class="form-group">
-        <label>Livello di Vibrazione (1-5)</label>
-        <select id="saveVib">
+        <label>
+          <span>Livello di Vibrazione (1-5)</span>
+          <span id="autoVibHint" style="color:var(--accent-2);font-weight:600;font-size:10.5px">Auto da misura</span>
+        </label>
+        <select id="saveVib" onchange="onManualVibChange()">
           <option value="1">1 - Leggera / Sottile</option>
           <option value="2">2 - Moderata</option>
           <option value="3" selected>3 - Media / Equilibrata</option>
@@ -471,19 +531,17 @@
           <option value="5">5 - Molto Potente / Somatica</option>
         </select>
       </div>
-    </div>
-    <div class="form-row">
       <div class="form-group">
         <label>Profilo Esecuzione (Batacchio / Appoggio)</label>
         <input type="text" id="saveProfileName" placeholder="Es. Feltro morbido su cuscino" value="Feltro medio - Mano" onchange="saveSettings()" />
       </div>
-      <div class="form-group">
-        <label>Note aggiuntive</label>
-        <input type="text" id="saveNotes" placeholder="Es. Ottima per plesso solare" />
-      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:8px">
+      <label>Note aggiuntive</label>
+      <input type="text" id="saveNotes" placeholder="Es. Ottima per plesso solare" />
     </div>
     <button class="btn btn-accent" style="width:100%" onclick="saveBellToArchive()">Salva Campana nell'Archivio</button>
-    <div class="help-note">Se inserisci lo stesso Nome di una campana già salvata, la misura verrà aggiunta come nuovo profilo esecutivo nella sua scheda.</div>
+    <div class="help-note">Il livello di vibrazione viene stimato automaticamente da frequenza grave f₀, calore timbrico, potenza SNR e sustain (modificabile manualmente in qualsiasi momento).</div>
   </div>
 </div>
 
@@ -492,14 +550,23 @@
   <div class="card">
     <div class="card-title">
       <span>Catalogo Campane Tibetane</span>
-      <div style="display:flex;gap:6px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-sm btn-info" onclick="exportCSV()">Esporta CSV</button>
-        <button class="btn btn-sm" onclick="exportJSON()">Backup JSON</button>
-        <label class="btn btn-sm" style="margin:0;cursor:pointer">Importa JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
+        <button class="btn btn-sm btn-accent" onclick="exportJSON()">Backup JSON</button>
+        <label class="btn btn-sm" style="margin:0;cursor:pointer" title="Unisce i dati del file JSON con l'archivio esistente senza duplicati">Importa JSON (Unisci)<input type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
       </div>
     </div>
-    <div class="form-row">
-      <input type="text" id="searchArch" placeholder="Cerca per nome, nota o tipo..." oninput="renderArchive()" />
+
+    <div id="backupStatusBanner" class="backup-banner ok" style="display:none"></div>
+    <div id="mergeFeedbackBox" class="merge-feedback"></div>
+
+    <div class="form-row-3">
+      <input type="text" id="searchArch" placeholder="Cerca nome, nota, tipo, antica..." oninput="renderArchive()" />
+      <select id="filterAgeArch" onchange="renderArchive()">
+        <option value="all">Epoca: Tutte</option>
+        <option value="Antica">Solo Antiche</option>
+        <option value="Nuova">Solo Nuove</option>
+      </select>
       <select id="sortArch" onchange="renderArchive()">
         <option value="date">Ordina: Più recenti</option>
         <option value="f0">Ordina: Frequenza Base (Hz)</option>
@@ -559,7 +626,7 @@ let demoTimer = null;
 let rafId = null;
 
 let analysisMode = 'strike'; // 'strike' | 'rim'
-let phase = 'idle'; // 'idle' | 'calibrating' | 'armed' | 'measuring' | 'done'
+let phase = 'idle'; // 'idle' | 'calibrating' | 'armed' | 'measuring' | 'done' | 'archived'
 let noiseFloorDb = -72.0;
 let calibSamples = [];
 let calibStart = 0;
@@ -585,10 +652,13 @@ let lockedF0Hz = 0;
 let lockedF1Hz = 0;
 let manualF0Idx = -1;
 let manualF1Idx = -1;
+let userOverrodeVib = false;
 
-// Archivio & Impostazioni
+// Archivio, Impostazioni & Stato Backup
 const STORAGE_KEY = 'tibetan_bells_archive_v3';
 const SETTINGS_KEY = 'tibetan_bells_settings_v1';
+const BACKUP_META_KEY = 'tibetan_bells_backup_meta_v1';
+
 let bellsArchive = [];
 try {
   bellsArchive = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -596,6 +666,189 @@ try {
   bellsArchive = [];
 }
 let binauralRefBell = null;
+
+let backupMeta = {
+  dirtyCount: 0,
+  lastExportTs: null
+};
+try {
+  const savedMeta = JSON.parse(localStorage.getItem(BACKUP_META_KEY) || 'null');
+  if (savedMeta && typeof savedMeta === 'object') {
+    backupMeta.dirtyCount = savedMeta.dirtyCount || 0;
+    backupMeta.lastExportTs = savedMeta.lastExportTs || null;
+  }
+} catch (e) {}
+
+function persistBackupMeta() {
+  try {
+    localStorage.setItem(BACKUP_META_KEY, JSON.stringify(backupMeta));
+  } catch (e) {}
+  updateBackupStatusUI();
+}
+
+function markArchiveDirty(delta = 1) {
+  backupMeta.dirtyCount = (backupMeta.dirtyCount || 0) + Math.max(1, delta);
+  persistBackupMeta();
+}
+
+function markArchiveExported() {
+  backupMeta.dirtyCount = 0;
+  backupMeta.lastExportTs = Date.now();
+  persistBackupMeta();
+}
+
+function updateBackupStatusUI() {
+  const dot = document.getElementById('archUnsavedDot');
+  const banner = document.getElementById('backupStatusBanner');
+  const hasUnsaved = bellsArchive.length > 0 && backupMeta.dirtyCount > 0;
+
+  if (dot) {
+    dot.style.display = hasUnsaved ? 'inline-block' : 'none';
+  }
+  if (!banner) return;
+
+  if (bellsArchive.length === 0) {
+    banner.style.display = 'none';
+    return;
+  }
+
+  banner.style.display = 'flex';
+  if (hasUnsaved) {
+    banner.className = 'backup-banner warn';
+    const lastStr = backupMeta.lastExportTs
+      ? `Ultimo backup: ${new Date(backupMeta.lastExportTs).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
+      : 'Nessun backup JSON ancora esportato';
+    banner.innerHTML = `
+      <div>
+        <strong>Modifiche non ancora esportate (${backupMeta.dirtyCount})</strong><br>
+        <span style="font-size:11px;opacity:0.9">${lastStr}. Esporta il JSON prima di sostituire il file dell'app.</span>
+      </div>
+      <button class="btn btn-sm btn-accent" onclick="exportJSON()">Esporta Ora</button>
+    `;
+  } else {
+    banner.className = 'backup-banner ok';
+    const lastStr = backupMeta.lastExportTs
+      ? new Date(backupMeta.lastExportTs).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+      : 'sincronizzato';
+    banner.innerHTML = `
+      <div>
+        <strong>Archivio protetto</strong> · Tutte le campane risultano esportate nel Backup JSON (${lastStr}).
+      </div>
+    `;
+  }
+}
+
+window.addEventListener('beforeunload', (e) => {
+  saveSettings();
+  if (bellsArchive.length > 0 && backupMeta.dirtyCount > 0) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+window.addEventListener('pagehide', saveSettings);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveSettings();
+});
+
+// ==================== STIMA AUTOMATICA LIVELLO VIBRAZIONE (1-5) ====================
+function estimateVibrationFromData({ f0Hz, warmthScore, snrDb, peakDb, t20, diameter }) {
+  if (!f0Hz || f0Hz <= 0) return { level: 3, score100: 50 };
+
+  let freqFactor = 50;
+  if (f0Hz <= 110) freqFactor = 100;
+  else if (f0Hz <= 160) freqFactor = 85 + ((160 - f0Hz) / 50) * 15;
+  else if (f0Hz <= 240) freqFactor = 62 + ((240 - f0Hz) / 80) * 23;
+  else if (f0Hz <= 380) freqFactor = 35 + ((380 - f0Hz) / 140) * 27;
+  else if (f0Hz <= 600) freqFactor = 15 + ((600 - f0Hz) / 220) * 20;
+  else freqFactor = 10;
+
+  const warmthFactor = Math.max(0, Math.min(100, ((warmthScore ?? 60) - 20) * 1.25));
+
+  const snrNorm = Math.max(0, Math.min(100, (((snrDb ?? 25) - 12) / 42) * 100));
+  const peakNorm = Math.max(0, Math.min(100, (((peakDb ?? -25) + 48) / 38) * 100));
+  const energyFactor = snrNorm * 0.6 + peakNorm * 0.4;
+
+  const sustainFactor = Math.max(0, Math.min(100, ((t20 ?? 8) / 22) * 100));
+
+  let rawScore =
+    freqFactor * 0.42 +
+    warmthFactor * 0.23 +
+    energyFactor * 0.20 +
+    sustainFactor * 0.15;
+
+  if (diameter && diameter > 0) {
+    const diamAdj = Math.max(-6, Math.min(8, (diameter - 20) * 0.35));
+    rawScore += diamAdj;
+  }
+
+  const score100 = Math.max(5, Math.min(99, Math.round(rawScore)));
+  let level = 3;
+  if (score100 < 28) level = 1;
+  else if (score100 < 46) level = 2;
+  else if (score100 < 65) level = 3;
+  else if (score100 < 82) level = 4;
+  else level = 5;
+
+  return { level, score100 };
+}
+
+function updateAutoVibrationUI(vibEst) {
+  const hint = document.getElementById('autoVibHint');
+  const sel = document.getElementById('saveVib');
+  if (!vibEst) {
+    if (hint) hint.textContent = 'Auto da misura';
+    return;
+  }
+  if (!userOverrodeVib) {
+    sel.value = String(vibEst.level);
+    if (hint) {
+      hint.innerHTML = `Auto: <strong>${vibEst.level}/5</strong> (indice ${vibEst.score100}/100)`;
+    }
+  } else {
+    if (hint) {
+      hint.innerHTML = `Manuale · Auto: ${vibEst.level}/5 <button type="button" class="inline-link" onclick="restoreAutoVib()">Ripristina</button>`;
+    }
+  }
+}
+
+function onManualVibChange() {
+  userOverrodeVib = true;
+  if (currentMeasurement && currentMeasurement.autoVibLevel) {
+    updateAutoVibrationUI({
+      level: currentMeasurement.autoVibLevel,
+      score100: currentMeasurement.autoVibScore || 50
+    });
+  } else {
+    const hint = document.getElementById('autoVibHint');
+    if (hint) hint.textContent = 'Impostato manualmente';
+  }
+}
+
+function restoreAutoVib() {
+  userOverrodeVib = false;
+  if (currentMeasurement && currentMeasurement.autoVibLevel) {
+    updateAutoVibrationUI({
+      level: currentMeasurement.autoVibLevel,
+      score100: currentMeasurement.autoVibScore || 50
+    });
+  }
+}
+
+function onDiameterInput() {
+  if (!currentMeasurement || !currentMeasurement.f0Hz) return;
+  const diameter = parseFloat(document.getElementById('saveDiameter').value) || 0;
+  const vibEst = estimateVibrationFromData({
+    f0Hz: currentMeasurement.f0Hz,
+    warmthScore: currentMeasurement.warmthScore,
+    snrDb: currentMeasurement.snrDb,
+    peakDb: currentMeasurement.peakDb,
+    t20: currentMeasurement.t20,
+    diameter
+  });
+  currentMeasurement.autoVibLevel = vibEst.level;
+  currentMeasurement.autoVibScore = vibEst.score100;
+  updateAutoVibrationUI(vibEst);
+}
 
 // ==================== MEMORIZZAZIONE IMPOSTAZIONI ====================
 function saveSettings() {
@@ -611,6 +864,7 @@ function saveSettings() {
       freqRangePreset: document.getElementById('freqRangePreset').value,
       freqMinCustom: document.getElementById('freqMinInput').value,
       freqMaxCustom: document.getElementById('freqMaxInput').value,
+      saveAge: document.getElementById('saveAge').value,
       saveType: document.getElementById('saveType').value,
       saveProfileName: document.getElementById('saveProfileName').value
     };
@@ -631,6 +885,7 @@ function loadSettings() {
     if (cfg.freqRangePreset) document.getElementById('freqRangePreset').value = cfg.freqRangePreset;
     if (cfg.freqMinCustom !== undefined) document.getElementById('freqMinInput').value = cfg.freqMinCustom;
     if (cfg.freqMaxCustom !== undefined) document.getElementById('freqMaxInput').value = cfg.freqMaxCustom;
+    if (cfg.saveAge) document.getElementById('saveAge').value = cfg.saveAge;
     if (cfg.saveType) document.getElementById('saveType').value = cfg.saveType;
     if (cfg.saveProfileName) document.getElementById('saveProfileName').value = cfg.saveProfileName;
     if (cfg.analysisMode) setAnalysisMode(cfg.analysisMode, true);
@@ -641,12 +896,6 @@ function loadSettings() {
     }
   } catch (e) {}
 }
-
-window.addEventListener('beforeunload', saveSettings);
-window.addEventListener('pagehide', saveSettings);
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') saveSettings();
-});
 
 // ==================== SCALA FREQUENZE GRAFICI ====================
 function onFreqPresetChange(skipRedraw = false) {
@@ -682,19 +931,51 @@ function redrawGraphsWithCurrentRange() {
     const { ctx, w, h } = resizeCanvas(c);
     ctx.clearRect(0, 0, w, h);
     drawFreqGrid(ctx, w, h);
+    drawLockedFreqMarkers(ctx, w, h);
+  }
+}
+
+function drawLockedFreqMarkers(ctx, w, h) {
+  const span = Math.max(100, dispMaxHz - dispMinHz);
+  if (lockedF0Hz >= dispMinHz && lockedF0Hz <= dispMaxHz) {
+    const x0 = ((lockedF0Hz - dispMinHz) / span) * w;
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0, h - 16); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(`f₀ ${lockedF0Hz.toFixed(1)}Hz`, Math.min(w - 65, x0 + 4), 13);
+  }
+  if (lockedF1Hz >= dispMinHz && lockedF1Hz <= dispMaxHz) {
+    const x1 = ((lockedF1Hz - dispMinHz) / span) * w;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, h - 16); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(`f₁ ${lockedF1Hz.toFixed(1)}Hz`, Math.min(w - 65, x1 + 4), 25);
   }
 }
 
 // ==================== NAVIGAZIONE TAB ====================
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    if (btn.dataset.tab === 'archive') renderArchive();
-    if (btn.dataset.tab === 'compare') populateCompareSelects();
+function switchToTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tabName);
   });
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.toggle('active', v.id === 'tab-' + tabName);
+  });
+  if (tabName === 'archive') {
+    updateBackupStatusUI();
+    renderArchive();
+  }
+  if (tabName === 'compare') populateCompareSelects();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
 });
 
 function setAnalysisMode(mode, skipSave = false) {
@@ -731,6 +1012,7 @@ function resetMeasurement() {
   lockedF1Hz = 0;
   manualF0Idx = -1;
   manualF1Idx = -1;
+  userOverrodeVib = false;
   integratedWeightSum = 0;
   waterfallRows = [];
   lastFreqData = null;
@@ -761,7 +1043,6 @@ function resetMeasurement() {
   document.getElementById('resCraft').textContent = '--';
   document.getElementById('resCraftSub').textContent = 'Sustain diff.: --';
 
-  // Reset valutazione sintetica
   const evalBadge = document.getElementById('evalGradeBadge');
   evalBadge.className = 'pill';
   evalBadge.textContent = 'In attesa';
@@ -773,6 +1054,7 @@ function resetMeasurement() {
   document.getElementById('evalVocation').textContent = '--';
   document.getElementById('evalSummaryText').textContent = 'Pronta per una nuova misurazione. Colpisci o sfrega la campana.';
 
+  updateAutoVibrationUI(null);
   renderPeaksTable();
 
   ['fftCanvas', 'waterfallCanvas', 'decayCanvas', 'stabilityCanvas'].forEach(id => {
@@ -953,6 +1235,9 @@ function setPhase(newPhase, msg) {
   } else if (newPhase === 'done') {
     badge.className = 'pill live';
     badge.textContent = 'Completata';
+  } else if (newPhase === 'archived') {
+    badge.className = 'pill arch';
+    badge.textContent = 'Archivio';
   } else {
     badge.className = 'pill';
     badge.textContent = 'Pronto';
@@ -1019,6 +1304,7 @@ function beginCapture(now) {
   lockedF1Hz = 0;
   manualF0Idx = -1;
   manualF1Idx = -1;
+  userOverrodeVib = false;
   integratedWeightSum = 0;
   if (analyserNode) {
     peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
@@ -1031,7 +1317,6 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
   const elapsedSec = (now - measureStartTime) / 1000;
   document.getElementById('elapsedLabel').textContent = elapsedSec.toFixed(1) + ' s';
 
-  // Integra lo spettro di potenza lineare saltando i primi 130 ms (transitorio meccanico del batacchio)
   if (!integratedPowerArray || integratedPowerArray.length !== freqData.length) {
     integratedPowerArray = new Float64Array(freqData.length).fill(0);
     integratedWeightSum = 0;
@@ -1045,7 +1330,6 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
     integratedWeightSum += snrWeight;
   }
 
-  // Costruisci lo spettro medio integrato in dB (o usa quello istantaneo nei primissimi 0.13s)
   let refSpectrum = freqData;
   if (integratedWeightSum > 0) {
     const avgDbSpec = new Float32Array(freqData.length);
@@ -1056,7 +1340,6 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
     refSpectrum = avgDbSpec;
   }
 
-  // Aggiorna la lista picchi dall'accumulo integrato ad alta precisione
   if (decayHistory.length === 0 || elapsedSec <= 4.5) {
     detectedPeaks = extractSpectralPeaks(refSpectrum, sampleRate);
     if (manualF0Idx < 0 && manualF1Idx < 0 && detectedPeaks.length > 0) {
@@ -1067,7 +1350,6 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
     renderPeaksTable();
   }
 
-  // Tracking locale sub-bin in finestra stretta (+/- 10 Hz) attorno a f0 e f1 bloccati
   const frameF0 = lockedF0Hz > 0 ? trackNearFrequency(freqData, sampleRate, lockedF0Hz, 10.0) : null;
   const frameF1 = lockedF1Hz > 0 ? trackNearFrequency(freqData, sampleRate, lockedF1Hz, 12.0) : null;
 
@@ -1149,7 +1431,6 @@ function extractSpectralPeaks(spectrum, sampleRate) {
     const v = spectrum[i];
     if (v <= noiseFloorDb + 5.0) continue;
     if (v > spectrum[i - 1] && v >= spectrum[i + 1]) {
-      // Controllo prominenza spettrale locale rispetto alla mediana dei bin circostanti
       const neigh = [];
       const startN = Math.max(1, i - 14);
       const endN = Math.min(spectrum.length - 1, i + 14);
@@ -1173,7 +1454,6 @@ function extractSpectralPeaks(spectrum, sampleRate) {
     }
   }
 
-  // Fusione doppietti di battimento ravvicinati (< 7.5 Hz) tramite centroide energetico
   rawPeaks.sort((a, b) => b.db - a.db);
   const merged = [];
   for (const p of rawPeaks) {
@@ -1198,7 +1478,6 @@ function identifyModalPair(peaks) {
   if (!peaks || peaks.length === 0) return { f0: null, f1: null };
   if (peaks.length === 1) return { f0: peaks[0], f1: null };
 
-  // Compensazione roll-off microfono smartphone sui bassi (solo per punteggio identificazione)
   function perceivedDb(p) {
     let comp = 0;
     if (p.hz < 140) comp = 9.0;
@@ -1223,7 +1502,6 @@ function identifyModalPair(peaks) {
     for (const cand1 of peaks) {
       if (cand1.hz <= cand0.hz + 15.0) continue;
       const ratio = cand1.hz / cand0.hz;
-      // Rapporto modale classico campane tibetane f1/f0 ~ 2.55 - 3.05 (range 2.45 - 3.15)
       if (ratio >= 2.45 && ratio <= 3.15) {
         const dist = Math.abs(ratio - 2.78);
         const b = 14.0 - dist * 18.0 + (perceivedDb(cand1) - maxPdb) * 0.35;
@@ -1240,7 +1518,6 @@ function identifyModalPair(peaks) {
       }
     }
 
-    // Penalizza cand0 se esiste un picco valido più basso di cui cand0 è il primo sovratono
     let subPenalty = 0;
     for (const lower of peaks) {
       if (lower.hz < cand0.hz - 15.0 && perceivedDb(lower) >= maxPdb - 24.0) {
@@ -1296,9 +1573,33 @@ function assignPeakRole(idx, role) {
     lockedF1Hz = detectedPeaks[idx].hz;
   }
   renderPeaksTable();
-  recomputeAllMetrics();
-  drawDecayChart();
-  drawStabilityChart();
+  if (decayHistory.length >= 3) {
+    recomputeAllMetrics();
+    drawDecayChart();
+    drawStabilityChart();
+  } else if (currentMeasurement) {
+    const f0 = getSelectedF0();
+    const f1 = getSelectedF1();
+    if (f0) {
+      currentMeasurement.f0Hz = +f0.hz.toFixed(2);
+      currentMeasurement.f0Note = freqToNoteInfo(f0.hz).label;
+      document.getElementById('resF0').textContent = `${f0.hz.toFixed(2)} Hz`;
+      document.getElementById('resF0Note').textContent = currentMeasurement.f0Note;
+    }
+    if (f1) {
+      currentMeasurement.f1Hz = +f1.hz.toFixed(2);
+      currentMeasurement.f1Note = freqToNoteInfo(f1.hz).label;
+      document.getElementById('resF1').textContent = `${f1.hz.toFixed(2)} Hz`;
+      document.getElementById('resF1Note').textContent = currentMeasurement.f1Note;
+    }
+    if (currentMeasurement.f0Hz > 0 && currentMeasurement.f1Hz > 0) {
+      const r = currentMeasurement.f1Hz / currentMeasurement.f0Hz;
+      currentMeasurement.modalRatio = +r.toFixed(2);
+      document.getElementById('evalModalRatio').textContent = `Rapporto f₁/f₀: ${r.toFixed(2)}×`;
+    }
+    onDiameterInput();
+    redrawGraphsWithCurrentRange();
+  }
 }
 
 function renderPeaksTable() {
@@ -1341,13 +1642,34 @@ function trimmedMedian(arr) {
   return sliced.length % 2 !== 0 ? sliced[mid] : (sliced[mid - 1] + sliced[mid]) / 2;
 }
 
+function getRegisterAndVocation(f0Hz, f0NoteLabel) {
+  let registerText = 'Medio (Equilibrio)';
+  let vocationText = 'Rilassamento generale e armonizzazione';
+  if (f0Hz > 0 && f0Hz < 130) {
+    registerText = `Sub-Basso Somatico (${f0NoteLabel})`;
+    vocationText = 'Lavoro corporeo profondo, radicamento e chiusura';
+  } else if (f0Hz >= 130 && f0Hz < 225) {
+    registerText = `Basso Avvolgente (${f0NoteLabel})`;
+    vocationText = 'Radicamento, plesso/addome e rilascio tensioni';
+  } else if (f0Hz >= 225 && f0Hz < 420) {
+    registerText = `Medio Armonico (${f0NoteLabel})`;
+    vocationText = 'Area cuore, bilanciamento e ascolto contemplativo';
+  } else if (f0Hz >= 420 && f0Hz < 720) {
+    registerText = `Medio-Acuto (${f0NoteLabel})`;
+    vocationText = 'Chiarezza mentale, gola/fronte e transizioni';
+  } else if (f0Hz >= 720) {
+    registerText = `Acuto Cristallino (${f0NoteLabel})`;
+    vocationText = 'Pulizia aurica, apertura sessione e focus';
+  }
+  return { registerText, vocationText };
+}
+
 function recomputeAllMetrics() {
   if (decayHistory.length < 3) return;
 
   const f0Peak = getSelectedF0();
   const f1Peak = getSelectedF1();
 
-  // Combina il picco dello spettro integrato con la mediana robusta del tracking temporale
   const sustainFrames = decayHistory.filter(d => d.t >= 0.25 && d.db > noiseFloorDb + 4);
   const analysisFrames = sustainFrames.length >= 4 ? sustainFrames : decayHistory;
 
@@ -1475,7 +1797,6 @@ function recomputeAllMetrics() {
     craftSub = `Innesco: ${onsetSec.toFixed(2)}s | Anti-Chatter`;
   }
 
-  // ==================== CALCOLO VALUTAZIONE SINTETICA ====================
   const modalRatio = (f0Hz > 0 && f1Hz > 0) ? (f1Hz / f0Hz) : 0;
   let ratioDesc = '--';
   let ratioScore = 75;
@@ -1495,27 +1816,19 @@ function recomputeAllMetrics() {
     }
   }
 
-  // Registro e vocazione d'uso in base a f0
-  let registerText = 'Medio (Equilibrio)';
-  let vocationText = 'Rilassamento generale e armonizzazione';
-  if (f0Hz > 0 && f0Hz < 130) {
-    registerText = `Sub-Basso Somatico (${f0Note.label})`;
-    vocationText = 'Lavoro corporeo profondo, radicamento e chiusura';
-  } else if (f0Hz >= 130 && f0Hz < 225) {
-    registerText = `Basso Avvolgente (${f0Note.label})`;
-    vocationText = 'Radicamento, plesso/addome e rilascio tensioni';
-  } else if (f0Hz >= 225 && f0Hz < 420) {
-    registerText = `Medio Armonico (${f0Note.label})`;
-    vocationText = 'Area cuore, bilanciamento e ascolto contemplativo';
-  } else if (f0Hz >= 420 && f0Hz < 720) {
-    registerText = `Medio-Acuto (${f0Note.label})`;
-    vocationText = 'Chiarezza mentale, gola/fronte e transizioni';
-  } else if (f0Hz >= 720) {
-    registerText = `Acuto Cristallino (${f0Note.label})`;
-    vocationText = 'Pulizia aurica, apertura sessione e focus';
-  }
+  const { registerText, vocationText } = getRegisterAndVocation(f0Hz, f0Note.label);
 
-  // Sustain normalizzato sul registro (campane gravi durano naturalmente più delle acute)
+  const diameterVal = parseFloat(document.getElementById('saveDiameter').value) || 0;
+  const vibEst = estimateVibrationFromData({
+    f0Hz,
+    warmthScore,
+    snrDb,
+    peakDb,
+    t20,
+    diameter: diameterVal
+  });
+  updateAutoVibrationUI(vibEst);
+
   const expectedT20 = f0Hz > 0 ? Math.max(4.5, Math.min(24.0, 3200 / f0Hz)) : 12.0;
   const sustainRatio = t20 / expectedT20;
   const sustainScore = Math.max(30, Math.min(100, Math.round(65 + (sustainRatio - 0.75) * 45)));
@@ -1528,7 +1841,6 @@ function recomputeAllMetrics() {
     sustainQualText = `Canto continuo (${totalDur.toFixed(1)}s) | Purezza ${rimPurityPct}%`;
   }
 
-  // Timbro & Battimenti sintetici
   let beatDescShort = 'suono fermo e puro';
   if (beatDepthDb > 2.5 && beatFreqHz >= 0.4 && beatFreqHz <= 3.2) {
     beatDescShort = `pulsazione lenta (${beatFreqHz.toFixed(1)} Hz)`;
@@ -1537,7 +1849,6 @@ function recomputeAllMetrics() {
   }
   const timbreBeatText = `${warmthScore >= 65 ? 'Calda' : (warmthScore >= 45 ? 'Equilibrata' : 'Brillante')}, ${beatDescShort}`;
 
-  // Punteggio globale ponderato (0-100)
   const snrScore = Math.max(40, Math.min(100, Math.round(45 + snrDb * 1.1)));
   const qualityScore = Math.max(35, Math.min(99, Math.round(
     globalStabilityPct * 0.34 +
@@ -1555,10 +1866,9 @@ function recomputeAllMetrics() {
     `Campana ${gradeLabel.toLowerCase()} (${qualityScore}/100) con fondamentale a ${f0Hz.toFixed(2)} Hz (${f0Note.label}) ` +
     `e sovratono a ${f1Hz > 0 ? f1Hz.toFixed(2) + ' Hz' : 'n.d.'}. ` +
     `Presenta voce ${warmthScore >= 65 ? 'calda e profonda' : (warmthScore >= 45 ? 'equilibrata' : 'brillante e nitida')}, ` +
-    `stabilità del ${globalStabilityPct}% con ${beatDescShort} e ${analysisMode === 'strike' ? 'un decadimento T₂₀ di ' + t20.toFixed(1) + ' s' : 'un canto continuo pulito'}. ` +
+    `stabilità del ${globalStabilityPct}% con ${beatDescShort}, vibrazione stimata ${vibEst.level}/5 e ${analysisMode === 'strike' ? 'un decadimento T₂₀ di ' + t20.toFixed(1) + ' s' : 'un canto continuo pulito'}. ` +
     `Indicata per: ${vocationText.toLowerCase()}.`;
 
-  // Aggiorna DOM Parametri
   document.getElementById('resF0').textContent = f0Hz > 0 ? `${f0Hz.toFixed(2)} Hz` : '-- Hz';
   document.getElementById('resF0Note').textContent = f0Note.label;
   document.getElementById('resF1').textContent = f1Hz > 0 ? `${f1Hz.toFixed(2)} Hz` : '-- Hz';
@@ -1592,7 +1902,6 @@ function recomputeAllMetrics() {
   document.getElementById('resCraft').textContent = craftLabel;
   document.getElementById('resCraftSub').textContent = craftSub;
 
-  // Aggiorna DOM Valutazione Sintetica
   const evalBadge = document.getElementById('evalGradeBadge');
   evalBadge.className = 'pill live';
   evalBadge.textContent = `${gradeLabel} (${qualityScore}/100)`;
@@ -1601,7 +1910,7 @@ function recomputeAllMetrics() {
   document.getElementById('evalRegister').textContent = registerText;
   document.getElementById('evalTimbreBeat').textContent = timbreBeatText;
   document.getElementById('evalSustainQual').textContent = sustainQualText;
-  document.getElementById('evalVocation').textContent = vocationText;
+  document.getElementById('evalVocation').textContent = `Vib. ${vibEst.level}/5 · ${vocationText}`;
   document.getElementById('evalSummaryText').textContent = summaryNarrative;
 
   currentMeasurement = {
@@ -1626,6 +1935,8 @@ function recomputeAllMetrics() {
     centroidHz: Math.round(centroidHz),
     rimPurityPct,
     craftLabel,
+    autoVibLevel: vibEst.level,
+    autoVibScore: vibEst.score100,
     qualityScore,
     gradeLabel,
     vocationText,
@@ -1656,6 +1967,7 @@ function startDemo(mode) {
   lockedF1Hz = 0;
   manualF0Idx = -1;
   manualF1Idx = -1;
+  userOverrodeVib = false;
 
   const baseF0 = mode === 'strike' ? 174.20 : 174.60;
   const baseF1 = mode === 'strike' ? 492.40 : 494.10;
@@ -1818,30 +2130,8 @@ function drawSpectrum(freqData, sampleRate) {
   const maxBin = Math.min(freqData.length - 1, Math.ceil((dispMaxHz / nyquist) * freqData.length));
 
   drawFreqGrid(ctx, w, h);
+  drawLockedFreqMarkers(ctx, w, h);
 
-  // Evidenzia f0 e f1 rilevati sul grafico
-  if (lockedF0Hz >= dispMinHz && lockedF0Hz <= dispMaxHz) {
-    const x0 = ((lockedF0Hz - dispMinHz) / span) * w;
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0, h - 16); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.fillText(`f₀ ${lockedF0Hz.toFixed(1)}Hz`, Math.min(w - 65, x0 + 4), 13);
-  }
-  if (lockedF1Hz >= dispMinHz && lockedF1Hz <= dispMaxHz) {
-    const x1 = ((lockedF1Hz - dispMinHz) / span) * w;
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, h - 16); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.fillText(`f₁ ${lockedF1Hz.toFixed(1)}Hz`, Math.min(w - 65, x1 + 4), 25);
-  }
-
-  // Linea riferimento binaurale
   if (binauralRefBell) {
     const p = binauralRefBell.profiles[0];
     if (p.f0Hz >= dispMinHz && p.f0Hz <= dispMaxHz) {
@@ -1855,7 +2145,6 @@ function drawSpectrum(freqData, sampleRate) {
     }
   }
 
-  // Curva Peak Hold (Ambra)
   if (peakHoldArray && peakHoldArray.length === freqData.length) {
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
     ctx.lineWidth = 1.3;
@@ -1871,7 +2160,6 @@ function drawSpectrum(freqData, sampleRate) {
     ctx.stroke();
   }
 
-  // Curva Live FFT (Ciano)
   ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -1950,12 +2238,14 @@ function drawDecayChart() {
       }
     });
 
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(toX(0.35), toY(currentMeasurement.slope * 0.35 + currentMeasurement.intercept));
-    ctx.lineTo(toX(maxT), toY(currentMeasurement.slope * maxT + currentMeasurement.intercept));
-    ctx.stroke();
+    if (typeof currentMeasurement.slope === 'number' && typeof currentMeasurement.intercept === 'number') {
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(toX(0.35), toY(currentMeasurement.slope * 0.35 + currentMeasurement.intercept));
+      ctx.lineTo(toX(maxT), toY(currentMeasurement.slope * maxT + currentMeasurement.intercept));
+      ctx.stroke();
+    }
   }
 
   ctx.strokeStyle = '#f59e0b';
@@ -1998,15 +2288,17 @@ function drawStabilityChart() {
   ctx.font = '10px sans-serif';
   ctx.fillText('Δ Intonazione f₀ (cents)', 6, 12);
 
-  ctx.strokeStyle = '#a855f7';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  decayHistory.forEach((d, i) => {
-    const res = Math.max(-8, Math.min(8, d.db - (currentMeasurement.slope * d.t + currentMeasurement.intercept)));
-    const y = halfH + (halfH / 2) - (res / 8) * (halfH / 2 - 6);
-    if (i === 0) ctx.moveTo(toX(d.t), y); else ctx.lineTo(toX(d.t), y);
-  });
-  ctx.stroke();
+  if (typeof currentMeasurement.slope === 'number' && typeof currentMeasurement.intercept === 'number') {
+    ctx.strokeStyle = '#a855f7';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    decayHistory.forEach((d, i) => {
+      const res = Math.max(-8, Math.min(8, d.db - (currentMeasurement.slope * d.t + currentMeasurement.intercept)));
+      const y = halfH + (halfH / 2) - (res / 8) * (halfH / 2 - 6);
+      if (i === 0) ctx.moveTo(toX(d.t), y); else ctx.lineTo(toX(d.t), y);
+    });
+    ctx.stroke();
+  }
   ctx.fillStyle = '#c084fc';
   ctx.fillText('Battimenti Wah-Wah ΔdB', 6, halfH + 12);
 }
@@ -2018,14 +2310,14 @@ function updateBinauralTarget() {
   binauralRefBell = bellsArchive.find(b => b.id === id) || null;
   if (!binauralRefBell) {
     box.style.display = 'none';
-    if (lastFreqData) drawSpectrum(lastFreqData, lastSampleRate);
+    redrawGraphsWithCurrentRange();
     return;
   }
   box.style.display = 'block';
   const refP = binauralRefBell.profiles[0];
   if (!currentMeasurement || !currentMeasurement.f0Hz) {
     box.innerHTML = `Riferimento: <strong>${binauralRefBell.name}</strong> (f₀ = ${refP.f0Hz} Hz). Suona una seconda campana per calcolare il battimento binaurale.`;
-    if (lastFreqData) drawSpectrum(lastFreqData, lastSampleRate);
+    redrawGraphsWithCurrentRange();
     return;
   }
   const diff = Math.abs(currentMeasurement.f0Hz - refP.f0Hz);
@@ -2037,10 +2329,10 @@ function updateBinauralTarget() {
 
   box.innerHTML = `Confronto con <strong>${binauralRefBell.name}</strong> (${refP.f0Hz} Hz) vs Live (${currentMeasurement.f0Hz} Hz):<br>
   Differenza Binaurale <strong>Δf = ${diff.toFixed(2)} Hz</strong> → <span style="color:#38bdf8;font-weight:700">${wave}</span>`;
-  if (lastFreqData) drawSpectrum(lastFreqData, lastSampleRate);
+  redrawGraphsWithCurrentRange();
 }
 
-// ==================== ARCHIVIO MULTI-PROFILO ====================
+// ==================== ARCHIVIO MULTI-PROFILO & CARICAMENTO ====================
 function saveBellToArchive() {
   if (!currentMeasurement || !currentMeasurement.f0Hz) {
     notifyUser('Esegui prima una misurazione o avvia una Demo.', true);
@@ -2051,6 +2343,7 @@ function saveBellToArchive() {
     notifyUser('Inserisci il Nome della campana prima di salvare.', true);
     return;
   }
+  const age = document.getElementById('saveAge').value || 'Non specificata';
   const type = document.getElementById('saveType').value;
   const diameter = parseFloat(document.getElementById('saveDiameter').value) || 0;
   const vibration = parseInt(document.getElementById('saveVib').value, 10) || 3;
@@ -2058,7 +2351,7 @@ function saveBellToArchive() {
   const notes = document.getElementById('saveNotes').value.trim();
 
   const profileEntry = {
-    profileId: 'p_' + Date.now(),
+    profileId: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
     profileName,
     notes,
     date: new Date().toLocaleDateString('it-IT'),
@@ -2067,6 +2360,7 @@ function saveBellToArchive() {
 
   const existing = bellsArchive.find(b => b.name.toLowerCase() === name.toLowerCase());
   if (existing) {
+    existing.age = age;
     existing.type = type;
     if (diameter > 0) existing.diameter = diameter;
     existing.vibration = vibration;
@@ -2074,8 +2368,9 @@ function saveBellToArchive() {
     existing.profiles.unshift(profileEntry);
   } else {
     bellsArchive.unshift({
-      id: 'bell_' + Date.now(),
+      id: 'bell_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
       name,
+      age,
       type,
       diameter,
       vibration,
@@ -2085,12 +2380,162 @@ function saveBellToArchive() {
   }
 
   persistArchive();
+  markArchiveDirty(1);
   saveSettings();
-  notifyUser(`Campana "${name}" salvata con successo nell'archivio!`, false);
+  notifyUser(`Campana "${name}" salvata nell'archivio (ricorda di esportare il Backup JSON).`, false);
+}
+
+function loadBellFromArchive(bellId, profileIdx = 0) {
+  const bell = bellsArchive.find(b => b.id === bellId);
+  if (!bell || !bell.profiles || bell.profiles.length === 0) {
+    notifyUser('Scheda campana non trovata.', true);
+    return;
+  }
+  const pr = bell.profiles[profileIdx] || bell.profiles[0];
+
+  if (isMicRunning) stopMic();
+  stopDemo();
+
+  const mode = pr.mode || 'strike';
+  setAnalysisMode(mode, true);
+
+  decayHistory = [];
+  waterfallRows = [];
+  lastFreqData = null;
+  manualF0Idx = -1;
+  manualF1Idx = -1;
+  userOverrodeVib = true;
+  lockedF0Hz = pr.f0Hz || 0;
+  lockedF1Hz = pr.f1Hz || 0;
+  currentMeasurement = { ...pr };
+
+  document.getElementById('elapsedLabel').textContent = `${(pr.totalDur || 0).toFixed(1)} s`;
+  document.getElementById('resF0').textContent = pr.f0Hz > 0 ? `${pr.f0Hz.toFixed(2)} Hz` : '-- Hz';
+  document.getElementById('resF0Note').textContent = pr.f0Note || freqToNoteInfo(pr.f0Hz).label;
+  document.getElementById('resF1').textContent = pr.f1Hz > 0 ? `${pr.f1Hz.toFixed(2)} Hz` : '-- Hz';
+  document.getElementById('resF1Note').textContent = pr.f1Note || freqToNoteInfo(pr.f1Hz).label;
+  document.getElementById('resPower').textContent = `${(pr.peakDb ?? -24).toFixed(1)} dBFS`;
+  document.getElementById('resSnr').textContent = `SNR: +${(pr.snrDb ?? 0).toFixed(1)} dB`;
+
+  if (mode === 'strike') {
+    document.getElementById('resSustain').textContent = `${(pr.t20 || 0).toFixed(1)} s`;
+    document.getElementById('resDurTot').textContent = `Tot: ${(pr.totalDur || 0).toFixed(1)}s | T₃₀: ${(pr.t30 || 0).toFixed(1)}s`;
+  } else {
+    document.getElementById('resSustain').textContent = `Canto continuo`;
+    document.getElementById('resDurTot').textContent = `Durata canto: ${(pr.totalDur || 0).toFixed(1)}s`;
+  }
+
+  const modalRatio = pr.modalRatio || ((pr.f0Hz > 0 && pr.f1Hz > 0) ? +(pr.f1Hz / pr.f0Hz).toFixed(2) : 0);
+  let ratioDesc = '--';
+  if (modalRatio > 0) {
+    if (modalRatio >= 2.55 && modalRatio <= 3.05) ratioDesc = `${modalRatio.toFixed(2)}× (Armonia classica tibetana)`;
+    else if (modalRatio >= 1.92 && modalRatio <= 2.08) ratioDesc = `${modalRatio.toFixed(2)}× (Ottava pura)`;
+    else if (modalRatio >= 2.30 && modalRatio <= 3.30) ratioDesc = `${modalRatio.toFixed(2)}× (Sovratono aperto)`;
+    else ratioDesc = `${modalRatio.toFixed(2)}× (Parziale complesso)`;
+  }
+
+  const { registerText, vocationText } = getRegisterAndVocation(pr.f0Hz || 0, pr.f0Note || '--');
+  const wScore = pr.warmthScore ?? 65;
+  const timbreBeatText = `${wScore >= 65 ? 'Calda' : (wScore >= 45 ? 'Equilibrata' : 'Brillante')}, battimenti ${(pr.beatFreqHz ?? 0).toFixed(1)} Hz`;
+  const sustainQualText = mode === 'rim'
+    ? `Canto continuo (${(pr.totalDur || 0).toFixed(1)}s) | Purezza ${pr.rimPurityPct ?? 100}%`
+    : `T₂₀ ${(pr.t20 || 0).toFixed(1)}s (Tot ${(pr.totalDur || 0).toFixed(1)}s)`;
+
+  const evalBadge = document.getElementById('evalGradeBadge');
+  evalBadge.className = 'pill live';
+  evalBadge.textContent = pr.qualityScore ? `${pr.gradeLabel} (${pr.qualityScore}/100)` : 'Scheda Archiviata';
+  document.getElementById('evalScoreNum').textContent = pr.qualityScore || '--';
+  document.getElementById('evalModalRatio').textContent = `Rapporto f₁/f₀: ${ratioDesc}`;
+  document.getElementById('evalRegister').textContent = registerText;
+  document.getElementById('evalTimbreBeat').textContent = timbreBeatText;
+  document.getElementById('evalSustainQual').textContent = sustainQualText;
+  document.getElementById('evalVocation').textContent = `Vib. ${bell.vibration || 3}/5 · ${pr.vocationText || vocationText}`;
+  document.getElementById('evalSummaryText').textContent =
+    pr.summaryNarrative || `Scheda caricata dall'archivio: ${bell.name} (${pr.profileName} - ${pr.date}).`;
+
+  document.getElementById('resStabScore').textContent = `${pr.stabilityPct ?? '--'}%`;
+  document.getElementById('resStabPitch').textContent = `Intonazione σ: ${(pr.pitchStdCents ?? 0).toFixed(2)} cents`;
+  const stabBadge = document.getElementById('stabBadge');
+  stabBadge.className = 'pill live';
+  stabBadge.textContent = pr.stabProfile || '--';
+
+  document.getElementById('resBeatHz').textContent = `${(pr.beatFreqHz ?? 0).toFixed(2)} Hz`;
+  document.getElementById('resBeatDepth').textContent = `Profondità: ${(pr.beatDepthDb ?? 0).toFixed(1)} dB`;
+
+  const timbreLabel = wScore >= 68 ? `Calda (${wScore}%)` : (wScore >= 45 ? `Equilibrata (${wScore}%)` : `Brillante (${wScore}%)`);
+  document.getElementById('resWarmth').textContent = timbreLabel;
+  document.getElementById('resCentroid').textContent = `Centroide: ${pr.centroidHz || '--'} Hz`;
+
+  document.getElementById('resCraft').textContent = pr.craftLabel || '--';
+  document.getElementById('resCraftSub').textContent = `Profilo: ${pr.profileName} (${pr.date})`;
+
+  detectedPeaks = [];
+  const baseDb = pr.peakDb ?? -20;
+  if (pr.f0Hz > 0) {
+    detectedPeaks.push({ hz: pr.f0Hz, db: baseDb, prom: 15 });
+  }
+  if (pr.f1Hz > 0) {
+    const estF1Db = baseDb - ((wScore - 62) / 2.2);
+    detectedPeaks.push({ hz: pr.f1Hz, db: +estF1Db.toFixed(1), prom: 12 });
+  }
+  renderPeaksTable();
+
+  if (pr.totalDur > 0 && typeof pr.slope === 'number' && typeof pr.intercept === 'number') {
+    const steps = 40;
+    const dt = pr.totalDur / steps;
+    const bFreq = pr.beatFreqHz || 0;
+    const bAmp = (pr.beatDepthDb || 0) * 0.45;
+    for (let i = 0; i <= steps; i++) {
+      const t = i * dt;
+      const trend = pr.slope * t + pr.intercept;
+      const osc = bAmp * Math.sin(2 * Math.PI * bFreq * t);
+      decayHistory.push({
+        t,
+        db: trend + osc,
+        f0: pr.f0Hz || 0,
+        f0Db: trend + osc,
+        f1: pr.f1Hz || 0,
+        f1Db: trend - 8,
+        hfRatio: 0.01
+      });
+    }
+  }
+
+  document.getElementById('saveName').value = bell.name || '';
+  const ageSel = document.getElementById('saveAge');
+  ageSel.value = bell.age && [...ageSel.options].some(o => o.value === bell.age) ? bell.age : 'Non specificata';
+
+  const typeSel = document.getElementById('saveType');
+  if ([...typeSel.options].some(o => o.value === bell.type)) {
+    typeSel.value = bell.type;
+  }
+  document.getElementById('saveDiameter').value = bell.diameter > 0 ? bell.diameter : '';
+  document.getElementById('saveVib').value = String(bell.vibration || 3);
+  const vibHint = document.getElementById('autoVibHint');
+  if (vibHint) {
+    vibHint.textContent = pr.autoVibLevel ? `Salvato: ${bell.vibration || 3}/5 (Auto: ${pr.autoVibLevel}/5)` : `Salvato: ${bell.vibration || 3}/5`;
+  }
+  document.getElementById('saveProfileName').value = pr.profileName || 'Feltro medio - Mano';
+  document.getElementById('saveNotes').value = pr.notes || '';
+
+  switchToTab('live');
+  redrawGraphsWithCurrentRange();
+  const wf = document.getElementById('waterfallCanvas');
+  if (wf) {
+    const { ctx, w, h } = resizeCanvas(wf);
+    ctx.clearRect(0, 0, w, h);
+  }
+  drawDecayChart();
+  drawStabilityChart();
+  updateBinauralTarget();
+
+  setPhase('archived', `Caricata "${bell.name}" (${pr.profileName} · ${pr.date})`);
 }
 
 function persistArchive() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(bellsArchive));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bellsArchive));
+  } catch (e) {}
   document.getElementById('archCount').textContent = bellsArchive.length;
   refreshBinauralSelect();
 }
@@ -2107,15 +2552,25 @@ function deleteBell(id) {
   if (!confirm("Eliminare questa campana dall'archivio?")) return;
   bellsArchive = bellsArchive.filter(b => b.id !== id);
   persistArchive();
+  markArchiveDirty(1);
   renderArchive();
 }
 
 function renderArchive() {
   const q = (document.getElementById('searchArch').value || '').toLowerCase();
+  const filterAge = document.getElementById('filterAgeArch').value || 'all';
   const sortBy = document.getElementById('sortArch').value;
+
   let list = bellsArchive.filter(b => {
     const p = b.profiles[0];
-    return b.name.toLowerCase().includes(q) || b.type.toLowerCase().includes(q) || (p.f0Note || '').toLowerCase().includes(q);
+    const bellAge = b.age || 'Non specificata';
+    if (filterAge !== 'all' && bellAge !== filterAge) return false;
+    return (
+      b.name.toLowerCase().includes(q) ||
+      b.type.toLowerCase().includes(q) ||
+      bellAge.toLowerCase().includes(q) ||
+      (p.f0Note || '').toLowerCase().includes(q)
+    );
   });
 
   list.sort((a, b) => {
@@ -2130,16 +2585,23 @@ function renderArchive() {
 
   const container = document.getElementById('archiveList');
   if (list.length === 0) {
-    container.innerHTML = '<p style="color:var(--muted)">Nessuna campana archiviata.</p>';
+    container.innerHTML = '<p style="color:var(--muted)">Nessuna campana archiviata corrispondente ai filtri.</p>';
     return;
   }
 
   container.innerHTML = list.map(b => {
-    const profilesHtml = b.profiles.map(pr => `
+    const ageBadge = b.age === 'Antica'
+      ? `<span class="tag tag-antica">Antica</span>`
+      : (b.age === 'Nuova' ? `<span class="tag tag-nuova">Nuova</span>` : '');
+
+    const profilesHtml = b.profiles.map((pr, prIdx) => `
       <div style="background:#131a27;border:1px solid #263248;border-radius:7px;padding:7px 9px;margin-top:6px;font-size:11.5px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
           <strong>${pr.profileName} (${pr.mode === 'rim' ? 'Sfregamento' : 'Percussione'})</strong>
-          <span style="color:var(--accent);font-weight:700">${pr.qualityScore ? pr.gradeLabel + ' ' + pr.qualityScore + '/100' : pr.date}</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="color:var(--accent);font-weight:700">${pr.qualityScore ? pr.gradeLabel + ' ' + pr.qualityScore + '/100' : pr.date}</span>
+            ${b.profiles.length > 1 ? `<button class="btn btn-sm" style="padding:2px 6px;font-size:10.5px" onclick="loadBellFromArchive('${b.id}', ${prIdx})">Carica</button>` : ''}
+          </div>
         </div>
         <div style="margin-top:3px;color:#cbd5e1">
           f₀: <strong>${pr.f0Hz} Hz</strong> (${pr.f0Note}) | f₁: <strong>${pr.f1Hz} Hz</strong> (${pr.f1Note})<br>
@@ -2154,23 +2616,29 @@ function renderArchive() {
     return `<div class="archive-card">
       <div class="archive-head">
         <div>
-          <strong style="font-size:15px;color:var(--accent)">${b.name}</strong>
-          <div style="font-size:12px;color:var(--muted)">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <strong style="font-size:15px;color:var(--accent)">${b.name}</strong>
+            ${ageBadge}
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">
             Tipo: <strong>${b.type}</strong> | Diametro: <strong>${b.diameter || '--'} cm</strong> | Vibrazione: <strong>${b.vibration}/5</strong>
           </div>
         </div>
-        <button class="btn btn-sm btn-danger" onclick="deleteBell('${b.id}')">Elimina</button>
+        <div class="archive-actions">
+          <button class="btn btn-sm btn-info" onclick="loadBellFromArchive('${b.id}', 0)">Carica</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteBell('${b.id}')">Elimina</button>
+        </div>
       </div>
       ${profilesHtml}
     </div>`;
   }).join('');
 }
 
-// ==================== ESPORTAZIONE CSV / JSON ====================
+// ==================== ESPORTAZIONE CSV / JSON & UNIONE INTELLIGENTE ====================
 function exportCSV() {
   if (bellsArchive.length === 0) { notifyUser('Archivio vuoto.', true); return; }
   const headers = [
-    'Nome', 'Tipo', 'Diametro_cm', 'Livello_Vibrazione', 'Profilo_Esecuzione', 'Modalita', 'Data',
+    'Nome', 'Epoca', 'Tipo', 'Diametro_cm', 'Livello_Vibrazione', 'Vibrazione_Auto', 'Profilo_Esecuzione', 'Modalita', 'Data',
     'Base_f0_Hz', 'Base_Nota', 'Secondaria_f1_Hz', 'Secondaria_Nota', 'Rapporto_f1_f0',
     'Potenza_dBFS', 'SNR_dB', 'Sustain_T10_s', 'Sustain_T20_s', 'Sustain_T30_s', 'Durata_Totale_s',
     'Stabilita_Pct', 'Profilo_Stabilita', 'Deriva_Cents', 'Battimenti_Hz', 'Battimenti_dB',
@@ -2180,7 +2648,7 @@ function exportCSV() {
   bellsArchive.forEach(b => {
     b.profiles.forEach(p => {
       rows.push([
-        `"${b.name}"`, `"${b.type}"`, b.diameter, b.vibration, `"${p.profileName}"`, p.mode, p.date,
+        `"${b.name}"`, `"${b.age || 'Non specificata'}"`, `"${b.type}"`, b.diameter, b.vibration, p.autoVibLevel || '', `"${p.profileName}"`, p.mode, p.date,
         p.f0Hz, `"${p.f0Note}"`, p.f1Hz, `"${p.f1Note}"`, p.modalRatio || '',
         p.peakDb, p.snrDb, p.t10, p.t20, p.t30, p.totalDur,
         p.stabilityPct, `"${p.stabProfile}"`, p.pitchStdCents, p.beatFreqHz, p.beatDepthDb,
@@ -2192,7 +2660,116 @@ function exportCSV() {
 }
 
 function exportJSON() {
+  if (bellsArchive.length === 0) {
+    notifyUser("L'archivio è vuoto, nulla da esportare.", true);
+    return;
+  }
   downloadFile(JSON.stringify(bellsArchive, null, 2), 'backup_campane_tibetane.json', 'application/json');
+  markArchiveExported();
+  const fb = document.getElementById('mergeFeedbackBox');
+  if (fb) {
+    fb.style.display = 'block';
+    fb.textContent = `Backup JSON esportato (${bellsArchive.length} campane salvate).`;
+  }
+  notifyUser('Backup JSON esportato con successo!', false);
+}
+
+function getProfileFingerprint(pr) {
+  const pName = (pr.profileName || 'standard').trim().toLowerCase();
+  const mode = pr.mode || 'strike';
+  const date = pr.date || '';
+  const f0 = Math.round((parseFloat(pr.f0Hz) || 0) * 10);
+  const f1 = Math.round((parseFloat(pr.f1Hz) || 0) * 10);
+  const t20 = Math.round((parseFloat(pr.t20) || 0) * 10);
+  return `${pName}|${mode}|${date}|${f0}|${f1}|${t20}`;
+}
+
+function isSameProfile(existingPr, incomingPr) {
+  if (existingPr.profileId && incomingPr.profileId && existingPr.profileId === incomingPr.profileId) {
+    return true;
+  }
+  return getProfileFingerprint(existingPr) === getProfileFingerprint(incomingPr);
+}
+
+function mergeImportedArchive(importedList) {
+  let addedBells = 0;
+  let addedProfiles = 0;
+  let skippedDuplicates = 0;
+
+  for (const rawBell of importedList) {
+    if (!rawBell || typeof rawBell !== 'object' || !rawBell.name) continue;
+    const cleanName = String(rawBell.name).trim();
+    if (!cleanName) continue;
+
+    const incomingProfiles = Array.isArray(rawBell.profiles)
+      ? rawBell.profiles.filter(p => p && typeof p === 'object' && (p.f0Hz || p.peakDb !== undefined))
+      : [];
+    if (incomingProfiles.length === 0) continue;
+
+    const existingBell = bellsArchive.find(b =>
+      (rawBell.id && b.id === rawBell.id) ||
+      b.name.trim().toLowerCase() === cleanName.toLowerCase()
+    );
+
+    if (!existingBell) {
+      const clonedProfiles = incomingProfiles.map((p, idx) => ({
+        ...p,
+        profileId: p.profileId || ('p_imp_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000))
+      }));
+      bellsArchive.push({
+        id: rawBell.id || ('bell_imp_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+        name: cleanName,
+        age: rawBell.age || 'Non specificata',
+        type: rawBell.type || 'Altro',
+        diameter: parseFloat(rawBell.diameter) || 0,
+        vibration: parseInt(rawBell.vibration, 10) || 3,
+        updatedAt: rawBell.updatedAt || Date.now(),
+        profiles: clonedProfiles
+      });
+      addedBells++;
+      addedProfiles += clonedProfiles.length;
+    } else {
+      let bellModified = false;
+      if ((!existingBell.age || existingBell.age === 'Non specificata') && rawBell.age && rawBell.age !== 'Non specificata') {
+        existingBell.age = rawBell.age;
+        bellModified = true;
+      }
+      if ((!existingBell.diameter || existingBell.diameter <= 0) && parseFloat(rawBell.diameter) > 0) {
+        existingBell.diameter = parseFloat(rawBell.diameter);
+        bellModified = true;
+      }
+      if ((rawBell.updatedAt || 0) > (existingBell.updatedAt || 0)) {
+        if (rawBell.age && rawBell.age !== 'Non specificata') existingBell.age = rawBell.age;
+        if (rawBell.type) existingBell.type = rawBell.type;
+        if (parseFloat(rawBell.diameter) > 0) existingBell.diameter = parseFloat(rawBell.diameter);
+        if (parseInt(rawBell.vibration, 10) > 0) existingBell.vibration = parseInt(rawBell.vibration, 10);
+        existingBell.updatedAt = rawBell.updatedAt;
+        bellModified = true;
+      }
+
+      for (let i = 0; i < incomingProfiles.length; i++) {
+        const incP = incomingProfiles[i];
+        const dup = existingBell.profiles.some(exP => isSameProfile(exP, incP));
+        if (dup) {
+          skippedDuplicates++;
+        } else {
+          existingBell.profiles.push({
+            ...incP,
+            profileId: incP.profileId || ('p_imp_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 1000))
+          });
+          addedProfiles++;
+          bellModified = true;
+        }
+      }
+
+      if (bellModified) {
+        existingBell.updatedAt = Math.max(existingBell.updatedAt || 0, Date.now());
+      }
+    }
+  }
+
+  bellsArchive.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  return { addedBells, addedProfiles, skippedDuplicates };
 }
 
 function importJSON(ev) {
@@ -2201,15 +2778,37 @@ function importJSON(ev) {
   const reader = new FileReader();
   reader.onload = e => {
     try {
-      const imported = JSON.parse(e.target.result);
-      if (Array.isArray(imported)) {
-        bellsArchive = imported;
-        persistArchive();
-        renderArchive();
-        notifyUser('Backup ripristinato con successo!', false);
+      const parsed = JSON.parse(e.target.result);
+      const importedArray = Array.isArray(parsed)
+        ? parsed
+        : (parsed && Array.isArray(parsed.bells) ? parsed.bells : null);
+
+      if (!importedArray) {
+        notifyUser('Formato JSON non riconosciuto.', true);
+        return;
       }
+
+      const { addedBells, addedProfiles, skippedDuplicates } = mergeImportedArchive(importedArray);
+      persistArchive();
+      renderArchive();
+
+      if (addedBells > 0 || addedProfiles > 0) {
+        markArchiveDirty(addedBells + addedProfiles);
+      }
+
+      const summaryMsg = `Unione completata: +${addedBells} nuove campane, +${addedProfiles} profili aggiunti` +
+        (skippedDuplicates > 0 ? ` (${skippedDuplicates} già presenti ignorati).` : '.');
+
+      const fb = document.getElementById('mergeFeedbackBox');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.textContent = summaryMsg;
+      }
+      notifyUser(summaryMsg, false);
     } catch (err) {
-      notifyUser('File JSON non valido.', true);
+      notifyUser('File JSON non valido: ' + err.message, true);
+    } finally {
+      ev.target.value = '';
     }
   };
   reader.readAsText(file);
@@ -2307,7 +2906,7 @@ function renderCompare() {
     <thead><tr><th>Parametro</th><th style="color:#f59e0b">${bellA.name}</th><th style="color:#38bdf8">${bellB ? bellB.name : '-'}</th></tr></thead>
     <tbody>
       <tr><td>Indice Qualità</td><td><strong>${pA.qualityScore ? pA.gradeLabel + ' (' + pA.qualityScore + '/100)' : '-'}</strong></td><td><strong>${bellB && pB.qualityScore ? pB.gradeLabel + ' (' + pB.qualityScore + '/100)' : '-'}</strong></td></tr>
-      <tr><td>Tipo / Diametro</td><td>${bellA.type} (${bellA.diameter || '--'} cm)</td><td>${bellB ? bellB.type + ' (' + (bellB.diameter || '--') + ' cm)' : '-'}</td></tr>
+      <tr><td>Epoca / Tipo / Diam.</td><td>${bellA.age || '-'} · ${bellA.type} (${bellA.diameter || '--'} cm)</td><td>${bellB ? (bellB.age || '-') + ' · ' + bellB.type + ' (' + (bellB.diameter || '--') + ' cm)' : '-'}</td></tr>
       <tr><td>Frequenza Base f₀</td><td>${pA.f0Hz} Hz (${pA.f0Note})</td><td>${bellB ? pB.f0Hz + ' Hz (' + pB.f0Note + ')' : '-'}</td></tr>
       <tr><td>Secondaria f₁</td><td>${pA.f1Hz} Hz (${pA.f1Note})</td><td>${bellB ? pB.f1Hz + ' Hz (' + pB.f1Note + ')' : '-'}</td></tr>
       <tr><td>Sustain T₂₀ / Totale</td><td>${pA.t20}s / ${pA.totalDur}s</td><td>${bellB ? pB.t20 + 's / ' + pB.totalDur + 's' : '-'}</td></tr>
@@ -2319,6 +2918,7 @@ function renderCompare() {
 
 // Init
 persistArchive();
+updateBackupStatusUI();
 loadSettings();
 redrawGraphsWithCurrentRange();
 </script>
