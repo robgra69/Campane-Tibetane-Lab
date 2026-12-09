@@ -64,24 +64,28 @@
   }
   .card-title {
     font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted);
-    font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; margin: 0 0 10px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
   }
   .controls-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .demo-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px;
   }
   @media (min-width: 720px) {
-    .controls-grid { grid-template-columns: repeat(4, 1fr); }
+    .controls-grid { grid-template-columns: repeat(5, 1fr); }
     .metrics-grid { grid-template-columns: repeat(4, 1fr) !important; }
   }
   button.btn {
     border: 1px solid var(--border); background: var(--bg-card-2); color: var(--text);
-    padding: 10px 12px; border-radius: 10px; font-weight: 600; font-size: 13px;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 10px; border-radius: 10px; font-weight: 600; font-size: 12.5px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   }
   button.btn:active { transform: scale(0.98); }
   button.btn-primary { background: var(--green); border-color: var(--green); color: #051b11; font-weight: 700; }
   button.btn-danger { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
   button.btn-accent { background: var(--accent); border-color: var(--accent); color: #0b0f17; font-weight: 700; }
+  button.btn-reset { background: #334155; border-color: #64748b; color: #f8fafc; font-weight: 700; }
   button.btn-info { background: #0c4a6e; border-color: var(--accent-2); color: #e0f2fe; }
   button.btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 7px; }
   .status-bar {
@@ -116,7 +120,7 @@
   .metric-val { font-size: 17px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
   .metric-sub { font-size: 11px; color: var(--accent-2); margin-top: 2px; }
   canvas.scope {
-    width: 100%; height: 175px; display: block; background: #080b12;
+    width: 100%; height: 185px; display: block; background: #080b12;
     border-radius: 9px; border: 1px solid var(--border);
   }
   canvas.scope-sm { height: 145px; }
@@ -146,6 +150,35 @@
   .bar-meter { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
   .bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); width: 0%; transition: width 0.1s; }
   .help-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .eval-card {
+    background: linear-gradient(145deg, #10192b, #0c1322);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .eval-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .eval-score-box {
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .eval-score-num {
+    font-size: 24px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .eval-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px;
+  }
+  .eval-item {
+    background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+    font-size: 11.5px;
+  }
+  .eval-item span { display: block; color: var(--muted); font-size: 10.5px; }
+  .eval-summary {
+    background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--accent);
+    padding: 8px 10px; border-radius: 0 8px 8px 0; font-size: 12.5px; color: #e2e8f0;
+  }
+  .freq-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px;
+    background: #0e1420; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border);
+  }
 </style>
 </head>
 <body>
@@ -155,7 +188,7 @@
     <div class="brand-badge">Hz</div>
     <div>
       <h1>Campane Tibetane Acoustic Lab</h1>
-      <div class="subtitle">Analisi Spettrale FFT, Stabilità, Timbro & Archivio Multi-Profilo</div>
+      <div class="subtitle">Analisi Spettrale FFT ad Alta Precisione & Valutazione Acustica</div>
     </div>
   </div>
   <div id="hwBadge" class="pill"><span class="dot"></span>Audio Inattivo</div>
@@ -178,8 +211,11 @@
     <div class="controls-grid">
       <button class="btn btn-primary" id="btnStartMic" onclick="toggleMic()">Attiva Mic</button>
       <button class="btn btn-accent" id="btnManualTrig" onclick="forceTrigger()">Forza Misura</button>
-      <button class="btn btn-info" onclick="startDemo('strike')">Demo Colpo</button>
-      <button class="btn btn-info" onclick="startDemo('rim')">Demo Sfrega</button>
+      <button class="btn btn-reset" id="btnResetMeasure" onclick="resetMeasurement()">Reset Misura</button>
+    </div>
+    <div class="demo-grid">
+      <button class="btn btn-info btn-sm" onclick="startDemo('strike')">Demo Colpo</button>
+      <button class="btn btn-info btn-sm" onclick="startDemo('rim')">Demo Sfregamento</button>
     </div>
 
     <div style="margin-top:10px" class="status-bar">
@@ -193,12 +229,12 @@
     </div>
     <div class="bar-meter"><div class="bar-fill" id="levelBar"></div></div>
 
-    <details style="margin-top:10px">
-      <summary style="cursor:pointer;font-size:12px;color:var(--accent-2);font-weight:600">Taratura DSP, Pre-Amp Mic, Diapason & Matchmaker Binaurale</summary>
+    <details style="margin-top:10px" id="dspDetails">
+      <summary style="cursor:pointer;font-size:12px;color:var(--accent-2);font-weight:600">Taratura DSP, Pre-Amp Mic, Range Fondamentale & Diapason</summary>
       <div class="form-row" style="margin-top:8px">
         <div class="form-group">
           <label>Pre-Amp Microfono (Raw Gain)</label>
-          <select id="micGainSel" onchange="updateMicGain()">
+          <select id="micGainSel" onchange="updateMicGain(); saveSettings();">
             <option value="1">0 dB (Standard)</option>
             <option value="4" selected>+12 dB (Consigliato Android Raw)</option>
             <option value="10">+20 dB (Alta Sensibilità)</option>
@@ -206,36 +242,40 @@
         </div>
         <div class="form-group">
           <label>Soglia Trigger (+dB su Floor)</label>
-          <input type="number" id="trigOffsetInput" value="10" min="3" max="35" step="1" />
+          <input type="number" id="trigOffsetInput" value="10" min="3" max="35" step="1" onchange="saveSettings()" />
         </div>
         <div class="form-group">
           <label>Risoluzione FFT</label>
-          <select id="fftSizeSel" onchange="updateFftSize()">
-            <option value="8192">8192 (Veloce)</option>
-            <option value="16384" selected>16384 (Bilanciata ~2.9 Hz)</option>
-            <option value="32768">32768 (Ultra ~1.4 Hz)</option>
+          <select id="fftSizeSel" onchange="updateFftSize(); saveSettings();">
+            <option value="16384">16384 (~2.9 Hz/bin - Veloce)</option>
+            <option value="32768" selected>32768 (~1.46 Hz/bin - Massima Precisione)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Range Fondamentale f₀</label>
+          <select id="fundRangeSel" onchange="updateHighPassFilter(); saveSettings();">
+            <option value="65" selected>Standard (65 – 1600 Hz, anti-rimbombo)</option>
+            <option value="40">Campane Grandi Basso (40 – 1600 Hz)</option>
           </select>
         </div>
         <div class="form-group">
           <label>Diapason di Riferimento</label>
-          <select id="refPitchSel" onchange="recomputeAllMetrics()">
+          <select id="refPitchSel" onchange="recomputeAllMetrics(); saveSettings();">
             <option value="440" selected>LA4 = 440 Hz</option>
             <option value="432">LA4 = 432 Hz</option>
           </select>
         </div>
-      </div>
-      <div class="form-row">
         <div class="form-group">
-          <label>Matchmaker Binaurale (Ghost Overlay da Archivio)</label>
-          <select id="binauralRefSel" onchange="updateBinauralTarget()">
+          <label>Matchmaker Binaurale (Archivio)</label>
+          <select id="binauralRefSel" onchange="updateBinauralTarget(); saveSettings();">
             <option value="">-- Nessuna campana di riferimento --</option>
           </select>
         </div>
-        <div class="form-group" style="justify-content:flex-end">
-          <button class="btn btn-sm" onclick="calibrateNoiseFloor()">Ricalibra Rumore di Fondo (1s)</button>
-        </div>
       </div>
-      <div id="binauralBox" style="display:none;background:#0a192f;border:1px solid #38bdf8;border-radius:8px;padding:8px;font-size:12px"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:4px">
+        <button class="btn btn-sm" onclick="calibrateNoiseFloor(600)">Ricalibra Rumore di Fondo (1s)</button>
+      </div>
+      <div id="binauralBox" style="display:none;margin-top:8px;background:#0a192f;border:1px solid #38bdf8;border-radius:8px;padding:8px;font-size:12px"></div>
     </details>
   </div>
 
@@ -269,10 +309,46 @@
     </div>
   </div>
 
+  <!-- VALUTAZIONE SINTETICA DELLA CAMPANA -->
+  <div class="card eval-card">
+    <div class="card-title" style="color:#fbbf24">
+      <span>2. Valutazione Acustica Sintetica della Campana</span>
+      <span id="evalGradeBadge" class="pill">In attesa</span>
+    </div>
+    <div class="eval-header">
+      <div class="eval-score-box">
+        <span class="eval-score-num" id="evalScoreNum">--</span>
+        <span style="color:var(--muted);font-size:12px">/ 100 Indice Qualità Acustica</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--accent-2);font-weight:600" id="evalModalRatio">Rapporto f₁/f₀: --</div>
+    </div>
+    <div class="eval-grid">
+      <div class="eval-item">
+        <span>Registro & Intonazione</span>
+        <strong id="evalRegister">--</strong>
+      </div>
+      <div class="eval-item">
+        <span>Timbro & Battimenti</span>
+        <strong id="evalTimbreBeat">--</strong>
+      </div>
+      <div class="eval-item">
+        <span>Sustain & Resa Sonora</span>
+        <strong id="evalSustainQual">--</strong>
+      </div>
+      <div class="eval-item">
+        <span>Vocazione Consigliata</span>
+        <strong id="evalVocation">--</strong>
+      </div>
+    </div>
+    <div class="eval-summary" id="evalSummaryText">
+      Colpisci o sfrega la campana (oppure avvia una Demo) per generare la valutazione acustica completa basata su intonazione, rapporto armonico, stabilità, sustain e timbro.
+    </div>
+  </div>
+
   <!-- STABILITA' & QUALITA' COSTRUTTIVA -->
   <div class="card">
     <div class="card-title">
-      <span>2. Stabilità del Suono, Timbro & Costruzione</span>
+      <span>3. Stabilità del Suono, Timbro & Costruzione</span>
       <span id="stabBadge" class="pill">--</span>
     </div>
     <div class="metrics-grid">
@@ -302,24 +378,43 @@
   <!-- GRAFICI -->
   <div class="card">
     <div class="card-title">
-      <span>3. Spettro FFT & Peak Hold (Hz)</span>
+      <span>4. Spettro FFT & Spettrogramma (Hz)</span>
       <button class="btn btn-sm" onclick="resetPeakHold()">Reset Picchi</button>
     </div>
+
+    <div class="freq-bar">
+      <label style="margin:0;white-space:nowrap">Scala Frequenze:</label>
+      <select id="freqRangePreset" style="flex:1;min-width:150px;padding:6px 8px;font-size:12px" onchange="onFreqPresetChange(); saveSettings();">
+        <option value="0-1000">0 – 1000 Hz (Campane Basse)</option>
+        <option value="0-1500">0 – 1500 Hz (Medio-Basse)</option>
+        <option value="0-2500" selected>0 – 2500 Hz (Standard)</option>
+        <option value="0-4000">0 – 4000 Hz (Spettro Esteso)</option>
+        <option value="50-600">50 – 600 Hz (Zoom Fondamentale)</option>
+        <option value="custom">Personalizzato (Da – A Hz)...</option>
+      </select>
+      <div id="customFreqInputs" style="display:none;gap:4px;align-items:center;width:100%;margin-top:4px">
+        <input type="number" id="freqMinInput" value="0" min="0" max="5000" step="10" placeholder="Da Hz" style="padding:5px 7px;font-size:12px" onchange="applyCustomFreqRange(); saveSettings();" />
+        <span style="color:var(--muted)">–</span>
+        <input type="number" id="freqMaxInput" value="2500" min="100" max="8000" step="50" placeholder="A Hz" style="padding:5px 7px;font-size:12px" onchange="applyCustomFreqRange(); saveSettings();" />
+        <span style="color:var(--muted);font-size:11px">Hz</span>
+      </div>
+    </div>
+
     <canvas id="fftCanvas" class="scope"></canvas>
 
-    <div class="card-title" style="margin-top:12px"><span>4. Spettrogramma a Cascata (Evoluzione Armonica)</span></div>
+    <div class="card-title" style="margin-top:12px"><span>5. Spettrogramma a Cascata (Evoluzione Armonica)</span></div>
     <canvas id="waterfallCanvas" class="scope scope-sm"></canvas>
 
-    <div class="card-title" style="margin-top:12px"><span>5. Curva di Sustain & Decadimento (dBFS)</span></div>
+    <div class="card-title" style="margin-top:12px"><span>6. Curva di Sustain & Decadimento (dBFS)</span></div>
     <canvas id="decayCanvas" class="scope scope-sm"></canvas>
 
-    <div class="card-title" style="margin-top:12px"><span>6. Stabilità nel Tempo: Deriva Δcents & Battimenti ΔdB</span></div>
+    <div class="card-title" style="margin-top:12px"><span>7. Stabilità nel Tempo: Deriva Δcents & Battimenti ΔdB</span></div>
     <canvas id="stabilityCanvas" class="scope scope-sm"></canvas>
   </div>
 
   <!-- TABELLA PICCHI ARMONICI -->
   <div class="card">
-    <div class="card-title"><span>7. Picchi Spettrali Rilevati (Tocca per assegnare Base f₀ o Sec f₁)</span></div>
+    <div class="card-title"><span>8. Picchi Spettrali Rilevati (Tocca per assegnare Base f₀ o Sec f₁)</span></div>
     <table>
       <thead>
         <tr>
@@ -338,7 +433,7 @@
 
   <!-- SALVA IN ARCHIVIO -->
   <div class="card">
-    <div class="card-title"><span>8. Archivia Campana / Profilo di Esecuzione</span></div>
+    <div class="card-title"><span>9. Archivia Campana / Profilo di Esecuzione</span></div>
     <div class="form-row">
       <div class="form-group">
         <label>Nome Campana *</label>
@@ -346,7 +441,7 @@
       </div>
       <div class="form-group">
         <label>Tipo di Campana</label>
-        <select id="saveType">
+        <select id="saveType" onchange="saveSettings()">
           <option value="Jambati">Jambati</option>
           <option value="Thadobati">Thadobati</option>
           <option value="Ultabati">Ultabati</option>
@@ -380,7 +475,7 @@
     <div class="form-row">
       <div class="form-group">
         <label>Profilo Esecuzione (Batacchio / Appoggio)</label>
-        <input type="text" id="saveProfileName" placeholder="Es. Feltro morbido su cuscino" value="Feltro medio - Mano" />
+        <input type="text" id="saveProfileName" placeholder="Es. Feltro morbido su cuscino" value="Feltro medio - Mano" onchange="saveSettings()" />
       </div>
       <div class="form-group">
         <label>Note aggiuntive</label>
@@ -410,6 +505,7 @@
         <option value="f0">Ordina: Frequenza Base (Hz)</option>
         <option value="sustain">Ordina: Sustain T₂₀</option>
         <option value="stability">Ordina: Stabilità (%)</option>
+        <option value="quality">Ordina: Indice Qualità (0-100)</option>
         <option value="diameter">Ordina: Diametro (cm)</option>
       </select>
     </div>
@@ -448,7 +544,6 @@ function notifyUser(msg, isError = false) {
     diag.textContent = msg;
     diag.style.color = isError ? '#f87171' : '#34d399';
   }
-  try { window.alert(msg); } catch (e) {}
 }
 
 // ==================== STATO GLOBALE ====================
@@ -456,6 +551,7 @@ let audioCtx = null;
 let micStream = null;
 let sourceNode = null;
 let gainNode = null;
+let hpFilterNode = null;
 let analyserNode = null;
 let silentSinkNode = null;
 let isMicRunning = false;
@@ -471,19 +567,123 @@ let calibStart = 0;
 let measureStartTime = 0;
 let lastAboveFloorTime = 0;
 let peakHoldArray = null;
+let integratedPowerArray = null;
+let integratedWeightSum = 0;
+let lastFreqData = null;
+let lastSampleRate = 48000;
 let waterfallRows = [];
+
+// Intervallo visualizzazione frequenze
+let dispMinHz = 0;
+let dispMaxHz = 2500;
 
 // Dati misura corrente
 let currentMeasurement = null;
 let decayHistory = [];
 let detectedPeaks = [];
+let lockedF0Hz = 0;
+let lockedF1Hz = 0;
 let manualF0Idx = -1;
 let manualF1Idx = -1;
 
-// Archivio
+// Archivio & Impostazioni
 const STORAGE_KEY = 'tibetan_bells_archive_v3';
-let bellsArchive = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+const SETTINGS_KEY = 'tibetan_bells_settings_v1';
+let bellsArchive = [];
+try {
+  bellsArchive = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+} catch (e) {
+  bellsArchive = [];
+}
 let binauralRefBell = null;
+
+// ==================== MEMORIZZAZIONE IMPOSTAZIONI ====================
+function saveSettings() {
+  try {
+    const cfg = {
+      analysisMode,
+      micGain: document.getElementById('micGainSel').value,
+      trigOffset: document.getElementById('trigOffsetInput').value,
+      fftSize: document.getElementById('fftSizeSel').value,
+      fundRange: document.getElementById('fundRangeSel').value,
+      refPitch: document.getElementById('refPitchSel').value,
+      binauralRefId: document.getElementById('binauralRefSel').value,
+      freqRangePreset: document.getElementById('freqRangePreset').value,
+      freqMinCustom: document.getElementById('freqMinInput').value,
+      freqMaxCustom: document.getElementById('freqMaxInput').value,
+      saveType: document.getElementById('saveType').value,
+      saveProfileName: document.getElementById('saveProfileName').value
+    };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg));
+  } catch (e) {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return;
+    const cfg = JSON.parse(raw);
+    if (cfg.micGain) document.getElementById('micGainSel').value = cfg.micGain;
+    if (cfg.trigOffset) document.getElementById('trigOffsetInput').value = cfg.trigOffset;
+    if (cfg.fftSize) document.getElementById('fftSizeSel').value = cfg.fftSize;
+    if (cfg.fundRange) document.getElementById('fundRangeSel').value = cfg.fundRange;
+    if (cfg.refPitch) document.getElementById('refPitchSel').value = cfg.refPitch;
+    if (cfg.freqRangePreset) document.getElementById('freqRangePreset').value = cfg.freqRangePreset;
+    if (cfg.freqMinCustom !== undefined) document.getElementById('freqMinInput').value = cfg.freqMinCustom;
+    if (cfg.freqMaxCustom !== undefined) document.getElementById('freqMaxInput').value = cfg.freqMaxCustom;
+    if (cfg.saveType) document.getElementById('saveType').value = cfg.saveType;
+    if (cfg.saveProfileName) document.getElementById('saveProfileName').value = cfg.saveProfileName;
+    if (cfg.analysisMode) setAnalysisMode(cfg.analysisMode, true);
+    onFreqPresetChange(true);
+    if (cfg.binauralRefId) {
+      document.getElementById('binauralRefSel').value = cfg.binauralRefId;
+      updateBinauralTarget();
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('beforeunload', saveSettings);
+window.addEventListener('pagehide', saveSettings);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveSettings();
+});
+
+// ==================== SCALA FREQUENZE GRAFICI ====================
+function onFreqPresetChange(skipRedraw = false) {
+  const val = document.getElementById('freqRangePreset').value;
+  const customBox = document.getElementById('customFreqInputs');
+  if (val === 'custom') {
+    customBox.style.display = 'flex';
+    applyCustomFreqRange(skipRedraw);
+    return;
+  }
+  customBox.style.display = 'none';
+  const parts = val.split('-');
+  dispMinHz = Math.max(0, parseInt(parts[0], 10) || 0);
+  dispMaxHz = Math.max(dispMinHz + 100, parseInt(parts[1], 10) || 2500);
+  if (!skipRedraw) redrawGraphsWithCurrentRange();
+}
+
+function applyCustomFreqRange(skipRedraw = false) {
+  let minV = parseInt(document.getElementById('freqMinInput').value, 10);
+  let maxV = parseInt(document.getElementById('freqMaxInput').value, 10);
+  if (isNaN(minV) || minV < 0) minV = 0;
+  if (isNaN(maxV) || maxV <= minV + 50) maxV = minV + 200;
+  dispMinHz = minV;
+  dispMaxHz = maxV;
+  if (!skipRedraw) redrawGraphsWithCurrentRange();
+}
+
+function redrawGraphsWithCurrentRange() {
+  if (lastFreqData) {
+    drawSpectrum(lastFreqData, lastSampleRate);
+  } else {
+    const c = document.getElementById('fftCanvas');
+    const { ctx, w, h } = resizeCanvas(c);
+    ctx.clearRect(0, 0, w, h);
+    drawFreqGrid(ctx, w, h);
+  }
+}
 
 // ==================== NAVIGAZIONE TAB ====================
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -497,12 +697,13 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
-function setAnalysisMode(mode) {
+function setAnalysisMode(mode, skipSave = false) {
   analysisMode = mode;
   document.getElementById('modeStrikeBtn').classList.toggle('active', mode === 'strike');
   document.getElementById('modeRimBtn').classList.toggle('active', mode === 'rim');
   document.getElementById('lblDurSustain').textContent = mode === 'strike' ? 'Sustain T₂₀ / Durata' : 'Tempo Innesco / Durata';
   document.getElementById('lblCraftOrRim').textContent = mode === 'strike' ? 'Qualità Costruttiva / Coda f₀' : 'Purezza Anti-Chatter (Sfreg.)';
+  if (!skipSave) saveSettings();
   if (isMicRunning) armMeasurement();
 }
 
@@ -518,6 +719,77 @@ function freqToNoteInfo(freq) {
   const octave = Math.floor(midi / 12) - 1;
   const sign = cents >= 0 ? '+' : '';
   return { label: `${noteName}${octave} (${sign}${cents}c)`, cents };
+}
+
+// ==================== RESET COMPLETO MISURAZIONE ====================
+function resetMeasurement() {
+  stopDemo();
+  decayHistory = [];
+  detectedPeaks = [];
+  currentMeasurement = null;
+  lockedF0Hz = 0;
+  lockedF1Hz = 0;
+  manualF0Idx = -1;
+  manualF1Idx = -1;
+  integratedWeightSum = 0;
+  waterfallRows = [];
+  lastFreqData = null;
+
+  if (peakHoldArray) peakHoldArray.fill(-140);
+  if (integratedPowerArray) integratedPowerArray.fill(0);
+
+  document.getElementById('elapsedLabel').textContent = '0.0 s';
+  document.getElementById('resF0').textContent = '-- Hz';
+  document.getElementById('resF0Note').textContent = '--';
+  document.getElementById('resF1').textContent = '-- Hz';
+  document.getElementById('resF1Note').textContent = '--';
+  document.getElementById('resPower').textContent = '-- dB';
+  document.getElementById('resSnr').textContent = 'SNR: -- dB';
+  document.getElementById('resSustain').textContent = '-- s';
+  document.getElementById('resDurTot').textContent = 'Tot: -- s | T₃₀: -- s';
+
+  document.getElementById('resStabScore').textContent = '-- %';
+  document.getElementById('resStabPitch').textContent = 'Intonazione σ: -- cents';
+  const stabBadge = document.getElementById('stabBadge');
+  stabBadge.className = 'pill';
+  stabBadge.textContent = '--';
+
+  document.getElementById('resBeatHz').textContent = '-- Hz';
+  document.getElementById('resBeatDepth').textContent = 'Profondità: -- dB';
+  document.getElementById('resWarmth').textContent = '--';
+  document.getElementById('resCentroid').textContent = 'Centroide: -- Hz';
+  document.getElementById('resCraft').textContent = '--';
+  document.getElementById('resCraftSub').textContent = 'Sustain diff.: --';
+
+  // Reset valutazione sintetica
+  const evalBadge = document.getElementById('evalGradeBadge');
+  evalBadge.className = 'pill';
+  evalBadge.textContent = 'In attesa';
+  document.getElementById('evalScoreNum').textContent = '--';
+  document.getElementById('evalModalRatio').textContent = 'Rapporto f₁/f₀: --';
+  document.getElementById('evalRegister').textContent = '--';
+  document.getElementById('evalTimbreBeat').textContent = '--';
+  document.getElementById('evalSustainQual').textContent = '--';
+  document.getElementById('evalVocation').textContent = '--';
+  document.getElementById('evalSummaryText').textContent = 'Pronta per una nuova misurazione. Colpisci o sfrega la campana.';
+
+  renderPeaksTable();
+
+  ['fftCanvas', 'waterfallCanvas', 'decayCanvas', 'stabilityCanvas'].forEach(id => {
+    const c = document.getElementById(id);
+    if (c) {
+      const { ctx, w, h } = resizeCanvas(c);
+      ctx.clearRect(0, 0, w, h);
+      if (id === 'fftCanvas') drawFreqGrid(ctx, w, h);
+    }
+  });
+
+  if (isMicRunning) {
+    armMeasurement();
+    notifyUser('Misura azzerata. In attesa del nuovo colpo o sfregamento...', false);
+  } else {
+    setPhase('idle', 'Azzerata. Premi Attiva Mic o Demo per iniziare.');
+  }
 }
 
 // ==================== CONTROLLO AUDIO & MICROFONO ====================
@@ -550,20 +822,35 @@ async function toggleMic() {
     gainNode = audioCtx.createGain();
     gainNode.gain.value = parseFloat(document.getElementById('micGainSel').value) || 4;
 
+    hpFilterNode = audioCtx.createBiquadFilter();
+    hpFilterNode.type = 'highpass';
+    hpFilterNode.Q.value = 0.707;
+    const minFund = parseFloat(document.getElementById('fundRangeSel').value) || 65;
+    hpFilterNode.frequency.value = Math.max(25, minFund - 8);
+
     analyserNode = audioCtx.createAnalyser();
-    analyserNode.fftSize = parseInt(document.getElementById('fftSizeSel').value, 10) || 16384;
-    analyserNode.smoothingTimeConstant = 0.35;
+    const desiredFft = parseInt(document.getElementById('fftSizeSel').value, 10) || 32768;
+    try {
+      analyserNode.fftSize = desiredFft;
+    } catch (e) {
+      analyserNode.fftSize = 16384;
+    }
+    analyserNode.smoothingTimeConstant = 0.25;
 
     silentSinkNode = audioCtx.createGain();
     silentSinkNode.gain.value = 0;
 
     sourceNode.connect(gainNode);
-    gainNode.connect(analyserNode);
+    gainNode.connect(hpFilterNode);
+    hpFilterNode.connect(analyserNode);
     analyserNode.connect(silentSinkNode);
     silentSinkNode.connect(audioCtx.destination);
 
     isMicRunning = true;
+    lastSampleRate = audioCtx.sampleRate;
     peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+    integratedPowerArray = new Float64Array(analyserNode.frequencyBinCount).fill(0);
+    integratedWeightSum = 0;
 
     document.getElementById('btnStartMic').textContent = 'Ferma Mic';
     document.getElementById('btnStartMic').className = 'btn btn-danger';
@@ -574,7 +861,7 @@ async function toggleMic() {
     calibrateNoiseFloor(450);
     if (!rafId) loop();
   } catch (err) {
-    notifyUser("Errore Microfono: " + err.message + " - Verifica il permesso Microfono nelle Impostazioni Android.", true);
+    notifyUser('Errore Microfono: ' + err.message + ' - Verifica il permesso Microfono nelle Impostazioni Android.', true);
   }
 }
 
@@ -597,14 +884,28 @@ function updateMicGain() {
   if (gainNode) gainNode.gain.value = parseFloat(document.getElementById('micGainSel').value) || 4;
 }
 
-function updateFftSize() {
-  if (analyserNode) {
-    analyserNode.fftSize = parseInt(document.getElementById('fftSizeSel').value, 10) || 16384;
-    peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+function updateHighPassFilter() {
+  if (hpFilterNode) {
+    const minFund = parseFloat(document.getElementById('fundRangeSel').value) || 65;
+    hpFilterNode.frequency.value = Math.max(25, minFund - 8);
   }
 }
 
-function calibrateNoiseFloor(durationMs = 1000) {
+function updateFftSize() {
+  if (analyserNode) {
+    const desiredFft = parseInt(document.getElementById('fftSizeSel').value, 10) || 32768;
+    try {
+      analyserNode.fftSize = desiredFft;
+    } catch (e) {
+      analyserNode.fftSize = 16384;
+    }
+    peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+    integratedPowerArray = new Float64Array(analyserNode.frequencyBinCount).fill(0);
+    integratedWeightSum = 0;
+  }
+}
+
+function calibrateNoiseFloor(durationMs = 600) {
   calibSamples = [];
   calibStart = performance.now();
   setPhase('calibrating', 'Calibrazione rumore di fondo...');
@@ -612,9 +913,15 @@ function calibrateNoiseFloor(durationMs = 1000) {
 
 function armMeasurement() {
   decayHistory = [];
+  lockedF0Hz = 0;
+  lockedF1Hz = 0;
   manualF0Idx = -1;
   manualF1Idx = -1;
-  if (analyserNode) peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+  integratedWeightSum = 0;
+  if (analyserNode) {
+    peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+    integratedPowerArray = new Float64Array(analyserNode.frequencyBinCount).fill(0);
+  }
   setPhase('armed', 'In attesa del colpo o sfregamento...');
 }
 
@@ -632,6 +939,7 @@ function setPhase(newPhase, msg) {
   phase = newPhase;
   const badge = document.getElementById('phaseBadge');
   const diag = document.getElementById('diagText');
+  diag.style.color = 'var(--muted)';
   diag.textContent = msg;
   if (newPhase === 'measuring') {
     badge.className = 'pill trig';
@@ -662,6 +970,9 @@ function loop() {
   const timeData = new Float32Array(analyserNode.fftSize);
   analyserNode.getFloatFrequencyData(freqData);
   analyserNode.getFloatTimeDomainData(timeData);
+
+  lastFreqData = freqData;
+  lastSampleRate = audioCtx.sampleRate;
 
   let sumSq = 0;
   for (let i = 0; i < timeData.length; i++) sumSq += timeData[i] * timeData[i];
@@ -704,9 +1015,15 @@ function beginCapture(now) {
   measureStartTime = now;
   lastAboveFloorTime = now;
   decayHistory = [];
+  lockedF0Hz = 0;
+  lockedF1Hz = 0;
   manualF0Idx = -1;
   manualF1Idx = -1;
-  if (analyserNode) peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+  integratedWeightSum = 0;
+  if (analyserNode) {
+    peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+    integratedPowerArray = new Float64Array(analyserNode.frequencyBinCount).fill(0);
+  }
   setPhase('measuring', analysisMode === 'strike' ? 'Misurazione sustain e stabilità...' : 'Analisi sfregamento continuo...');
 }
 
@@ -714,14 +1031,45 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
   const elapsedSec = (now - measureStartTime) / 1000;
   document.getElementById('elapsedLabel').textContent = elapsedSec.toFixed(1) + ' s';
 
-  const peaks = extractSpectralPeaks(freqData, sampleRate);
-  if (peaks.length > 0 && (decayHistory.length === 0 || elapsedSec < 0.8)) {
-    detectedPeaks = extractSpectralPeaks(peakHoldArray, sampleRate);
+  // Integra lo spettro di potenza lineare saltando i primi 130 ms (transitorio meccanico del batacchio)
+  if (!integratedPowerArray || integratedPowerArray.length !== freqData.length) {
+    integratedPowerArray = new Float64Array(freqData.length).fill(0);
+    integratedWeightSum = 0;
+  }
+  if (elapsedSec >= 0.13 && elapsedSec <= 8.0 && currentDb > noiseFloorDb + 4.0) {
+    const snrWeight = Math.max(0.2, Math.min(20, (currentDb - noiseFloorDb) / 5.0));
+    for (let i = 1; i < freqData.length; i++) {
+      const lin = Math.pow(10, freqData[i] / 10.0);
+      integratedPowerArray[i] += lin * snrWeight;
+    }
+    integratedWeightSum += snrWeight;
+  }
+
+  // Costruisci lo spettro medio integrato in dB (o usa quello istantaneo nei primissimi 0.13s)
+  let refSpectrum = freqData;
+  if (integratedWeightSum > 0) {
+    const avgDbSpec = new Float32Array(freqData.length);
+    for (let i = 0; i < freqData.length; i++) {
+      const meanLin = integratedPowerArray[i] / integratedWeightSum;
+      avgDbSpec[i] = meanLin > 1e-14 ? 10.0 * Math.log10(meanLin) : -140.0;
+    }
+    refSpectrum = avgDbSpec;
+  }
+
+  // Aggiorna la lista picchi dall'accumulo integrato ad alta precisione
+  if (decayHistory.length === 0 || elapsedSec <= 4.5) {
+    detectedPeaks = extractSpectralPeaks(refSpectrum, sampleRate);
+    if (manualF0Idx < 0 && manualF1Idx < 0 && detectedPeaks.length > 0) {
+      const pair = identifyModalPair(detectedPeaks);
+      if (pair.f0) lockedF0Hz = pair.f0.hz;
+      if (pair.f1) lockedF1Hz = pair.f1.hz;
+    }
     renderPeaksTable();
   }
 
-  const f0Obj = getSelectedF0(peaks);
-  const f1Obj = getSelectedF1(peaks);
+  // Tracking locale sub-bin in finestra stretta (+/- 10 Hz) attorno a f0 e f1 bloccati
+  const frameF0 = lockedF0Hz > 0 ? trackNearFrequency(freqData, sampleRate, lockedF0Hz, 10.0) : null;
+  const frameF1 = lockedF1Hz > 0 ? trackNearFrequency(freqData, sampleRate, lockedF1Hz, 12.0) : null;
 
   const binHz = (sampleRate / 2) / freqData.length;
   let hfEnergy = 0, totalEnergy = 0;
@@ -737,10 +1085,10 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
   decayHistory.push({
     t: elapsedSec,
     db: currentDb,
-    f0: f0Obj ? f0Obj.hz : 0,
-    f0Db: f0Obj ? f0Obj.db : currentDb,
-    f1: f1Obj ? f1Obj.hz : 0,
-    f1Db: f1Obj ? f1Obj.db : currentDb - 12,
+    f0: frameF0 ? frameF0.hz : (lockedF0Hz || 0),
+    f0Db: frameF0 ? frameF0.db : currentDb,
+    f1: frameF1 ? frameF1.hz : (lockedF1Hz || 0),
+    f1Db: frameF1 ? frameF1.db : currentDb - 12,
     hfRatio
   });
 
@@ -759,74 +1107,194 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
     recomputeAllMetrics();
     drawDecayChart();
     drawStabilityChart();
-    setPhase('done', `Misura completata (${elapsedSec.toFixed(1)}s). Pronta per nuovo colpo.`);
+    setPhase('done', `Misura completata (${elapsedSec.toFixed(1)}s). Premi Reset o suona di nuovo.`);
     phase = 'armed';
   }
 }
 
-// ==================== ESTRAZIONE PICCHI CON INTERPOLAZIONE PARABOLICA ====================
+// ==================== ESTRAZIONE PICCHI & RICONOSCIMENTO MODALE ====================
+function trackNearFrequency(spectrum, sampleRate, targetHz, windowHz) {
+  const binHz = (sampleRate / 2) / spectrum.length;
+  const minB = Math.max(2, Math.floor((targetHz - windowHz) / binHz));
+  const maxB = Math.min(spectrum.length - 3, Math.ceil((targetHz + windowHz) / binHz));
+  let bestBin = -1;
+  let bestVal = -140;
+  for (let i = minB; i <= maxB; i++) {
+    if (spectrum[i] > bestVal) {
+      bestVal = spectrum[i];
+      bestBin = i;
+    }
+  }
+  if (bestBin < 2 || bestVal < noiseFloorDb + 3.0) return null;
+  const alpha = spectrum[bestBin - 1];
+  const beta = spectrum[bestBin];
+  const gamma = spectrum[bestBin + 1];
+  const denom = (alpha - 2 * beta + gamma);
+  let delta = denom !== 0 ? 0.5 * (alpha - gamma) / denom : 0;
+  delta = Math.max(-0.5, Math.min(0.5, delta));
+  return {
+    hz: (bestBin + delta) * binHz,
+    db: beta - 0.25 * (alpha - gamma) * delta
+  };
+}
+
 function extractSpectralPeaks(spectrum, sampleRate) {
   const binHz = (sampleRate / 2) / spectrum.length;
-  const minBin = Math.max(2, Math.floor(45 / binHz));
-  const maxBin = Math.min(spectrum.length - 3, Math.floor(4200 / binHz));
+  const minFund = parseFloat(document.getElementById('fundRangeSel').value) || 65;
+  const minBin = Math.max(2, Math.floor(minFund / binHz));
+  const maxBin = Math.min(spectrum.length - 3, Math.floor(4500 / binHz));
   const rawPeaks = [];
 
   for (let i = minBin; i <= maxBin; i++) {
     const v = spectrum[i];
-    if (v > noiseFloorDb + 6 && v > spectrum[i - 1] && v >= spectrum[i + 1]) {
+    if (v <= noiseFloorDb + 5.0) continue;
+    if (v > spectrum[i - 1] && v >= spectrum[i + 1]) {
+      // Controllo prominenza spettrale locale rispetto alla mediana dei bin circostanti
+      const neigh = [];
+      const startN = Math.max(1, i - 14);
+      const endN = Math.min(spectrum.length - 1, i + 14);
+      for (let k = startN; k <= endN; k++) {
+        if (Math.abs(k - i) >= 3) neigh.push(spectrum[k]);
+      }
+      neigh.sort((a, b) => a - b);
+      const localMed = neigh.length ? neigh[Math.floor(neigh.length / 2)] : noiseFloorDb;
+      const prominence = v - localMed;
+      if (prominence < 6.0) continue;
+
       const alpha = spectrum[i - 1];
       const beta = v;
       const gamma = spectrum[i + 1];
       const denom = (alpha - 2 * beta + gamma);
-      const delta = denom !== 0 ? 0.5 * (alpha - gamma) / denom : 0;
+      let delta = denom !== 0 ? 0.5 * (alpha - gamma) / denom : 0;
+      delta = Math.max(-0.5, Math.min(0.5, delta));
       const exactHz = (i + delta) * binHz;
       const exactDb = beta - 0.25 * (alpha - gamma) * delta;
-      rawPeaks.push({ hz: exactHz, db: exactDb });
+      rawPeaks.push({ hz: exactHz, db: exactDb, prom: prominence });
     }
   }
 
+  // Fusione doppietti di battimento ravvicinati (< 7.5 Hz) tramite centroide energetico
   rawPeaks.sort((a, b) => b.db - a.db);
-  const filtered = [];
+  const merged = [];
   for (const p of rawPeaks) {
-    if (!filtered.some(existing => Math.abs(existing.hz - p.hz) < 8)) {
-      filtered.push(p);
+    const existing = merged.find(m => Math.abs(m.hz - p.hz) < 7.5);
+    if (existing) {
+      const w1 = Math.pow(10, existing.db / 10);
+      const w2 = Math.pow(10, p.db / 10);
+      existing.hz = (existing.hz * w1 + p.hz * w2) / (w1 + w2);
+      existing.db = 10 * Math.log10(w1 + w2);
+      existing.prom = Math.max(existing.prom, p.prom);
+    } else {
+      merged.push({ ...p });
     }
-    if (filtered.length >= 8) break;
   }
 
-  filtered.sort((a, b) => a.hz - b.hz);
-  return filtered;
+  const topPeaks = merged.slice(0, 10);
+  topPeaks.sort((a, b) => a.hz - b.hz);
+  return topPeaks;
 }
 
-function getSelectedF0(peaksList) {
-  const list = peaksList && peaksList.length ? peaksList : detectedPeaks;
-  if (!list || list.length === 0) return null;
-  if (manualF0Idx >= 0 && manualF0Idx < detectedPeaks.length) {
-    const targetHz = detectedPeaks[manualF0Idx].hz;
-    if (peaksList && peaksList.length) {
-      return peaksList.reduce((best, cur) => Math.abs(cur.hz - targetHz) < Math.abs(best.hz - targetHz) ? cur : best, peaksList[0]);
+function identifyModalPair(peaks) {
+  if (!peaks || peaks.length === 0) return { f0: null, f1: null };
+  if (peaks.length === 1) return { f0: peaks[0], f1: null };
+
+  // Compensazione roll-off microfono smartphone sui bassi (solo per punteggio identificazione)
+  function perceivedDb(p) {
+    let comp = 0;
+    if (p.hz < 140) comp = 9.0;
+    else if (p.hz < 210) comp = 5.0;
+    else if (p.hz < 280) comp = 2.0;
+    return p.db + comp + Math.min(6.0, (p.prom || 6) * 0.2);
+  }
+
+  const maxPdb = Math.max(...peaks.map(perceivedDb));
+  let f0Candidates = peaks.filter(p => p.hz <= 1600 && perceivedDb(p) >= maxPdb - 22.0);
+  if (f0Candidates.length === 0) f0Candidates = [peaks[0]];
+
+  let bestScore = -1e9;
+  let bestF0 = f0Candidates[0];
+  let bestF1 = null;
+
+  for (const cand0 of f0Candidates) {
+    const baseScore = perceivedDb(cand0);
+    let cand1Best = null;
+    let pairBonus = 0;
+
+    for (const cand1 of peaks) {
+      if (cand1.hz <= cand0.hz + 15.0) continue;
+      const ratio = cand1.hz / cand0.hz;
+      // Rapporto modale classico campane tibetane f1/f0 ~ 2.55 - 3.05 (range 2.45 - 3.15)
+      if (ratio >= 2.45 && ratio <= 3.15) {
+        const dist = Math.abs(ratio - 2.78);
+        const b = 14.0 - dist * 18.0 + (perceivedDb(cand1) - maxPdb) * 0.35;
+        if (b > pairBonus) {
+          pairBonus = b;
+          cand1Best = cand1;
+        }
+      } else if (ratio >= 1.92 && ratio <= 2.08) {
+        const b = 8.0 + (perceivedDb(cand1) - maxPdb) * 0.35;
+        if (b > pairBonus) {
+          pairBonus = b;
+          cand1Best = cand1;
+        }
+      }
     }
+
+    // Penalizza cand0 se esiste un picco valido più basso di cui cand0 è il primo sovratono
+    let subPenalty = 0;
+    for (const lower of peaks) {
+      if (lower.hz < cand0.hz - 15.0 && perceivedDb(lower) >= maxPdb - 24.0) {
+        const rLow = cand0.hz / lower.hz;
+        if ((rLow >= 2.45 && rLow <= 3.15) || (rLow >= 1.92 && rLow <= 2.08)) {
+          subPenalty = 16.0;
+          break;
+        }
+      }
+    }
+
+    const totalScore = baseScore + pairBonus - subPenalty;
+    if (totalScore > bestScore) {
+      bestScore = totalScore;
+      bestF0 = cand0;
+      bestF1 = cand1Best;
+    }
+  }
+
+  if (!bestF1) {
+    const others = peaks.filter(p => Math.abs(p.hz - bestF0.hz) > 12.0);
+    if (others.length > 0) {
+      bestF1 = others.reduce((best, cur) => cur.db > best.db ? cur : best, others[0]);
+    }
+  }
+
+  return { f0: bestF0, f1: bestF1 };
+}
+
+function getSelectedF0() {
+  if (!detectedPeaks || detectedPeaks.length === 0) return null;
+  if (manualF0Idx >= 0 && manualF0Idx < detectedPeaks.length) {
     return detectedPeaks[manualF0Idx];
   }
-  const maxDb = Math.max(...list.map(p => p.db));
-  return list.find(p => p.db >= maxDb - 18) || list[0];
+  return identifyModalPair(detectedPeaks).f0;
 }
 
-function getSelectedF1(peaksList) {
-  const list = peaksList && peaksList.length ? peaksList : detectedPeaks;
-  if (!list || list.length < 2) return null;
+function getSelectedF1() {
+  if (!detectedPeaks || detectedPeaks.length < 2) return null;
   if (manualF1Idx >= 0 && manualF1Idx < detectedPeaks.length) {
     return detectedPeaks[manualF1Idx];
   }
-  const f0 = getSelectedF0(list);
-  const others = list.filter(p => !f0 || Math.abs(p.hz - f0.hz) > 10);
-  if (others.length === 0) return null;
-  return others.reduce((best, cur) => cur.db > best.db ? cur : best, others[0]);
+  return identifyModalPair(detectedPeaks).f1;
 }
 
 function assignPeakRole(idx, role) {
-  if (role === 'f0') manualF0Idx = idx;
-  if (role === 'f1') manualF1Idx = idx;
+  if (role === 'f0') {
+    manualF0Idx = idx;
+    lockedF0Hz = detectedPeaks[idx].hz;
+  }
+  if (role === 'f1') {
+    manualF1Idx = idx;
+    lockedF1Hz = detectedPeaks[idx].hz;
+  }
   renderPeaksTable();
   recomputeAllMetrics();
   drawDecayChart();
@@ -836,11 +1304,11 @@ function assignPeakRole(idx, role) {
 function renderPeaksTable() {
   const tbody = document.getElementById('peaksTableBody');
   if (!detectedPeaks || detectedPeaks.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Nessun picco rilevato.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Nessun picco rilevato. Colpisci o sfrega la campana.</td></tr>';
     return;
   }
-  const f0 = getSelectedF0(detectedPeaks);
-  const f1 = getSelectedF1(detectedPeaks);
+  const f0 = getSelectedF0();
+  const f1 = getSelectedF1();
 
   tbody.innerHTML = detectedPeaks.map((p, idx) => {
     const isF0 = f0 && Math.abs(p.hz - f0.hz) < 0.5;
@@ -863,15 +1331,41 @@ function renderPeaksTable() {
   }).join('');
 }
 
-// ==================== CALCOLO COMPLETO METRICHE ====================
+// ==================== CALCOLO COMPLETO METRICHE & VALUTAZIONE SINTETICA ====================
+function trimmedMedian(arr) {
+  if (!arr || arr.length === 0) return 0;
+  const sorted = [...arr].sort((a, b) => a - b);
+  const trim = Math.floor(sorted.length * 0.15);
+  const sliced = sorted.slice(trim, sorted.length - trim || sorted.length);
+  const mid = Math.floor(sliced.length / 2);
+  return sliced.length % 2 !== 0 ? sliced[mid] : (sliced[mid - 1] + sliced[mid]) / 2;
+}
+
 function recomputeAllMetrics() {
   if (decayHistory.length < 3) return;
 
-  const f0 = getSelectedF0(detectedPeaks);
-  const f1 = getSelectedF1(detectedPeaks);
+  const f0Peak = getSelectedF0();
+  const f1Peak = getSelectedF1();
 
-  const f0Hz = f0 ? f0.hz : 0;
-  const f1Hz = f1 ? f1.hz : 0;
+  // Combina il picco dello spettro integrato con la mediana robusta del tracking temporale
+  const sustainFrames = decayHistory.filter(d => d.t >= 0.25 && d.db > noiseFloorDb + 4);
+  const analysisFrames = sustainFrames.length >= 4 ? sustainFrames : decayHistory;
+
+  const trackedF0Arr = analysisFrames.filter(d => d.f0 > 20).map(d => d.f0);
+  const trackedF1Arr = analysisFrames.filter(d => d.f1 > 20).map(d => d.f1);
+
+  let f0Hz = f0Peak ? f0Peak.hz : 0;
+  if (trackedF0Arr.length >= 4 && f0Hz > 0) {
+    const medF0 = trimmedMedian(trackedF0Arr);
+    if (Math.abs(medF0 - f0Hz) < 6.0) f0Hz = (f0Hz * 0.65 + medF0 * 0.35);
+  }
+
+  let f1Hz = f1Peak ? f1Peak.hz : 0;
+  if (trackedF1Arr.length >= 4 && f1Hz > 0) {
+    const medF1 = trimmedMedian(trackedF1Arr);
+    if (Math.abs(medF1 - f1Hz) < 8.0) f1Hz = (f1Hz * 0.65 + medF1 * 0.35);
+  }
+
   const f0Note = freqToNoteInfo(f0Hz);
   const f1Note = freqToNoteInfo(f1Hz);
 
@@ -899,14 +1393,10 @@ function recomputeAllMetrics() {
   const t20 = findDropTime(20);
   const t30 = findDropTime(30);
 
-  const sustainFrames = decayHistory.filter(d => d.t >= 0.35 && d.db > noiseFloorDb + 4);
-  const analysisFrames = sustainFrames.length >= 4 ? sustainFrames : decayHistory;
-
-  const validF0 = analysisFrames.filter(d => d.f0 > 20).map(d => d.f0);
   let pitchStdCents = 0;
-  if (validF0.length >= 3) {
-    const meanF0 = validF0.reduce((a, b) => a + b, 0) / validF0.length;
-    const centsArr = validF0.map(f => 1200 * Math.log2(f / meanF0));
+  if (trackedF0Arr.length >= 3) {
+    const meanF0 = trackedF0Arr.reduce((a, b) => a + b, 0) / trackedF0Arr.length;
+    const centsArr = trackedF0Arr.map(f => 1200 * Math.log2(f / meanF0));
     const variance = centsArr.reduce((acc, c) => acc + c * c, 0) / centsArr.length;
     pitchStdCents = Math.sqrt(variance);
   }
@@ -960,8 +1450,8 @@ function recomputeAllMetrics() {
       den += w;
     });
     centroidHz = den > 0 ? num / den : f0Hz;
-    if (f0 && f1) {
-      const diffDb = f0.db - f1.db;
+    if (f0Peak && f1Peak) {
+      const diffDb = f0Peak.db - f1Peak.db;
       warmthScore = Math.max(10, Math.min(98, Math.round(62 + diffDb * 2.2)));
     }
   }
@@ -985,6 +1475,90 @@ function recomputeAllMetrics() {
     craftSub = `Innesco: ${onsetSec.toFixed(2)}s | Anti-Chatter`;
   }
 
+  // ==================== CALCOLO VALUTAZIONE SINTETICA ====================
+  const modalRatio = (f0Hz > 0 && f1Hz > 0) ? (f1Hz / f0Hz) : 0;
+  let ratioDesc = '--';
+  let ratioScore = 75;
+  if (modalRatio > 0) {
+    if (modalRatio >= 2.55 && modalRatio <= 3.05) {
+      ratioDesc = `${modalRatio.toFixed(2)}× (Armonia classica tibetana)`;
+      ratioScore = 96;
+    } else if (modalRatio >= 1.92 && modalRatio <= 2.08) {
+      ratioDesc = `${modalRatio.toFixed(2)}× (Ottava pura)`;
+      ratioScore = 92;
+    } else if (modalRatio >= 2.30 && modalRatio <= 3.30) {
+      ratioDesc = `${modalRatio.toFixed(2)}× (Sovratono aperto)`;
+      ratioScore = 82;
+    } else {
+      ratioDesc = `${modalRatio.toFixed(2)}× (Parziale complesso)`;
+      ratioScore = 70;
+    }
+  }
+
+  // Registro e vocazione d'uso in base a f0
+  let registerText = 'Medio (Equilibrio)';
+  let vocationText = 'Rilassamento generale e armonizzazione';
+  if (f0Hz > 0 && f0Hz < 130) {
+    registerText = `Sub-Basso Somatico (${f0Note.label})`;
+    vocationText = 'Lavoro corporeo profondo, radicamento e chiusura';
+  } else if (f0Hz >= 130 && f0Hz < 225) {
+    registerText = `Basso Avvolgente (${f0Note.label})`;
+    vocationText = 'Radicamento, plesso/addome e rilascio tensioni';
+  } else if (f0Hz >= 225 && f0Hz < 420) {
+    registerText = `Medio Armonico (${f0Note.label})`;
+    vocationText = 'Area cuore, bilanciamento e ascolto contemplativo';
+  } else if (f0Hz >= 420 && f0Hz < 720) {
+    registerText = `Medio-Acuto (${f0Note.label})`;
+    vocationText = 'Chiarezza mentale, gola/fronte e transizioni';
+  } else if (f0Hz >= 720) {
+    registerText = `Acuto Cristallino (${f0Note.label})`;
+    vocationText = 'Pulizia aurica, apertura sessione e focus';
+  }
+
+  // Sustain normalizzato sul registro (campane gravi durano naturalmente più delle acute)
+  const expectedT20 = f0Hz > 0 ? Math.max(4.5, Math.min(24.0, 3200 / f0Hz)) : 12.0;
+  const sustainRatio = t20 / expectedT20;
+  const sustainScore = Math.max(30, Math.min(100, Math.round(65 + (sustainRatio - 0.75) * 45)));
+  let sustainQualText = `T₂₀ ${t20.toFixed(1)}s (Tot ${totalDur.toFixed(1)}s)`;
+  if (analysisMode === 'strike') {
+    if (sustainRatio >= 1.15) sustainQualText = `Lungo (${t20.toFixed(1)}s / Tot ${totalDur.toFixed(1)}s)`;
+    else if (sustainRatio >= 0.8) sustainQualText = `Nella norma (${t20.toFixed(1)}s)`;
+    else sustainQualText = `Rapido (${t20.toFixed(1)}s)`;
+  } else {
+    sustainQualText = `Canto continuo (${totalDur.toFixed(1)}s) | Purezza ${rimPurityPct}%`;
+  }
+
+  // Timbro & Battimenti sintetici
+  let beatDescShort = 'suono fermo e puro';
+  if (beatDepthDb > 2.5 && beatFreqHz >= 0.4 && beatFreqHz <= 3.2) {
+    beatDescShort = `pulsazione lenta (${beatFreqHz.toFixed(1)} Hz)`;
+  } else if (beatDepthDb > 2.5 && beatFreqHz > 3.2) {
+    beatDescShort = `modulazione vivace (${beatFreqHz.toFixed(1)} Hz)`;
+  }
+  const timbreBeatText = `${warmthScore >= 65 ? 'Calda' : (warmthScore >= 45 ? 'Equilibrata' : 'Brillante')}, ${beatDescShort}`;
+
+  // Punteggio globale ponderato (0-100)
+  const snrScore = Math.max(40, Math.min(100, Math.round(45 + snrDb * 1.1)));
+  const qualityScore = Math.max(35, Math.min(99, Math.round(
+    globalStabilityPct * 0.34 +
+    sustainScore * 0.30 +
+    ratioScore * 0.20 +
+    snrScore * 0.16
+  )));
+
+  let gradeLabel = 'Discreta';
+  if (qualityScore >= 88) gradeLabel = 'Eccellente';
+  else if (qualityScore >= 78) gradeLabel = 'Ottima';
+  else if (qualityScore >= 66) gradeLabel = 'Buona';
+
+  const summaryNarrative =
+    `Campana ${gradeLabel.toLowerCase()} (${qualityScore}/100) con fondamentale a ${f0Hz.toFixed(2)} Hz (${f0Note.label}) ` +
+    `e sovratono a ${f1Hz > 0 ? f1Hz.toFixed(2) + ' Hz' : 'n.d.'}. ` +
+    `Presenta voce ${warmthScore >= 65 ? 'calda e profonda' : (warmthScore >= 45 ? 'equilibrata' : 'brillante e nitida')}, ` +
+    `stabilità del ${globalStabilityPct}% con ${beatDescShort} e ${analysisMode === 'strike' ? 'un decadimento T₂₀ di ' + t20.toFixed(1) + ' s' : 'un canto continuo pulito'}. ` +
+    `Indicata per: ${vocationText.toLowerCase()}.`;
+
+  // Aggiorna DOM Parametri
   document.getElementById('resF0').textContent = f0Hz > 0 ? `${f0Hz.toFixed(2)} Hz` : '-- Hz';
   document.getElementById('resF0Note').textContent = f0Note.label;
   document.getElementById('resF1').textContent = f1Hz > 0 ? `${f1Hz.toFixed(2)} Hz` : '-- Hz';
@@ -1018,12 +1592,25 @@ function recomputeAllMetrics() {
   document.getElementById('resCraft').textContent = craftLabel;
   document.getElementById('resCraftSub').textContent = craftSub;
 
+  // Aggiorna DOM Valutazione Sintetica
+  const evalBadge = document.getElementById('evalGradeBadge');
+  evalBadge.className = 'pill live';
+  evalBadge.textContent = `${gradeLabel} (${qualityScore}/100)`;
+  document.getElementById('evalScoreNum').textContent = qualityScore;
+  document.getElementById('evalModalRatio').textContent = `Rapporto f₁/f₀: ${ratioDesc}`;
+  document.getElementById('evalRegister').textContent = registerText;
+  document.getElementById('evalTimbreBeat').textContent = timbreBeatText;
+  document.getElementById('evalSustainQual').textContent = sustainQualText;
+  document.getElementById('evalVocation').textContent = vocationText;
+  document.getElementById('evalSummaryText').textContent = summaryNarrative;
+
   currentMeasurement = {
     mode: analysisMode,
     f0Hz: +f0Hz.toFixed(2),
     f0Note: f0Note.label,
     f1Hz: +f1Hz.toFixed(2),
     f1Note: f1Note.label,
+    modalRatio: +modalRatio.toFixed(2),
     peakDb: +peakDb.toFixed(1),
     snrDb: +snrDb.toFixed(1),
     t10: +t10.toFixed(2),
@@ -1039,6 +1626,10 @@ function recomputeAllMetrics() {
     centroidHz: Math.round(centroidHz),
     rimPurityPct,
     craftLabel,
+    qualityScore,
+    gradeLabel,
+    vocationText,
+    summaryNarrative,
     slope,
     intercept
   };
@@ -1050,14 +1641,19 @@ function recomputeAllMetrics() {
 function startDemo(mode) {
   stopMic();
   stopDemo();
-  setAnalysisMode(mode);
+  setAnalysisMode(mode, true);
   noiseFloorDb = -76.0;
   document.getElementById('floorDbVal').textContent = noiseFloorDb.toFixed(1);
 
   const sampleRate = 48000;
-  const binCount = 4096;
+  const binCount = 16384;
+  lastSampleRate = sampleRate;
   peakHoldArray = new Float32Array(binCount).fill(-140);
+  integratedPowerArray = new Float64Array(binCount).fill(0);
+  integratedWeightSum = 0;
   decayHistory = [];
+  lockedF0Hz = 0;
+  lockedF1Hz = 0;
   manualF0Idx = -1;
   manualF1Idx = -1;
 
@@ -1074,7 +1670,7 @@ function startDemo(mode) {
     const freqData = new Float32Array(binCount).fill(-84);
 
     for (let i = 0; i < binCount; i++) {
-      freqData[i] += (Math.random() - 0.5) * 4;
+      freqData[i] += (Math.random() - 0.5) * 3.5;
     }
 
     let envF0, envF1, envF2, hfChatter = 0;
@@ -1093,10 +1689,12 @@ function startDemo(mode) {
 
     const binHz = (sampleRate / 2) / binCount;
     function injectTone(hz, db) {
-      const center = Math.round(hz / binHz);
+      const exactBin = hz / binHz;
+      const center = Math.round(exactBin);
       for (let k = -4; k <= 4; k++) {
         if (center + k > 0 && center + k < binCount) {
-          freqData[center + k] = Math.max(freqData[center + k], db - k * k * 4.5);
+          const dist = (center + k) - exactBin;
+          freqData[center + k] = Math.max(freqData[center + k], db - dist * dist * 1.85);
         }
       }
     }
@@ -1107,15 +1705,35 @@ function startDemo(mode) {
     injectTone(baseF2, envF2);
     if (hfChatter > -70) injectTone(3100, hfChatter);
 
+    lastFreqData = freqData;
     for (let i = 0; i < binCount; i++) {
       if (freqData[i] > peakHoldArray[i]) peakHoldArray[i] = freqData[i];
+    }
+
+    if (simT >= 0.13 && simT <= 8.0) {
+      for (let i = 1; i < binCount; i++) {
+        integratedPowerArray[i] += Math.pow(10, freqData[i] / 10.0);
+      }
+      integratedWeightSum += 1.0;
     }
 
     const currentDb = Math.max(envF0, envF1);
     document.getElementById('liveDbVal').textContent = currentDb.toFixed(1);
     document.getElementById('levelBar').style.width = Math.min(100, Math.max(0, ((currentDb + 90) / 85) * 100)) + '%';
 
-    detectedPeaks = extractSpectralPeaks(peakHoldArray, sampleRate);
+    let refSpec = freqData;
+    if (integratedWeightSum > 0) {
+      refSpec = new Float32Array(binCount);
+      for (let i = 0; i < binCount; i++) {
+        const ml = integratedPowerArray[i] / integratedWeightSum;
+        refSpec[i] = ml > 1e-14 ? 10 * Math.log10(ml) : -140;
+      }
+    }
+
+    detectedPeaks = extractSpectralPeaks(refSpec, sampleRate);
+    const pair = identifyModalPair(detectedPeaks);
+    if (pair.f0) lockedF0Hz = pair.f0.hz;
+    if (pair.f1) lockedF1Hz = pair.f1.hz;
     renderPeaksTable();
 
     decayHistory.push({
@@ -1137,7 +1755,7 @@ function startDemo(mode) {
     const maxSim = mode === 'strike' ? 14.0 : 8.0;
     if (simT >= maxSim) {
       stopDemo();
-      setPhase("done", "Demo completata. Puoi salvare la campana nell\u0027archivio!");
+      setPhase('done', "Demo completata. Puoi salvare la campana nell'archivio o premere Reset.");
     }
   }, 80);
 }
@@ -1151,6 +1769,7 @@ function stopDemo() {
 
 function resetPeakHold() {
   if (peakHoldArray) peakHoldArray.fill(-140);
+  if (lastFreqData) drawSpectrum(lastFreqData, lastSampleRate);
 }
 
 // ==================== DISEGNO GRAFICI CANVAS ====================
@@ -1166,59 +1785,103 @@ function resizeCanvas(canvas) {
   return { ctx, w: rect.width, h: rect.height };
 }
 
-function drawSpectrum(freqData, sampleRate) {
-  const canvas = document.getElementById('fftCanvas');
-  const { ctx, w, h } = resizeCanvas(canvas);
-  ctx.clearRect(0, 0, w, h);
-
-  const maxDisplayHz = 2500;
-  const nyquist = sampleRate / 2;
-  const maxBin = Math.min(freqData.length - 1, Math.floor((maxDisplayHz / nyquist) * freqData.length));
+function drawFreqGrid(ctx, w, h) {
+  const span = Math.max(100, dispMaxHz - dispMinHz);
+  let step = 250;
+  if (span <= 600) step = 50;
+  else if (span <= 1200) step = 100;
+  else if (span <= 2000) step = 200;
+  else if (span <= 3000) step = 250;
+  else step = 500;
 
   ctx.strokeStyle = '#1b2436';
   ctx.lineWidth = 1;
   ctx.fillStyle = '#64748b';
   ctx.font = '10px sans-serif';
-  [100, 250, 500, 1000, 1500, 2000].forEach(hz => {
-    const x = (hz / maxDisplayHz) * w;
+
+  const firstTick = Math.ceil(dispMinHz / step) * step;
+  for (let hz = firstTick; hz <= dispMaxHz; hz += step) {
+    const x = ((hz - dispMinHz) / span) * w;
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
     ctx.fillText(hz + 'Hz', x + 3, h - 6);
-  });
+  }
+}
 
+function drawSpectrum(freqData, sampleRate) {
+  const canvas = document.getElementById('fftCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const nyquist = sampleRate / 2;
+  const span = Math.max(100, dispMaxHz - dispMinHz);
+  const minBin = Math.max(1, Math.floor((dispMinHz / nyquist) * freqData.length));
+  const maxBin = Math.min(freqData.length - 1, Math.ceil((dispMaxHz / nyquist) * freqData.length));
+
+  drawFreqGrid(ctx, w, h);
+
+  // Evidenzia f0 e f1 rilevati sul grafico
+  if (lockedF0Hz >= dispMinHz && lockedF0Hz <= dispMaxHz) {
+    const x0 = ((lockedF0Hz - dispMinHz) / span) * w;
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0, h - 16); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(`f₀ ${lockedF0Hz.toFixed(1)}Hz`, Math.min(w - 65, x0 + 4), 13);
+  }
+  if (lockedF1Hz >= dispMinHz && lockedF1Hz <= dispMaxHz) {
+    const x1 = ((lockedF1Hz - dispMinHz) / span) * w;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, h - 16); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(`f₁ ${lockedF1Hz.toFixed(1)}Hz`, Math.min(w - 65, x1 + 4), 25);
+  }
+
+  // Linea riferimento binaurale
   if (binauralRefBell) {
     const p = binauralRefBell.profiles[0];
-    if (p.f0Hz > 0 && p.f0Hz < maxDisplayHz) {
-      const gx = (p.f0Hz / maxDisplayHz) * w;
+    if (p.f0Hz >= dispMinHz && p.f0Hz <= dispMaxHz) {
+      const gx = ((p.f0Hz - dispMinHz) / span) * w;
       ctx.strokeStyle = 'rgba(168, 85, 247, 0.85)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#c084fc';
-      ctx.fillText(`Rif: ${p.f0Hz}Hz`, gx + 4, 14);
+      ctx.fillText(`Rif: ${p.f0Hz}Hz`, Math.min(w - 65, gx + 4), 37);
     }
   }
 
-  if (peakHoldArray) {
+  // Curva Peak Hold (Ambra)
+  if (peakHoldArray && peakHoldArray.length === freqData.length) {
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    for (let i = 1; i <= maxBin; i++) {
-      const x = (i / maxBin) * w;
+    let started = false;
+    for (let i = minBin; i <= maxBin; i++) {
+      const hz = (i / freqData.length) * nyquist;
+      const x = ((hz - dispMinHz) / span) * w;
       const norm = Math.min(1, Math.max(0, (peakHoldArray[i] + 100) / 95));
       const y = h - norm * (h - 18);
-      if (i === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
 
+  // Curva Live FFT (Ciano)
   ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  for (let i = 1; i <= maxBin; i++) {
-    const x = (i / maxBin) * w;
+  let startedLive = false;
+  for (let i = minBin; i <= maxBin; i++) {
+    const hz = (i / freqData.length) * nyquist;
+    const x = ((hz - dispMinHz) / span) * w;
     const norm = Math.min(1, Math.max(0, (freqData[i] + 100) / 95));
     const y = h - norm * (h - 18);
-    if (i === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    if (!startedLive) { ctx.moveTo(x, y); startedLive = true; } else ctx.lineTo(x, y);
   }
   ctx.stroke();
 }
@@ -1226,14 +1889,16 @@ function drawSpectrum(freqData, sampleRate) {
 function pushWaterfall(freqData, sampleRate) {
   const canvas = document.getElementById('waterfallCanvas');
   const { ctx, w, h } = resizeCanvas(canvas);
-  const maxDisplayHz = 2000;
-  const maxBin = Math.min(freqData.length - 1, Math.floor((maxDisplayHz / (sampleRate / 2)) * freqData.length));
+  const nyquist = sampleRate / 2;
+  const minBin = Math.max(1, Math.floor((dispMinHz / nyquist) * freqData.length));
+  const maxBin = Math.min(freqData.length - 1, Math.ceil((dispMaxHz / nyquist) * freqData.length));
+  const binSpan = Math.max(1, maxBin - minBin);
 
-  const cols = 120;
+  const cols = 130;
   const row = new Float32Array(cols);
   for (let c = 0; c < cols; c++) {
-    const bin = Math.floor((c / cols) * maxBin);
-    row[c] = freqData[bin];
+    const bin = minBin + Math.floor((c / cols) * binSpan);
+    row[c] = freqData[bin] !== undefined ? freqData[bin] : -100;
   }
   waterfallRows.unshift(row);
   if (waterfallRows.length > 65) waterfallRows.pop();
@@ -1353,298 +2018,18 @@ function updateBinauralTarget() {
   binauralRefBell = bellsArchive.find(b => b.id === id) || null;
   if (!binauralRefBell) {
     box.style.display = 'none';
+    if (lastFreqData) drawSpectrum(lastFreqData, lastSampleRate);
     return;
   }
   box.style.display = 'block';
   const refP = binauralRefBell.profiles[0];
   if (!currentMeasurement || !currentMeasurement.f0Hz) {
     box.innerHTML = `Riferimento: <strong>${binauralRefBell.name}</strong> (f₀ = ${refP.f0Hz} Hz). Suona una seconda campana per calcolare il battimento binaurale.`;
+    if (lastFreqData) drawSpectrum(lastFreqData, lastSampleRate);
     return;
   }
   const diff = Math.abs(currentMeasurement.f0Hz - refP.f0Hz);
   let wave = 'Oltre Beta / Armonico';
   if (diff >= 0.5 && diff < 4) wave = 'Onda DELTA (0.5–4 Hz - Sonno profondo / Rigenerazione)';
   else if (diff >= 4 && diff < 8) wave = 'Onda THETA (4–8 Hz - Meditazione profonda / Sogno)';
-  else if (diff >= 8 && diff <= 13) wave = 'Onda ALPHA (8–13 Hz - Rilassamento vigile)';
-  else if (diff > 13 && diff <= 30) wave = 'Onda BETA (13–30 Hz - Attenzione)';
-
-  box.innerHTML = `Confronto con <strong>${binauralRefBell.name}</strong> (${refP.f0Hz} Hz) vs Live (${currentMeasurement.f0Hz} Hz):<br>
-  Differenza Binaurale <strong>Δf = ${diff.toFixed(2)} Hz</strong> → <span style="color:#38bdf8;font-weight:700">${wave}</span>`;
-}
-
-// ==================== ARCHIVIO MULTI-PROFILO ====================
-function saveBellToArchive() {
-  if (!currentMeasurement || !currentMeasurement.f0Hz) {
-    notifyUser("Esegui prima una misurazione o avvia una Demo.", true);
-    return;
-  }
-  const name = document.getElementById('saveName').value.trim();
-  if (!name) {
-    notifyUser("Inserisci il Nome della campana prima di salvare.", true);
-    return;
-  }
-  const type = document.getElementById('saveType').value;
-  const diameter = parseFloat(document.getElementById('saveDiameter').value) || 0;
-  const vibration = parseInt(document.getElementById('saveVib').value, 10) || 3;
-  const profileName = document.getElementById('saveProfileName').value.trim() || 'Standard';
-  const notes = document.getElementById('saveNotes').value.trim();
-
-  const profileEntry = {
-    profileId: 'p_' + Date.now(),
-    profileName,
-    notes,
-    date: new Date().toLocaleDateString('it-IT'),
-    ...currentMeasurement
-  };
-
-  const existing = bellsArchive.find(b => b.name.toLowerCase() === name.toLowerCase());
-  if (existing) {
-    existing.type = type;
-    if (diameter > 0) existing.diameter = diameter;
-    existing.vibration = vibration;
-    existing.updatedAt = Date.now();
-    existing.profiles.unshift(profileEntry);
-  } else {
-    bellsArchive.unshift({
-      id: 'bell_' + Date.now(),
-      name,
-      type,
-      diameter,
-      vibration,
-      updatedAt: Date.now(),
-      profiles: [profileEntry]
-    });
-  }
-
-  persistArchive();
-  alert(`Campana "${name}" salvata con successo nell'archivio!`);
-}
-
-function persistArchive() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(bellsArchive));
-  document.getElementById('archCount').textContent = bellsArchive.length;
-  refreshBinauralSelect();
-}
-
-function refreshBinauralSelect() {
-  const sel = document.getElementById('binauralRefSel');
-  const prev = sel.value;
-  sel.innerHTML = '<option value="">-- Nessuna campana di riferimento --</option>' +
-    bellsArchive.map(b => `<option value="${b.id}">${b.name} (${b.profiles[0].f0Hz} Hz - ${b.profiles[0].f0Note})</option>`).join('');
-  sel.value = prev;
-}
-
-function deleteBell(id) {
-  if (!confirm("Eliminare questa campana dall\u0027archivio?")) return;
-  bellsArchive = bellsArchive.filter(b => b.id !== id);
-  persistArchive();
-  renderArchive();
-}
-
-function renderArchive() {
-  const q = (document.getElementById('searchArch').value || '').toLowerCase();
-  const sortBy = document.getElementById('sortArch').value;
-  let list = bellsArchive.filter(b => {
-    const p = b.profiles[0];
-    return b.name.toLowerCase().includes(q) || b.type.toLowerCase().includes(q) || (p.f0Note || '').toLowerCase().includes(q);
-  });
-
-  list.sort((a, b) => {
-    const pa = a.profiles[0], pb = b.profiles[0];
-    if (sortBy === 'f0') return pa.f0Hz - pb.f0Hz;
-    if (sortBy === 'sustain') return pb.t20 - pa.t20;
-    if (sortBy === 'stability') return pb.stabilityPct - pa.stabilityPct;
-    if (sortBy === 'diameter') return b.diameter - a.diameter;
-    return b.updatedAt - a.updatedAt;
-  });
-
-  const container = document.getElementById('archiveList');
-  if (list.length === 0) {
-    container.innerHTML = '<p style="color:var(--muted)">Nessuna campana archiviata.</p>';
-    return;
-  }
-
-  container.innerHTML = list.map(b => {
-    const profilesHtml = b.profiles.map(pr => `
-      <div style="background:#131a27;border:1px solid #263248;border-radius:7px;padding:6px 8px;margin-top:6px;font-size:11.5px">
-        <div style="display:flex;justify-content:space-between">
-          <strong>${pr.profileName} (${pr.mode === 'rim' ? 'Sfregamento' : 'Percussione'})</strong>
-          <span style="color:var(--muted)">${pr.date}</span>
-        </div>
-        <div style="margin-top:3px;color:#cbd5e1">
-          f₀: <strong>${pr.f0Hz} Hz</strong> (${pr.f0Note}) | f₁: <strong>${pr.f1Hz} Hz</strong> (${pr.f1Note})<br>
-          Potenza: ${pr.peakDb} dBFS (SNR +${pr.snrDb} dB) | Sustain T₂₀: <strong>${pr.t20}s</strong> (Tot: ${pr.totalDur}s)<br>
-          Stabilità: <strong>${pr.stabilityPct}%</strong> (${pr.stabProfile}) | Battimenti: ${pr.beatFreqHz} Hz (${pr.beatDepthDb} dB)
-        </div>
-        ${pr.notes ? `<div style="color:var(--accent-2);margin-top:2px">Note: ${pr.notes}</div>` : ''}
-      </div>
-    `).join('');
-
-    return `<div class="archive-card">
-      <div class="archive-head">
-        <div>
-          <strong style="font-size:15px;color:var(--accent)">${b.name}</strong>
-          <div style="font-size:12px;color:var(--muted)">
-            Tipo: <strong>${b.type}</strong> | Diametro: <strong>${b.diameter || '--'} cm</strong> | Vibrazione: <strong>${b.vibration}/5</strong>
-          </div>
-        </div>
-        <button class="btn btn-sm btn-danger" onclick="deleteBell('${b.id}')">Elimina</button>
-      </div>
-      ${profilesHtml}
-    </div>`;
-  }).join('');
-}
-
-// ==================== ESPORTAZIONE CSV / JSON ====================
-function exportCSV() {
-  if (bellsArchive.length === 0) { notifyUser("Archivio vuoto.", true); return; }
-  const headers = [
-    'Nome', 'Tipo', 'Diametro_cm', 'Livello_Vibrazione', 'Profilo_Esecuzione', 'Modalita', 'Data',
-    'Base_f0_Hz', 'Base_Nota', 'Secondaria_f1_Hz', 'Secondaria_Nota',
-    'Potenza_dBFS', 'SNR_dB', 'Sustain_T10_s', 'Sustain_T20_s', 'Sustain_T30_s', 'Durata_Totale_s',
-    'Stabilita_Pct', 'Profilo_Stabilita', 'Deriva_Cents', 'Battimenti_Hz', 'Battimenti_dB', 'Calore_Score', 'Note'
-  ];
-  const rows = [headers.join(';')];
-  bellsArchive.forEach(b => {
-    b.profiles.forEach(p => {
-      rows.push([
-        `"${b.name}"`, `"${b.type}"`, b.diameter, b.vibration, `"${p.profileName}"`, p.mode, p.date,
-        p.f0Hz, `"${p.f0Note}"`, p.f1Hz, `"${p.f1Note}"`,
-        p.peakDb, p.snrDb, p.t10, p.t20, p.t30, p.totalDur,
-        p.stabilityPct, `"${p.stabProfile}"`, p.pitchStdCents, p.beatFreqHz, p.beatDepthDb, p.warmthScore, `"${p.notes || ''}"`
-      ].join(';'));
-    });
-  });
-  downloadFile(rows.join(String.fromCharCode(10)), "archivio_campane_tibetane.csv", "text/csv;charset=utf-8;");
-}
-
-function exportJSON() {
-  downloadFile(JSON.stringify(bellsArchive, null, 2), 'backup_campane_tibetane.json', 'application/json');
-}
-
-function importJSON(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const imported = JSON.parse(e.target.result);
-      if (Array.isArray(imported)) {
-        bellsArchive = imported;
-        persistArchive();
-        renderArchive();
-        notifyUser("Backup ripristinato con successo!", false);
-      }
-    } catch (err) {
-      notifyUser("File JSON non valido.", true);
-    }
-  };
-  reader.readAsText(file);
-}
-
-function downloadFile(content, filename, mime) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-// ==================== CONFRONTO & RADAR 5 ASSI ====================
-function populateCompareSelects() {
-  const opts = bellsArchive.map(b => `<option value="${b.id}">${b.name} (${b.profiles[0].f0Hz} Hz)</option>`).join('');
-  document.getElementById('cmpA').innerHTML = opts;
-  document.getElementById('cmpB').innerHTML = opts;
-  if (bellsArchive.length > 1) document.getElementById('cmpB').selectedIndex = 1;
-  renderCompare();
-}
-
-function renderCompare() {
-  const idA = document.getElementById('cmpA').value;
-  const idB = document.getElementById('cmpB').value;
-  const bellA = bellsArchive.find(b => b.id === idA);
-  const bellB = bellsArchive.find(b => b.id === idB);
-
-  const canvas = document.getElementById('radarCanvas');
-  const { ctx, w, h } = resizeCanvas(canvas);
-  ctx.clearRect(0, 0, w, h);
-
-  if (!bellA) {
-    document.getElementById('compareTableBox').innerHTML = '<p style="color:var(--muted)">Salva almeno una campana in archivio per usare il confronto radar.</p>';
-    return;
-  }
-
-  const axes = ['Profondità/Calore', 'Sustain', 'Stabilità', 'Potenza', 'Vibrazione'];
-  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
-
-  ctx.strokeStyle = '#263248';
-  for (let ring = 1; ring <= 4; ring++) {
-    ctx.beginPath();
-    axes.forEach((_, i) => {
-      const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
-      const rr = (r * ring) / 4;
-      const x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.closePath(); ctx.stroke();
-  }
-
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '11px sans-serif';
-  axes.forEach((lbl, i) => {
-    const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
-    const x = cx + Math.cos(ang) * (r + 18), y = cy + Math.sin(ang) * (r + 14);
-    ctx.textAlign = 'center';
-    ctx.fillText(lbl, x, y);
-  });
-
-  function getScores(b) {
-    const p = b.profiles[0];
-    return [
-      (p.warmthScore || 60) / 100,
-      Math.min(1, (p.t20 || 5) / 25),
-      (p.stabilityPct || 70) / 100,
-      Math.min(1, (p.snrDb || 30) / 65),
-      (b.vibration || 3) / 5
-    ];
-  }
-
-  function drawPoly(scores, stroke, fill) {
-    ctx.beginPath();
-    scores.forEach((sc, i) => {
-      const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
-      const x = cx + Math.cos(ang) * (r * sc), y = cy + Math.sin(ang) * (r * sc);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.closePath();
-    ctx.fillStyle = fill; ctx.fill();
-    ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
-  }
-
-  drawPoly(getScores(bellA), '#f59e0b', 'rgba(245, 158, 11, 0.25)');
-  if (bellB && bellB.id !== bellA.id) {
-    drawPoly(getScores(bellB), '#38bdf8', 'rgba(56, 189, 248, 0.22)');
-  }
-
-  const pA = bellA.profiles[0];
-  const pB = bellB ? bellB.profiles[0] : pA;
-  document.getElementById('compareTableBox').innerHTML = `<table>
-    <thead><tr><th>Parametro</th><th style="color:#f59e0b">${bellA.name}</th><th style="color:#38bdf8">${bellB ? bellB.name : '-'}</th></tr></thead>
-    <tbody>
-      <tr><td>Tipo / Diametro</td><td>${bellA.type} (${bellA.diameter || '--'} cm)</td><td>${bellB ? bellB.type + ' (' + (bellB.diameter || '--') + ' cm)' : '-'}</td></tr>
-      <tr><td>Frequenza Base f₀</td><td>${pA.f0Hz} Hz (${pA.f0Note})</td><td>${bellB ? pB.f0Hz + ' Hz (' + pB.f0Note + ')' : '-'}</td></tr>
-      <tr><td>Secondaria f₁</td><td>${pA.f1Hz} Hz (${pA.f1Note})</td><td>${bellB ? pB.f1Hz + ' Hz (' + pB.f1Note + ')' : '-'}</td></tr>
-      <tr><td>Sustain T₂₀ / Totale</td><td>${pA.t20}s / ${pA.totalDur}s</td><td>${bellB ? pB.t20 + 's / ' + pB.totalDur + 's' : '-'}</td></tr>
-      <tr><td>Stabilità / Battimenti</td><td>${pA.stabilityPct}% (${pA.beatFreqHz} Hz)</td><td>${bellB ? pB.stabilityPct + '% (' + pB.beatFreqHz + ' Hz)' : '-'}</td></tr>
-      <tr><td>Livello Vibrazione</td><td>${bellA.vibration}/5</td><td>${bellB ? bellB.vibration + '/5' : '-'}</td></tr>
-    </tbody>
-  </table>`;
-}
-
-// Init
-persistArchive();
-</script>
-</body>
-</html>
+  else if (diff >= 8 && diff <=
