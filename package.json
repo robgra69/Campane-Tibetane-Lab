@@ -1,0 +1,16 @@
+{
+  "name": "campane-tibetane-acoustic-lab",
+  "version": "1.0.0",
+  "description": "Analizzatore Acustico Professionale per Campane Tibetane",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Web assets ready in www/'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

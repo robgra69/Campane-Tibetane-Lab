@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f17" />
+<title>Campane Tibetane Acoustic Lab Pro</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-card: #131a27;
+    --bg-card-2: #192234;
+    --border: #263248;
+    --text: #eef2f9;
+    --muted: #93a1b8;
+    --accent: #f59e0b;
+    --accent-2: #38bdf8;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: env(safe-area-inset-top, 10px) 12px env(safe-area-inset-bottom, 24px) 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0b0f17; font-weight: 800; display: grid; place-items: center; font-size: 16px;
+  }
+  h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .subtitle { font-size: 11px; color: var(--muted); }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    margin: 12px 0; background: var(--bg-card); padding: 4px; border-radius: var(--radius); border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--muted); padding: 9px 6px;
+    border-radius: 9px; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: 0.15s;
+  }
+  .tab-btn.active { background: var(--accent); color: #0b0f17; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted);
+    font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+  .controls-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  @media (min-width: 720px) {
+    .controls-grid { grid-template-columns: repeat(4, 1fr); }
+    .metrics-grid { grid-template-columns: repeat(4, 1fr) !important; }
+  }
+  button.btn {
+    border: 1px solid var(--border); background: var(--bg-card-2); color: var(--text);
+    padding: 10px 12px; border-radius: 10px; font-weight: 600; font-size: 13px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  button.btn:active { transform: scale(0.98); }
+  button.btn-primary { background: var(--green); border-color: var(--green); color: #051b11; font-weight: 700; }
+  button.btn-danger { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+  button.btn-accent { background: var(--accent); border-color: var(--accent); color: #0b0f17; font-weight: 700; }
+  button.btn-info { background: #0c4a6e; border-color: var(--accent-2); color: #e0f2fe; }
+  button.btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 7px; }
+  .status-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    background: #0f1521; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    margin-bottom: 10px; font-size: 12px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    font-weight: 700; font-size: 11.5px; background: #1e293b; color: var(--muted);
+  }
+  .pill.live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+  .pill.trig { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
+  }
+  .mode-btn {
+    padding: 8px; border-radius: 9px; border: 1px solid var(--border); background: #0f1521;
+    color: var(--muted); font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  .mode-btn.active {
+    border-color: var(--accent-2); background: rgba(56,189,248,0.14); color: #e0f2fe;
+  }
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  .metric-box {
+    background: #0e1420; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .metric-val { font-size: 17px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .metric-sub { font-size: 11px; color: var(--accent-2); margin-top: 2px; }
+  canvas.scope {
+    width: 100%; height: 175px; display: block; background: #080b12;
+    border-radius: 9px; border: 1px solid var(--border);
+  }
+  canvas.scope-sm { height: 145px; }
+  .form-row {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  input, select, textarea {
+    background: #0d131f; border: 1px solid var(--border); color: var(--text);
+    padding: 8px 10px; border-radius: 8px; font-size: 13px; width: 100%;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; }
+  .tag {
+    display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700;
+    background: #1e293b; color: #cbd5e1;
+  }
+  .tag-f0 { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .tag-f1 { background: rgba(56,189,248,0.2); color: #38bdf8; }
+  .archive-card {
+    background: #0e1420; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; margin-bottom: 8px;
+  }
+  .archive-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .bar-meter { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); width: 0%; transition: width 0.1s; }
+  .help-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">Hz</div>
+    <div>
+      <h1>Campane Tibetane Acoustic Lab</h1>
+      <div class="subtitle">Analisi Spettrale FFT, Stabilità, Timbro & Archivio Multi-Profilo</div>
+    </div>
+  </div>
+  <div id="hwBadge" class="pill"><span class="dot"></span>Audio Inattivo</div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="live">1. Misura Live</button>
+  <button class="tab-btn" data-tab="archive">2. Archivio (<span id="archCount">0</span>)</button>
+  <button class="tab-btn" data-tab="compare">3. Confronto & Radar</button>
+</div>
+
+<!-- ==================== TAB 1: MISURA LIVE ==================== -->
+<div id="tab-live" class="view active">
+  <div class="card">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeStrikeBtn" onclick="setAnalysisMode('strike')">A. Percussione (Colpo)</button>
+      <button class="mode-btn" id="modeRimBtn" onclick="setAnalysisMode('rim')">B. Sfregamento (Rimming)</button>
+    </div>
+
+    <div class="controls-grid">
+      <button class="btn btn-primary" id="btnStartMic" onclick="toggleMic()">Attiva Mic</button>
+      <button class="btn btn-accent" id="btnManualTrig" onclick="forceTrigger()">Forza Misura</button>
+      <button class="btn btn-info" onclick="startDemo('strike')">Demo Colpo</button>
+      <button class="btn btn-info" onclick="startDemo('rim')">Demo Sfrega</button>
+    </div>
+
+    <div style="margin-top:10px" class="status-bar">
+      <div>
+        <span id="phaseBadge" class="pill">Pronto</span>
+        <span id="diagText" style="margin-left:6px;color:var(--muted)">Premi Attiva Mic o Demo</span>
+      </div>
+      <div style="font-variant-numeric:tabular-nums">
+        Livello: <strong id="liveDbVal">-90.0</strong> dBFS | Floor: <strong id="floorDbVal">-72.0</strong> dB
+      </div>
+    </div>
+    <div class="bar-meter"><div class="bar-fill" id="levelBar"></div></div>
+
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-size:12px;color:var(--accent-2);font-weight:600">Taratura DSP, Pre-Amp Mic, Diapason & Matchmaker Binaurale</summary>
+      <div class="form-row" style="margin-top:8px">
+        <div class="form-group">
+          <label>Pre-Amp Microfono (Raw Gain)</label>
+          <select id="micGainSel" onchange="updateMicGain()">
+            <option value="1">0 dB (Standard)</option>
+            <option value="4" selected>+12 dB (Consigliato Android Raw)</option>
+            <option value="10">+20 dB (Alta Sensibilità)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Soglia Trigger (+dB su Floor)</label>
+          <input type="number" id="trigOffsetInput" value="10" min="3" max="35" step="1" />
+        </div>
+        <div class="form-group">
+          <label>Risoluzione FFT</label>
+          <select id="fftSizeSel" onchange="updateFftSize()">
+            <option value="8192">8192 (Veloce)</option>
+            <option value="16384" selected>16384 (Bilanciata ~2.9 Hz)</option>
+            <option value="32768">32768 (Ultra ~1.4 Hz)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Diapason di Riferimento</label>
+          <select id="refPitchSel" onchange="recomputeAllMetrics()">
+            <option value="440" selected>LA4 = 440 Hz</option>
+            <option value="432">LA4 = 432 Hz</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Matchmaker Binaurale (Ghost Overlay da Archivio)</label>
+          <select id="binauralRefSel" onchange="updateBinauralTarget()">
+            <option value="">-- Nessuna campana di riferimento --</option>
+          </select>
+        </div>
+        <div class="form-group" style="justify-content:flex-end">
+          <button class="btn btn-sm" onclick="calibrateNoiseFloor()">Ricalibra Rumore di Fondo (1s)</button>
+        </div>
+      </div>
+      <div id="binauralBox" style="display:none;background:#0a192f;border:1px solid #38bdf8;border-radius:8px;padding:8px;font-size:12px"></div>
+    </details>
+  </div>
+
+  <!-- RISULTATI PRINCIPALI -->
+  <div class="card">
+    <div class="card-title">
+      <span>1. Parametri Acustici Principali</span>
+      <span id="elapsedLabel" style="color:var(--accent)">0.0 s</span>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-label">Frequenza Base (f₀)</div>
+        <div class="metric-val" id="resF0">-- Hz</div>
+        <div class="metric-sub" id="resF0Note">--</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Secondaria (f₁)</div>
+        <div class="metric-val" id="resF1">-- Hz</div>
+        <div class="metric-sub" id="resF1Note">--</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Potenza Picco / SNR</div>
+        <div class="metric-val" id="resPower">-- dB</div>
+        <div class="metric-sub" id="resSnr">SNR: -- dB</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label" id="lblDurSustain">Sustain T₂₀ / Durata</div>
+        <div class="metric-val" id="resSustain">-- s</div>
+        <div class="metric-sub" id="resDurTot">Tot: -- s | T₃₀: -- s</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STABILITA' & QUALITA' COSTRUTTIVA -->
+  <div class="card">
+    <div class="card-title">
+      <span>2. Stabilità del Suono, Timbro & Costruzione</span>
+      <span id="stabBadge" class="pill">--</span>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-label">Indice Stabilità Globale</div>
+        <div class="metric-val" id="resStabScore">-- %</div>
+        <div class="metric-sub" id="resStabPitch">Intonazione σ: -- cents</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Battimenti (Wah-Wah)</div>
+        <div class="metric-val" id="resBeatHz">-- Hz</div>
+        <div class="metric-sub" id="resBeatDepth">Profondità: -- dB</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Timbro: Calore vs Brillantezza</div>
+        <div class="metric-val" id="resWarmth">--</div>
+        <div class="metric-sub" id="resCentroid">Centroide: -- Hz</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label" id="lblCraftOrRim">Qualità Costruttiva / Coda f₀</div>
+        <div class="metric-val" id="resCraft">--</div>
+        <div class="metric-sub" id="resCraftSub">Sustain diff.: --</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAFICI -->
+  <div class="card">
+    <div class="card-title">
+      <span>3. Spettro FFT & Peak Hold (Hz)</span>
+      <button class="btn btn-sm" onclick="resetPeakHold()">Reset Picchi</button>
+    </div>
+    <canvas id="fftCanvas" class="scope"></canvas>
+
+    <div class="card-title" style="margin-top:12px"><span>4. Spettrogramma a Cascata (Evoluzione Armonica)</span></div>
+    <canvas id="waterfallCanvas" class="scope scope-sm"></canvas>
+
+    <div class="card-title" style="margin-top:12px"><span>5. Curva di Sustain & Decadimento (dBFS)</span></div>
+    <canvas id="decayCanvas" class="scope scope-sm"></canvas>
+
+    <div class="card-title" style="margin-top:12px"><span>6. Stabilità nel Tempo: Deriva Δcents & Battimenti ΔdB</span></div>
+    <canvas id="stabilityCanvas" class="scope scope-sm"></canvas>
+  </div>
+
+  <!-- TABELLA PICCHI ARMONICI -->
+  <div class="card">
+    <div class="card-title"><span>7. Picchi Spettrali Rilevati (Tocca per assegnare Base f₀ o Sec f₁)</span></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ruolo</th>
+          <th>Frequenza</th>
+          <th>Nota / Cents</th>
+          <th>Livello</th>
+          <th>Assegna</th>
+        </tr>
+      </thead>
+      <tbody id="peaksTableBody">
+        <tr><td colspan="5" style="color:var(--muted)">Nessun picco rilevato. Colpisci o sfrega la campana.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SALVA IN ARCHIVIO -->
+  <div class="card">
+    <div class="card-title"><span>8. Archivia Campana / Profilo di Esecuzione</span></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nome Campana *</label>
+        <input type="text" id="saveName" placeholder="Es. Jambati Antica 24cm" />
+      </div>
+      <div class="form-group">
+        <label>Tipo di Campana</label>
+        <select id="saveType">
+          <option value="Jambati">Jambati</option>
+          <option value="Thadobati">Thadobati</option>
+          <option value="Ultabati">Ultabati</option>
+          <option value="Mani">Mani</option>
+          <option value="Naga / Pedestal">Naga / Pedestal</option>
+          <option value="Lingam">Lingam</option>
+          <option value="Remuna">Remuna</option>
+          <option value="Manipuri">Manipuri</option>
+          <option value="Coppa / Lotos">Coppa / Lotos</option>
+          <option value="Fusa 7 Metalli">Fusa 7 Metalli</option>
+          <option value="Altro">Altro</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Diametro (cm)</label>
+        <input type="number" id="saveDiameter" placeholder="Es. 22.5" step="0.5" min="4" max="100" />
+      </div>
+      <div class="form-group">
+        <label>Livello di Vibrazione (1-5)</label>
+        <select id="saveVib">
+          <option value="1">1 - Leggera / Sottile</option>
+          <option value="2">2 - Moderata</option>
+          <option value="3" selected>3 - Media / Equilibrata</option>
+          <option value="4">4 - Profonda / Intensa</option>
+          <option value="5">5 - Molto Potente / Somatica</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Profilo Esecuzione (Batacchio / Appoggio)</label>
+        <input type="text" id="saveProfileName" placeholder="Es. Feltro morbido su cuscino" value="Feltro medio - Mano" />
+      </div>
+      <div class="form-group">
+        <label>Note aggiuntive</label>
+        <input type="text" id="saveNotes" placeholder="Es. Ottima per plesso solare" />
+      </div>
+    </div>
+    <button class="btn btn-accent" style="width:100%" onclick="saveBellToArchive()">Salva Campana nell'Archivio</button>
+    <div class="help-note">Se inserisci lo stesso Nome di una campana già salvata, la misura verrà aggiunta come nuovo profilo esecutivo nella sua scheda.</div>
+  </div>
+</div>
+
+<!-- ==================== TAB 2: ARCHIVIO ==================== -->
+<div id="tab-archive" class="view">
+  <div class="card">
+    <div class="card-title">
+      <span>Catalogo Campane Tibetane</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-info" onclick="exportCSV()">Esporta CSV</button>
+        <button class="btn btn-sm" onclick="exportJSON()">Backup JSON</button>
+        <label class="btn btn-sm" style="margin:0;cursor:pointer">Importa JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
+      </div>
+    </div>
+    <div class="form-row">
+      <input type="text" id="searchArch" placeholder="Cerca per nome, nota o tipo..." oninput="renderArchive()" />
+      <select id="sortArch" onchange="renderArchive()">
+        <option value="date">Ordina: Più recenti</option>
+        <option value="f0">Ordina: Frequenza Base (Hz)</option>
+        <option value="sustain">Ordina: Sustain T₂₀</option>
+        <option value="stability">Ordina: Stabilità (%)</option>
+        <option value="diameter">Ordina: Diametro (cm)</option>
+      </select>
+    </div>
+    <div id="archiveList"></div>
+  </div>
+</div>
+
+<!-- ==================== TAB 3: CONFRONTO & RADAR ==================== -->
+<div id="tab-compare" class="view">
+  <div class="card">
+    <div class="card-title"><span>Confronto Testa a Testa & Profilo Radar a 5 Assi</span></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Campana A (Ambra)</label>
+        <select id="cmpA" onchange="renderCompare()"></select>
+      </div>
+      <div class="form-group">
+        <label>Campana B (Ciano)</label>
+        <select id="cmpB" onchange="renderCompare()"></select>
+      </div>
+    </div>
+    <canvas id="radarCanvas" style="width:100%;height:260px;background:#080b12;border-radius:10px;border:1px solid var(--border)"></canvas>
+    <div id="compareTableBox" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+// ==================== STATO GLOBALE ====================
+let audioCtx = null;
+let micStream = null;
+let sourceNode = null;
+let gainNode = null;
+let analyserNode = null;
+let silentSinkNode = null;
+let isMicRunning = false;
+let demoTimer = null;
+let rafId = null;
+
+let analysisMode = 'strike'; // 'strike' | 'rim'
+let phase = 'idle'; // 'idle' | 'calibrating' | 'armed' | 'measuring' | 'done'
+let noiseFloorDb = -72.0;
+let calibSamples = [];
+let calibStart = 0;
+
+let measureStartTime = 0;
+let lastAboveFloorTime = 0;
+let peakHoldArray = null;
+let waterfallRows = [];
+
+// Dati misura corrente
+let currentMeasurement = null;
+let decayHistory = []; // { t, db, f0, f0Db, f1Db, hfRatio }
+let detectedPeaks = [];
+let manualF0Idx = -1;
+let manualF1Idx = -1;
+
+// Archivio
+const STORAGE_KEY = 'tibetan_bells_archive_v3';
+let bellsArchive = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let binauralRefBell = null;
+
+// ==================== NAVIGAZIONE TAB ====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'archive') renderArchive();
+    if (btn.dataset.tab === 'compare') populateCompareSelects();
+  });
+});
+
+function setAnalysisMode(mode) {
+  analysisMode = mode;
+  document.getElementById('modeStrikeBtn').classList.toggle('active', mode === 'strike');
+  document.getElementById('modeRimBtn').classList.toggle('active', mode === 'rim');
+  document.getElementById('lblDurSustain').textContent = mode === 'strike' ? 'Sustain T₂₀ / Durata' : 'Tempo Innesco / Durata';
+  document.getElementById('lblCraftOrRim').textContent = mode === 'strike' ? 'Qualità Costruttiva / Coda f₀' : 'Purezza Anti-Chatter (Sfreg.)';
+  if (isMicRunning) armMeasurement();
+}
+
+// ==================== NOTE MUSICALI ====================
+const NOTE_NAMES = ['DO', 'DO#', 'RE', 'RE#', 'MI', 'FA', 'FA#', 'SOL', 'SOL#', 'LA', 'LA#', 'SI'];
+function freqToNoteInfo(freq) {
+  if (!freq || freq <= 0) return { label: '--', cents: 0 };
+  const refA4 = parseFloat(document.getElementById('refPitchSel').value) || 440;
+  const semitones = 12 * Math.log2(freq / refA4);
+  const midi = Math.round(semitones) + 69;
+  const cents = Math.round((semitones - Math.round(semitones)) * 100);
+  const noteName = NOTE_NAMES[((midi % 12) + 12) % 12];
+  const octave = Math.floor(midi / 12) - 1;
+  const sign = cents >= 0 ? '+' : '';
+  return { label: `${noteName}${octave} (${sign}${cents}c)`, cents };
+}
+
+// ==================== CONTROLLO AUDIO & MICROFONO ====================
+async function toggleMic() {
+  stopDemo();
+  if (isMicRunning) {
+    stopMic();
+    return;
+  }
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    const rawConstraints = {
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: 1
+      }
+    };
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia(rawConstraints);
+    } catch (e) {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+
+    sourceNode = audioCtx.createMediaStreamSource(micStream);
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = parseFloat(document.getElementById('micGainSel').value) || 4;
+
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = parseInt(document.getElementById('fftSizeSel').value, 10) || 16384;
+    analyserNode.smoothingTimeConstant = 0.35;
+
+    // Nodo silenzioso verso destination per impedire sospensione stream su Android Chrome/WebView
+    silentSinkNode = audioCtx.createGain();
+    silentSinkNode.gain.value = 0;
+
+    sourceNode.connect(gainNode);
+    gainNode.connect(analyserNode);
+    analyserNode.connect(silentSinkNode);
+    silentSinkNode.connect(audioCtx.destination);
+
+    isMicRunning = true;
+    peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+
+    document.getElementById('btnStartMic').textContent = 'Ferma Mic';
+    document.getElementById('btnStartMic').className = 'btn btn-danger';
+    const hwBadge = document.getElementById('hwBadge');
+    hwBadge.className = 'pill live';
+    hwBadge.innerHTML = `<span class="dot"></span>Mic Attivo (${audioCtx.sampleRate} Hz)`;
+
+    calibrateNoiseFloor(450);
+    if (!rafId) loop();
+  } catch (err) {
+    alert('Impossibile accedere al microfono: ' + err.message + '
+Verifica che il permesso Microfono sia attivo nelle impostazioni dell'app.');
+  }
+}
+
+function stopMic() {
+  isMicRunning = false;
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+  }
+  if (sourceNode) { try { sourceNode.disconnect(); } catch (e) {} }
+  document.getElementById('btnStartMic').textContent = 'Attiva Mic';
+  document.getElementById('btnStartMic').className = 'btn btn-primary';
+  const hwBadge = document.getElementById('hwBadge');
+  hwBadge.className = 'pill';
+  hwBadge.innerHTML = '<span class="dot"></span>Audio Inattivo';
+  setPhase('idle', 'Microfono fermato');
+}
+
+function updateMicGain() {
+  if (gainNode) gainNode.gain.value = parseFloat(document.getElementById('micGainSel').value) || 4;
+}
+
+function updateFftSize() {
+  if (analyserNode) {
+    analyserNode.fftSize = parseInt(document.getElementById('fftSizeSel').value, 10) || 16384;
+    peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+  }
+}
+
+function calibrateNoiseFloor(durationMs = 1000) {
+  calibSamples = [];
+  calibStart = performance.now();
+  calibStart._dur = durationMs;
+  setPhase('calibrating', 'Calibrazione rumore di fondo...');
+}
+
+function armMeasurement() {
+  decayHistory = [];
+  manualF0Idx = -1;
+  manualF1Idx = -1;
+  if (analyserNode) peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+  setPhase('armed', 'In attesa del colpo o sfregamento...');
+}
+
+function forceTrigger() {
+  if (!isMicRunning && !demoTimer) {
+    toggleMic().then(() => {
+      setTimeout(() => beginCapture(performance.now()), 500);
+    });
+    return;
+  }
+  beginCapture(performance.now());
+}
+
+function setPhase(newPhase, msg) {
+  phase = newPhase;
+  const badge = document.getElementById('phaseBadge');
+  const diag = document.getElementById('diagText');
+  diag.textContent = msg;
+  if (newPhase === 'measuring') {
+    badge.className = 'pill trig';
+    badge.textContent = 'Rilevamento';
+  } else if (newPhase === 'armed') {
+    badge.className = 'pill live';
+    badge.textContent = 'In Attesa';
+  } else if (newPhase === 'calibrating') {
+    badge.className = 'pill';
+    badge.textContent = 'Calibrazione';
+  } else if (newPhase === 'done') {
+    badge.className = 'pill live';
+    badge.textContent = 'Completata';
+  } else {
+    badge.className = 'pill';
+    badge.textContent = 'Pronto';
+  }
+}
+
+// ==================== LOOP ANALISI DSP ====================
+function loop() {
+  rafId = requestAnimationFrame(loop);
+  if (!isMicRunning || !analyserNode) return;
+
+  const now = performance.now();
+  const binCount = analyserNode.frequencyBinCount;
+  const freqData = new Float32Array(binCount);
+  const timeData = new Float32Array(analyserNode.fftSize);
+  analyserNode.getFloatFrequencyData(freqData);
+  analyserNode.getFloatTimeDomainData(timeData);
+
+  // Calcolo RMS -> dBFS
+  let sumSq = 0;
+  for (let i = 0; i < timeData.length; i++) sumSq += timeData[i] * timeData[i];
+  const rms = Math.sqrt(sumSq / timeData.length);
+  const currentDb = Math.max(-110, 20 * Math.log10(rms + 1e-9));
+
+  document.getElementById('liveDbVal').textContent = currentDb.toFixed(1);
+  const barPct = Math.min(100, Math.max(0, ((currentDb + 90) / 85) * 100));
+  document.getElementById('levelBar').style.width = barPct + '%';
+
+  // Peak hold update
+  if (!peakHoldArray || peakHoldArray.length !== binCount) {
+    peakHoldArray = new Float32Array(binCount).fill(-140);
+  }
+  for (let i = 0; i < binCount; i++) {
+    if (freqData[i] > peakHoldArray[i]) peakHoldArray[i] = freqData[i];
+  }
+
+  // Calibrazione rumore
+  if (phase === 'calibrating') {
+    calibSamples.push(currentDb);
+    if (now - calibStart >= 450) {
+      const avg = calibSamples.reduce((a, b) => a + b, 0) / calibSamples.length;
+      noiseFloorDb = Math.min(-35, Math.max(-95, avg));
+      document.getElementById('floorDbVal').textContent = noiseFloorDb.toFixed(1);
+      armMeasurement();
+    }
+  } else if (phase === 'armed') {
+    const trigOffset = parseFloat(document.getElementById('trigOffsetInput').value) || 10;
+    if (currentDb > noiseFloorDb + trigOffset) {
+      beginCapture(now);
+    }
+  } else if (phase === 'measuring') {
+    processMeasuringFrame(now, currentDb, freqData, audioCtx.sampleRate);
+  }
+
+  drawSpectrum(freqData, audioCtx.sampleRate);
+  pushWaterfall(freqData, audioCtx.sampleRate);
+}
+
+function beginCapture(now) {
+  measureStartTime = now;
+  lastAboveFloorTime = now;
+  decayHistory = [];
+  manualF0Idx = -1;
+  manualF1Idx = -1;
+  if (analyserNode) peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
+  setPhase('measuring', analysisMode === 'strike' ? 'Misurazione sustain e stabilità...' : 'Analisi sfregamento continuo...');
+}
+
+function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
+  const elapsedSec = (now - measureStartTime) / 1000;
+  document.getElementById('elapsedLabel').textContent = elapsedSec.toFixed(1) + ' s';
+
+  // Estrazione picchi spettrali frame corrente
+  const peaks = extractSpectralPeaks(freqData, sampleRate);
+  if (peaks.length > 0 && (decayHistory.length === 0 || elapsedSec < 0.8)) {
+    detectedPeaks = extractSpectralPeaks(peakHoldArray, sampleRate);
+    renderPeaksTable();
+  }
+
+  const f0Obj = getSelectedF0(peaks);
+  const f1Obj = getSelectedF1(peaks);
+
+  // Energia alta frequenza (>2500 Hz) per anti-chatter sfregamento
+  const binHz = (sampleRate / 2) / freqData.length;
+  let hfEnergy = 0, totalEnergy = 0;
+  for (let i = 2; i < freqData.length; i++) {
+    const hz = i * binHz;
+    if (hz > 5000) break;
+    const lin = Math.pow(10, freqData[i] / 10);
+    totalEnergy += lin;
+    if (hz > 2500) hfEnergy += lin;
+  }
+  const hfRatio = totalEnergy > 0 ? hfEnergy / totalEnergy : 0;
+
+  decayHistory.push({
+    t: elapsedSec,
+    db: currentDb,
+    f0: f0Obj ? f0Obj.hz : 0,
+    f0Db: f0Obj ? f0Obj.db : currentDb,
+    f1: f1Obj ? f1Obj.hz : 0,
+    f1Db: f1Obj ? f1Obj.db : currentDb - 12,
+    hfRatio
+  });
+
+  if (currentDb > noiseFloorDb + 3.0) {
+    lastAboveFloorTime = now;
+  }
+
+  // Recompute live metrics every ~4 frames
+  if (decayHistory.length % 4 === 0) {
+    recomputeAllMetrics();
+    drawDecayChart();
+    drawStabilityChart();
+  }
+
+  // Isteresi anti-battimenti (1.3s sotto soglia) o timeout max 90s
+  const silenceSec = (now - lastAboveFloorTime) / 1000;
+  if ((elapsedSec > 1.2 && silenceSec > 1.35) || elapsedSec > 90) {
+    recomputeAllMetrics();
+    drawDecayChart();
+    drawStabilityChart();
+    setPhase('done', `Misura completata (${elapsedSec.toFixed(1)}s). Pronta per nuovo colpo.`);
+    // Ri-arma automaticamente mantenendo i risultati visibili
+    phase = 'armed';
+  }
+}
+
+// ==================== ESTRAZIONE PICCHI CON INTERPOLAZIONE PARABOLICA ====================
+function extractSpectralPeaks(spectrum, sampleRate) {
+  const binHz = (sampleRate / 2) / spectrum.length;
+  const minBin = Math.max(2, Math.floor(45 / binHz));
+  const maxBin = Math.min(spectrum.length - 3, Math.floor(4200 / binHz));
+  const rawPeaks = [];
+
+  for (let i = minBin; i <= maxBin; i++) {
+    const v = spectrum[i];
+    if (v > noiseFloorDb + 6 && v > spectrum[i - 1] && v >= spectrum[i + 1]) {
+      // Interpolazione parabolica
+      const alpha = spectrum[i - 1];
+      const beta = v;
+      const gamma = spectrum[i + 1];
+      const denom = (alpha - 2 * beta + gamma);
+      const delta = denom !== 0 ? 0.5 * (alpha - gamma) / denom : 0;
+      const exactHz = (i + delta) * binHz;
+      const exactDb = beta - 0.25 * (alpha - gamma) * delta;
+      rawPeaks.push({ hz: exactHz, db: exactDb });
+    }
+  }
+
+  // Raggruppa picchi troppo vicini (< 8 Hz) tenendo il più forte
+  rawPeaks.sort((a, b) => b.db - a.db);
+  const filtered = [];
+  for (const p of rawPeaks) {
+    if (!filtered.some(existing => Math.abs(existing.hz - p.hz) < 8)) {
+      filtered.push(p);
+    }
+    if (filtered.length >= 8) break;
+  }
+
+  // Ordina per frequenza crescente per individuare la fondamentale f0 a sinistra
+  filtered.sort((a, b) => a.hz - b.hz);
+  return filtered;
+}
+
+function getSelectedF0(peaksList) {
+  const list = peaksList && peaksList.length ? peaksList : detectedPeaks;
+  if (!list || list.length === 0) return null;
+  if (manualF0Idx >= 0 && manualF0Idx < detectedPeaks.length) {
+    const targetHz = detectedPeaks[manualF0Idx].hz;
+    if (peaksList && peaksList.length) {
+      return peaksList.reduce((best, cur) => Math.abs(cur.hz - targetHz) < Math.abs(best.hz - targetHz) ? cur : best, peaksList[0]);
+    }
+    return detectedPeaks[manualF0Idx];
+  }
+  // Fondamentale = primo picco significativo entro 18 dB dal massimo assoluto
+  const maxDb = Math.max(...list.map(p => p.db));
+  return list.find(p => p.db >= maxDb - 18) || list[0];
+}
+
+function getSelectedF1(peaksList) {
+  const list = peaksList && peaksList.length ? peaksList : detectedPeaks;
+  if (!list || list.length < 2) return null;
+  if (manualF1Idx >= 0 && manualF1Idx < detectedPeaks.length) {
+    return detectedPeaks[manualF1Idx];
+  }
+  const f0 = getSelectedF0(list);
+  const others = list.filter(p => !f0 || Math.abs(p.hz - f0.hz) > 10);
+  if (others.length === 0) return null;
+  return others.reduce((best, cur) => cur.db > best.db ? cur : best, others[0]);
+}
+
+function assignPeakRole(idx, role) {
+  if (role === 'f0') manualF0Idx = idx;
+  if (role === 'f1') manualF1Idx = idx;
+  renderPeaksTable();
+  recomputeAllMetrics();
+  drawDecayChart();
+  drawStabilityChart();
+}
+
+function renderPeaksTable() {
+  const tbody = document.getElementById('peaksTableBody');
+  if (!detectedPeaks || detectedPeaks.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Nessun picco rilevato.</td></tr>';
+    return;
+  }
+  const f0 = getSelectedF0(detectedPeaks);
+  const f1 = getSelectedF1(detectedPeaks);
+
+  tbody.innerHTML = detectedPeaks.map((p, idx) => {
+    const isF0 = f0 && Math.abs(p.hz - f0.hz) < 0.5;
+    const isF1 = f1 && Math.abs(p.hz - f1.hz) < 0.5;
+    const note = freqToNoteInfo(p.hz);
+    let badge = `<span class="tag">f${idx}</span>`;
+    if (isF0) badge = `<span class="tag tag-f0">BASE f₀</span>`;
+    else if (isF1) badge = `<span class="tag tag-f1">SEC f₁</span>`;
+
+    return `<tr>
+      <td>${badge}</td>
+      <td><strong>${p.hz.toFixed(2)} Hz</strong></td>
+      <td>${note.label}</td>
+      <td>${p.db.toFixed(1)} dBFS</td>
+      <td>
+        <button class="btn btn-sm" onclick="assignPeakRole(${idx},'f0')">Base</button>
+        <button class="btn btn-sm" onclick="assignPeakRole(${idx},'f1')">Sec</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== CALCOLO COMPLETO METRICHE (SUSTAIN, STABILITA, TIMBRO, RIMMING) ====================
+function recomputeAllMetrics() {
+  if (decayHistory.length < 3) return;
+
+  const f0 = getSelectedF0(detectedPeaks);
+  const f1 = getSelectedF1(detectedPeaks);
+
+  const f0Hz = f0 ? f0.hz : 0;
+  const f1Hz = f1 ? f1.hz : 0;
+  const f0Note = freqToNoteInfo(f0Hz);
+  const f1Note = freqToNoteInfo(f1Hz);
+
+  const peakDb = Math.max(...decayHistory.map(d => d.db));
+  const snrDb = Math.max(0, peakDb - noiseFloorDb);
+  const totalDur = decayHistory[decayHistory.length - 1].t;
+
+  // Calcolo T10, T20, T30 dal picco massimo
+  const peakIdx = decayHistory.findIndex(d => d.db === peakDb);
+  const tPeak = decayHistory[peakIdx].t;
+
+  function findDropTime(dropDb) {
+    const target = peakDb - dropDb;
+    for (let i = peakIdx; i < decayHistory.length; i++) {
+      if (decayHistory[i].db <= target) return Math.max(0.1, decayHistory[i].t - tPeak);
+    }
+    // Stima lineare se non ancora sceso del tutto
+    const last = decayHistory[decayHistory.length - 1];
+    const currentDrop = peakDb - last.db;
+    if (currentDrop > 2 && last.t > tPeak) {
+      return ((last.t - tPeak) * (dropDb / currentDrop));
+    }
+    return totalDur;
+  }
+
+  const t10 = findDropTime(10);
+  const t20 = findDropTime(20);
+  const t30 = findDropTime(30);
+
+  // Sustain window (esclude i primi 0.35s di transiente)
+  const sustainFrames = decayHistory.filter(d => d.t >= 0.35 && d.db > noiseFloorDb + 4);
+  const analysisFrames = sustainFrames.length >= 4 ? sustainFrames : decayHistory;
+
+  // 1. Stabilità Intonazione f0 (cents std dev)
+  const validF0 = analysisFrames.filter(d => d.f0 > 20).map(d => d.f0);
+  let pitchStdCents = 0;
+  if (validF0.length >= 3) {
+    const meanF0 = validF0.reduce((a, b) => a + b, 0) / validF0.length;
+    const centsArr = validF0.map(f => 1200 * Math.log2(f / meanF0));
+    const variance = centsArr.reduce((acc, c) => acc + c * c, 0) / centsArr.length;
+    pitchStdCents = Math.sqrt(variance);
+  }
+  const pitchStabPct = Math.max(0, Math.min(100, 100 - pitchStdCents * 4.5));
+
+  // 2. Regressione lineare decadimento & residui (battimenti wah-wah)
+  const n = analysisFrames.length;
+  let sumT = 0, sumY = 0, sumTT = 0, sumTY = 0;
+  analysisFrames.forEach(d => {
+    sumT += d.t; sumY += d.db; sumTT += d.t * d.t; sumTY += d.t * d.db;
+  });
+  const denom = (n * sumTT - sumT * sumT) || 1;
+  const slope = (n * sumTY - sumT * sumY) / denom;
+  const intercept = (sumY - slope * sumT) / n;
+
+  const residuals = analysisFrames.map(d => d.db - (slope * d.t + intercept));
+  const rmse = Math.sqrt(residuals.reduce((a, r) => a + r * r, 0) / n);
+  const maxRes = Math.max(...residuals);
+  const minRes = Math.min(...residuals);
+  const beatDepthDb = Math.max(0, maxRes - minRes);
+
+  // Frequenza battimenti (zero-crossings dei residui)
+  let zeroCrossings = 0;
+  for (let i = 1; i < residuals.length; i++) {
+    if ((residuals[i - 1] < 0 && residuals[i] >= 0) || (residuals[i - 1] >= 0 && residuals[i] < 0)) {
+      zeroCrossings++;
+    }
+  }
+  const winDur = Math.max(0.2, analysisFrames[n - 1].t - analysisFrames[0].t);
+  const beatFreqHz = (zeroCrossings / 2) / winDur;
+
+  const decayLinearityPct = Math.max(0, Math.min(100, 100 - rmse * 14));
+  const globalStabilityPct = Math.round(pitchStabPct * 0.55 + decayLinearityPct * 0.45);
+
+  let stabProfile = 'Pura / Ultra-Stabile';
+  if (beatDepthDb > 3.2 && beatFreqHz >= 0.4 && beatFreqHz <= 6.5) {
+    stabProfile = 'Battimento Armonico (Dinamica)';
+  } else if (globalStabilityPct >= 88) {
+    stabProfile = 'Pura / Ultra-Stabile';
+  } else if (globalStabilityPct >= 74) {
+    stabProfile = 'Molto Stabile';
+  } else {
+    stabProfile = 'Forte Modulazione';
+  }
+
+  // 3. Timbro: Calore vs Brillantezza & Centroide Spettrale
+  let warmthScore = 70;
+  let centroidHz = f0Hz || 220;
+  if (detectedPeaks.length > 0) {
+    let num = 0, den = 0;
+    detectedPeaks.forEach(p => {
+      const w = Math.pow(10, p.db / 20);
+      num += p.hz * w;
+      den += w;
+    });
+    centroidHz = den > 0 ? num / den : f0Hz;
+    if (f0 && f1) {
+      const diffDb = f0.db - f1.db; // positivo = f0 più forte di f1 -> più calda
+      warmthScore = Math.max(10, Math.min(98, Math.round(62 + diffDb * 2.2)));
+    }
+  }
+  const timbreLabel = warmthScore >= 68 ? `Calda (${warmthScore}%)` : (warmthScore >= 45 ? `Equilibrata (${warmthScore}%)` : `Brillante (${warmthScore}%)`);
+
+  // 4. Qualità costruttiva / Rimming
+  let craftLabel = 'Martellata Artigianale';
+  let craftSub = '';
+  let rimPurityPct = 100;
+
+  if (analysisMode === 'strike') {
+    const isHandHammered = beatDepthDb >= 1.2 && beatDepthDb <= 8.5 && beatFreqHz >= 0.3 && beatFreqHz <= 5.5;
+    craftLabel = isHandHammered ? 'Sdoppiamento Modale (Artig.)' : 'Monomodale / Lineare';
+    const f0Tail = analysisFrames[n - 1].f0Db - analysisFrames[n - 1].f1Db;
+    craftSub = f0Tail > 4 ? 'Coda f₀ pulita (+' + f0Tail.toFixed(1) + ' dB)' : 'Decadimento coeso';
+  } else {
+    // Modalità sfregamento
+    const avgHf = analysisFrames.reduce((a, d) => a + d.hfRatio, 0) / n;
+    rimPurityPct = Math.max(0, Math.min(100, Math.round(100 - avgHf * 280)));
+    // Tempo di innesco (tempo per raggiungere -6 dB dal picco)
+    const onsetFrame = decayHistory.find(d => d.db >= peakDb - 6);
+    const onsetSec = onsetFrame ? onsetFrame.t : 0.4;
+    craftLabel = `Purezza ${rimPurityPct}%`;
+    craftSub = `Innesco: ${onsetSec.toFixed(2)}s | Anti-Chatter`;
+  }
+
+  // Aggiorna UI
+  document.getElementById('resF0').textContent = f0Hz > 0 ? `${f0Hz.toFixed(2)} Hz` : '-- Hz';
+  document.getElementById('resF0Note').textContent = f0Note.label;
+  document.getElementById('resF1').textContent = f1Hz > 0 ? `${f1Hz.toFixed(2)} Hz` : '-- Hz';
+  document.getElementById('resF1Note').textContent = f1Note.label;
+
+  document.getElementById('resPower').textContent = `${peakDb.toFixed(1)} dBFS`;
+  document.getElementById('resSnr').textContent = `SNR: +${snrDb.toFixed(1)} dB`;
+
+  if (analysisMode === 'strike') {
+    document.getElementById('resSustain').textContent = `${t20.toFixed(1)} s`;
+    document.getElementById('resDurTot').textContent = `Tot: ${totalDur.toFixed(1)}s | T₃₀: ${t30.toFixed(1)}s`;
+  } else {
+    const onsetFrame = decayHistory.find(d => d.db >= peakDb - 6);
+    const onsetSec = onsetFrame ? onsetFrame.t : 0.4;
+    document.getElementById('resSustain').textContent = `Innesco ${onsetSec.toFixed(2)}s`;
+    document.getElementById('resDurTot').textContent = `Durata canto: ${totalDur.toFixed(1)}s`;
+  }
+
+  document.getElementById('resStabScore').textContent = `${globalStabilityPct}%`;
+  document.getElementById('resStabPitch').textContent = `Intonazione σ: ${pitchStdCents.toFixed(2)} cents`;
+  const stabBadge = document.getElementById('stabBadge');
+  stabBadge.className = 'pill live';
+  stabBadge.textContent = stabProfile;
+
+  document.getElementById('resBeatHz').textContent = `${beatFreqHz.toFixed(2)} Hz`;
+  document.getElementById('resBeatDepth').textContent = `Profondità: ${beatDepthDb.toFixed(1)} dB`;
+
+  document.getElementById('resWarmth').textContent = timbreLabel;
+  document.getElementById('resCentroid').textContent = `Centroide: ${Math.round(centroidHz)} Hz`;
+
+  document.getElementById('resCraft').textContent = craftLabel;
+  document.getElementById('resCraftSub').textContent = craftSub;
+
+  currentMeasurement = {
+    mode: analysisMode,
+    f0Hz: +f0Hz.toFixed(2),
+    f0Note: f0Note.label,
+    f1Hz: +f1Hz.toFixed(2),
+    f1Note: f1Note.label,
+    peakDb: +peakDb.toFixed(1),
+    snrDb: +snrDb.toFixed(1),
+    t10: +t10.toFixed(2),
+    t20: +t20.toFixed(2),
+    t30: +t30.toFixed(2),
+    totalDur: +totalDur.toFixed(2),
+    stabilityPct: globalStabilityPct,
+    stabProfile,
+    pitchStdCents: +pitchStdCents.toFixed(2),
+    beatFreqHz: +beatFreqHz.toFixed(2),
+    beatDepthDb: +beatDepthDb.toFixed(1),
+    warmthScore,
+    centroidHz: Math.round(centroidHz),
+    rimPurityPct,
+    craftLabel,
+    slope,
+    intercept
+  };
+
+  updateBinauralTarget();
+}
+
+// ==================== GENERATORE SINTETICO DEMO ====================
+function startDemo(mode) {
+  stopMic();
+  stopDemo();
+  setAnalysisMode(mode);
+  noiseFloorDb = -76.0;
+  document.getElementById('floorDbVal').textContent = noiseFloorDb.toFixed(1);
+
+  const sampleRate = 48000;
+  const binCount = 4096;
+  peakHoldArray = new Float32Array(binCount).fill(-140);
+  decayHistory = [];
+  manualF0Idx = -1;
+  manualF1Idx = -1;
+
+  // Simula una campana artigianale Jambati: f0 = 174.2 Hz (FA3) + battimento 1.8 Hz, f1 = 492.5 Hz
+  const baseF0 = mode === 'strike' ? 174.20 : 174.60;
+  const baseF1 = mode === 'strike' ? 492.40 : 494.10;
+  const baseF2 = 918.00;
+  const beatRate = 1.85;
+  let simT = 0;
+
+  setPhase('measuring', mode === 'strike' ? 'Simulazione colpo campana artigianale...' : 'Simulazione sfregamento bordo...');
+
+  demoTimer = setInterval(() => {
+    simT += 0.08;
+    const freqData = new Float32Array(binCount).fill(-84);
+
+    // Rumore di fondo realistico
+    for (let i = 0; i < binCount; i++) {
+      freqData[i] += (Math.random() - 0.5) * 4;
+    }
+
+    let envF0, envF1, envF2, hfChatter = 0;
+    if (mode === 'strike') {
+      const wah = 2.6 * Math.sin(2 * Math.PI * beatRate * simT);
+      envF0 = -16 - simT * 1.15 + wah;
+      envF1 = -21 - simT * 2.35 - wah * 0.7;
+      envF2 = -32 - simT * 4.5;
+    } else {
+      // Sfregamento: innesco progressivo nei primi 0.7s poi stabile
+      const swell = Math.min(1, simT / 0.75);
+      envF0 = -24 + 8 * swell + 0.6 * Math.sin(2 * Math.PI * 0.9 * simT);
+      envF1 = -14 + 10 * swell + 0.8 * Math.cos(2 * Math.PI * 1.1 * simT);
+      envF2 = -28 + 6 * swell;
+      hfChatter = simT < 0.4 ? -48 : -74;
+    }
+
+    const binHz = (sampleRate / 2) / binCount;
+    function injectTone(hz, db) {
+      const center = Math.round(hz / binHz);
+      for (let k = -4; k <= 4; k++) {
+        if (center + k > 0 && center + k < binCount) {
+          freqData[center + k] = Math.max(freqData[center + k], db - k * k * 4.5);
+        }
+      }
+    }
+
+    const driftF0 = baseF0 + 0.12 * Math.sin(simT * 1.3);
+    injectTone(driftF0, envF0);
+    injectTone(baseF1, envF1);
+    injectTone(baseF2, envF2);
+    if (hfChatter > -70) injectTone(3100, hfChatter);
+
+    for (let i = 0; i < binCount; i++) {
+      if (freqData[i] > peakHoldArray[i]) peakHoldArray[i] = freqData[i];
+    }
+
+    const currentDb = Math.max(envF0, envF1);
+    document.getElementById('liveDbVal').textContent = currentDb.toFixed(1);
+    document.getElementById('levelBar').style.width = Math.min(100, Math.max(0, ((currentDb + 90) / 85) * 100)) + '%';
+
+    detectedPeaks = extractSpectralPeaks(peakHoldArray, sampleRate);
+    renderPeaksTable();
+
+    decayHistory.push({
+      t: simT,
+      db: currentDb,
+      f0: driftF0,
+      f0Db: envF0,
+      f1: baseF1,
+      f1Db: envF1,
+      hfRatio: mode === 'rim' && simT < 0.4 ? 0.06 : 0.008
+    });
+
+    recomputeAllMetrics();
+    drawSpectrum(freqData, sampleRate);
+    pushWaterfall(freqData, sampleRate);
+    drawDecayChart();
+    drawStabilityChart();
+
+    const maxSim = mode === 'strike' ? 14.0 : 8.0;
+    if (simT >= maxSim) {
+      stopDemo();
+      setPhase('done', 'Demo completata. Puoi salvare la campana nell'archivio!');
+    }
+  }, 80);
+}
+
+function stopDemo() {
+  if (demoTimer) {
+    clearInterval(demoTimer);
+    demoTimer = null;
+  }
+}
+
+function resetPeakHold() {
+  if (peakHoldArray) peakHoldArray.fill(-140);
+}
+
+// ==================== DISEGNO GRAFICI CANVAS ====================
+function resizeCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawSpectrum(freqData, sampleRate) {
+  const canvas = document.getElementById('fftCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const maxDisplayHz = 2500;
+  const nyquist = sampleRate / 2;
+  const maxBin = Math.min(freqData.length - 1, Math.floor((maxDisplayHz / nyquist) * freqData.length));
+
+  // Griglia frequenze
+  ctx.strokeStyle = '#1b2436';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#64748b';
+  ctx.font = '10px sans-serif';
+  [100, 250, 500, 1000, 1500, 2000].forEach(hz => {
+    const x = (hz / maxDisplayHz) * w;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    ctx.fillText(hz + 'Hz', x + 3, h - 6);
+  });
+
+  // Ghost overlay campana di riferimento binaurale
+  if (binauralRefBell) {
+    const p = binauralRefBell.profiles[0];
+    if (p.f0Hz > 0 && p.f0Hz < maxDisplayHz) {
+      const gx = (p.f0Hz / maxDisplayHz) * w;
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.85)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#c084fc';
+      ctx.fillText(`Rif: ${p.f0Hz}Hz`, gx + 4, 14);
+    }
+  }
+
+  // Peak Hold curve
+  if (peakHoldArray) {
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let i = 1; i <= maxBin; i++) {
+      const x = (i / maxBin) * w;
+      const norm = Math.min(1, Math.max(0, (peakHoldArray[i] + 100) / 95));
+      const y = h - norm * (h - 18);
+      if (i === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Live FFT curve
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 1; i <= maxBin; i++) {
+    const x = (i / maxBin) * w;
+    const norm = Math.min(1, Math.max(0, (freqData[i] + 100) / 95));
+    const y = h - norm * (h - 18);
+    if (i === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function pushWaterfall(freqData, sampleRate) {
+  const canvas = document.getElementById('waterfallCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  const maxDisplayHz = 2000;
+  const maxBin = Math.min(freqData.length - 1, Math.floor((maxDisplayHz / (sampleRate / 2)) * freqData.length));
+
+  const cols = 120;
+  const row = new Float32Array(cols);
+  for (let c = 0; c < cols; c++) {
+    const bin = Math.floor((c / cols) * maxBin);
+    row[c] = freqData[bin];
+  }
+  waterfallRows.unshift(row);
+  if (waterfallRows.length > 65) waterfallRows.pop();
+
+  ctx.clearRect(0, 0, w, h);
+  const rowH = h / 65;
+  const colW = w / cols;
+  for (let r = 0; r < waterfallRows.length; r++) {
+    const rData = waterfallRows[r];
+    for (let c = 0; c < cols; c++) {
+      const norm = Math.min(1, Math.max(0, (rData[c] + 90) / 80));
+      if (norm < 0.08) continue;
+      // Inferno-like color mapping
+      const red = Math.min(255, Math.round(norm * 360));
+      const green = Math.min(255, Math.max(0, Math.round((norm - 0.35) * 340)));
+      const blue = Math.round(Math.sin(norm * Math.PI) * 160);
+      ctx.fillStyle = `rgb(${red},${green},${blue})`;
+      ctx.fillRect(c * colW, r * rowH, colW + 0.6, rowH + 0.6);
+    }
+  }
+}
+
+function drawDecayChart() {
+  const canvas = document.getElementById('decayCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+  if (decayHistory.length < 2) return;
+
+  const maxT = Math.max(2, decayHistory[decayHistory.length - 1].t);
+  const minDb = -95, maxDb = 0;
+  const toX = t => (t / maxT) * (w - 16) + 8;
+  const toY = db => h - ((Math.min(maxDb, Math.max(minDb, db)) - minDb) / (maxDb - minDb)) * (h - 20) - 10;
+
+  // Soglie T20 e T30
+  if (currentMeasurement) {
+    const pDb = currentMeasurement.peakDb;
+    [
+      { db: pDb - 20, lbl: 'T20 (-20dB)', col: 'rgba(56,189,248,0.35)' },
+      { db: pDb - 30, lbl: 'T30 (-30dB)', col: 'rgba(168,85,247,0.35)' },
+      { db: noiseFloorDb, lbl: 'Floor', col: 'rgba(239,68,68,0.4)' }
+    ].forEach(line => {
+      if (line.db > minDb) {
+        const y = toY(line.db);
+        ctx.strokeStyle = line.col;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(line.lbl, 6, y - 3);
+      }
+    });
+
+    // Retta di regressione ideale
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(toX(0.35), toY(currentMeasurement.slope * 0.35 + currentMeasurement.intercept));
+    ctx.lineTo(toX(maxT), toY(currentMeasurement.slope * maxT + currentMeasurement.intercept));
+    ctx.stroke();
+  }
+
+  // Curva reale dBFS
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  decayHistory.forEach((d, idx) => {
+    const x = toX(d.t), y = toY(d.db);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function drawStabilityChart() {
+  const canvas = document.getElementById('stabilityCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+  if (decayHistory.length < 3 || !currentMeasurement) return;
+
+  const halfH = h / 2;
+  const maxT = Math.max(2, decayHistory[decayHistory.length - 1].t);
+  const toX = t => (t / maxT) * (w - 16) + 8;
+
+  // Linea separatrice
+  ctx.strokeStyle = '#263248';
+  ctx.beginPath(); ctx.moveTo(0, halfH); ctx.lineTo(w, halfH); ctx.stroke();
+
+  // Traccia superiore: deriva Δcents
+  const validF0 = decayHistory.filter(d => d.f0 > 20);
+  if (validF0.length > 1) {
+    const refF0 = validF0[0].f0;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    validF0.forEach((d, i) => {
+      const cents = Math.max(-25, Math.min(25, 1200 * Math.log2(d.f0 / refF0)));
+      const y = (halfH / 2) - (cents / 25) * (halfH / 2 - 6);
+      if (i === 0) ctx.moveTo(toX(d.t), y); else ctx.lineTo(toX(d.t), y);
+    });
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '10px sans-serif';
+  ctx.fillText('Δ Intonazione f₀ (cents)', 6, 12);
+
+  // Traccia inferiore: battimenti ΔdB detrendizzati
+  ctx.strokeStyle = '#a855f7';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  decayHistory.forEach((d, i) => {
+    const res = Math.max(-8, Math.min(8, d.db - (currentMeasurement.slope * d.t + currentMeasurement.intercept)));
+    const y = halfH + (halfH / 2) - (res / 8) * (halfH / 2 - 6);
+    if (i === 0) ctx.moveTo(toX(d.t), y); else ctx.lineTo(toX(d.t), y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = '#c084fc';
+  ctx.fillText('Battimenti Wah-Wah ΔdB', 6, halfH + 12);
+}
+
+// ==================== MATCHMAKER BINAURALE ====================
+function updateBinauralTarget() {
+  const id = document.getElementById('binauralRefSel').value;
+  const box = document.getElementById('binauralBox');
+  binauralRefBell = bellsArchive.find(b => b.id === id) || null;
+  if (!binauralRefBell) {
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = 'block';
+  const refP = binauralRefBell.profiles[0];
+  if (!currentMeasurement || !currentMeasurement.f0Hz) {
+    box.innerHTML = `Riferimento: <strong>${binauralRefBell.name}</strong> (f₀ = ${refP.f0Hz} Hz). Suona una seconda campana per calcolare il battimento binaurale.`;
+    return;
+  }
+  const diff = Math.abs(currentMeasurement.f0Hz - refP.f0Hz);
+  let wave = 'Oltre Beta / Armonico';
+  if (diff >= 0.5 && diff < 4) wave = 'Onda DELTA (0.5–4 Hz - Sonno profondo / Rigenerazione)';
+  else if (diff >= 4 && diff < 8) wave = 'Onda THETA (4–8 Hz - Meditazione profonda / Sogno)';
+  else if (diff >= 8 && diff <= 13) wave = 'Onda ALPHA (8–13 Hz - Rilassamento vigile)';
+  else if (diff > 13 && diff <= 30) wave = 'Onda BETA (13–30 Hz - Attenzione)';
+
+  box.innerHTML = `Confronto con <strong>${binauralRefBell.name}</strong> (${refP.f0Hz} Hz) vs Live (${currentMeasurement.f0Hz} Hz):<br>
+  Differenza Binaurale <strong>Δf = ${diff.toFixed(2)} Hz</strong> → <span style="color:#38bdf8;font-weight:700">${wave}</span>`;
+}
+
+// ==================== ARCHIVIO MULTI-PROFILO ====================
+function saveBellToArchive() {
+  if (!currentMeasurement || !currentMeasurement.f0Hz) {
+    alert('Esegui prima una misurazione (o avvia una Demo) per rilevare i dati acustici della campana.');
+    return;
+  }
+  const name = document.getElementById('saveName').value.trim();
+  if (!name) {
+    alert('Inserisci il Nome della campana.');
+    return;
+  }
+  const type = document.getElementById('saveType').value;
+  const diameter = parseFloat(document.getElementById('saveDiameter').value) || 0;
+  const vibration = parseInt(document.getElementById('saveVib').value, 10) || 3;
+  const profileName = document.getElementById('saveProfileName').value.trim() || 'Standard';
+  const notes = document.getElementById('saveNotes').value.trim();
+
+  const profileEntry = {
+    profileId: 'p_' + Date.now(),
+    profileName,
+    notes,
+    date: new Date().toLocaleDateString('it-IT'),
+    ...currentMeasurement
+  };
+
+  const existing = bellsArchive.find(b => b.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.type = type;
+    if (diameter > 0) existing.diameter = diameter;
+    existing.vibration = vibration;
+    existing.updatedAt = Date.now();
+    existing.profiles.unshift(profileEntry);
+  } else {
+    bellsArchive.unshift({
+      id: 'bell_' + Date.now(),
+      name,
+      type,
+      diameter,
+      vibration,
+      updatedAt: Date.now(),
+      profiles: [profileEntry]
+    });
+  }
+
+  persistArchive();
+  alert(`Campana "${name}" salvata con successo nell'archivio!`);
+}
+
+function persistArchive() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bellsArchive));
+  document.getElementById('archCount').textContent = bellsArchive.length;
+  refreshBinauralSelect();
+}
+
+function refreshBinauralSelect() {
+  const sel = document.getElementById('binauralRefSel');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">-- Nessuna campana di riferimento --</option>' +
+    bellsArchive.map(b => `<option value="${b.id}">${b.name} (${b.profiles[0].f0Hz} Hz - ${b.profiles[0].f0Note})</option>`).join('');
+  sel.value = prev;
+}
+
+function deleteBell(id) {
+  if (!confirm('Eliminare questa campana dall'archivio?')) return;
+  bellsArchive = bellsArchive.filter(b => b.id !== id);
+  persistArchive();
+  renderArchive();
+}
+
+function renderArchive() {
+  const q = (document.getElementById('searchArch').value || '').toLowerCase();
+  const sortBy = document.getElementById('sortArch').value;
+  let list = bellsArchive.filter(b => {
+    const p = b.profiles[0];
+    return b.name.toLowerCase().includes(q) || b.type.toLowerCase().includes(q) || (p.f0Note || '').toLowerCase().includes(q);
+  });
+
+  list.sort((a, b) => {
+    const pa = a.profiles[0], pb = b.profiles[0];
+    if (sortBy === 'f0') return pa.f0Hz - pb.f0Hz;
+    if (sortBy === 'sustain') return pb.t20 - pa.t20;
+    if (sortBy === 'stability') return pb.stabilityPct - pa.stabilityPct;
+    if (sortBy === 'diameter') return b.diameter - a.diameter;
+    return b.updatedAt - a.updatedAt;
+  });
+
+  const container = document.getElementById('archiveList');
+  if (list.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted)">Nessuna campana archiviata.</p>';
+    return;
+  }
+
+  container.innerHTML = list.map(b => {
+    const p = b.profiles[0];
+    const profilesHtml = b.profiles.map(pr => `
+      <div style="background:#131a27;border:1px solid #263248;border-radius:7px;padding:6px 8px;margin-top:6px;font-size:11.5px">
+        <div style="display:flex;justify-content:space-between">
+          <strong>${pr.profileName} (${pr.mode === 'rim' ? 'Sfregamento' : 'Percussione'})</strong>
+          <span style="color:var(--muted)">${pr.date}</span>
+        </div>
+        <div style="margin-top:3px;color:#cbd5e1">
+          f₀: <strong>${pr.f0Hz} Hz</strong> (${pr.f0Note}) | f₁: <strong>${pr.f1Hz} Hz</strong> (${pr.f1Note})<br>
+          Potenza: ${pr.peakDb} dBFS (SNR +${pr.snrDb} dB) | Sustain T₂₀: <strong>${pr.t20}s</strong> (Tot: ${pr.totalDur}s)<br>
+          Stabilità: <strong>${pr.stabilityPct}%</strong> (${pr.stabProfile}) | Battimenti: ${pr.beatFreqHz} Hz (${pr.beatDepthDb} dB)
+        </div>
+        ${pr.notes ? `<div style="color:var(--accent-2);margin-top:2px">Note: ${pr.notes}</div>` : ''}
+      </div>
+    `).join('');
+
+    return `<div class="archive-card">
+      <div class="archive-head">
+        <div>
+          <strong style="font-size:15px;color:var(--accent)">${b.name}</strong>
+          <div style="font-size:12px;color:var(--muted)">
+            Tipo: <strong>${b.type}</strong> | Diametro: <strong>${b.diameter || '--'} cm</strong> | Vibrazione: <strong>${b.vibration}/5</strong>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="deleteBell('${b.id}')">Elimina</button>
+      </div>
+      ${profilesHtml}
+    </div>`;
+  }).join('');
+}
+
+// ==================== ESPORTAZIONE CSV / JSON ====================
+function exportCSV() {
+  if (bellsArchive.length === 0) { alert('Archivio vuoto.'); return; }
+  const headers = [
+    'Nome', 'Tipo', 'Diametro_cm', 'Livello_Vibrazione', 'Profilo_Esecuzione', 'Modalita', 'Data',
+    'Base_f0_Hz', 'Base_Nota', 'Secondaria_f1_Hz', 'Secondaria_Nota',
+    'Potenza_dBFS', 'SNR_dB', 'Sustain_T10_s', 'Sustain_T20_s', 'Sustain_T30_s', 'Durata_Totale_s',
+    'Stabilita_Pct', 'Profilo_Stabilita', 'Deriva_Cents', 'Battimenti_Hz', 'Battimenti_dB', 'Calore_Score', 'Note'
+  ];
+  const rows = [headers.join(';')];
+  bellsArchive.forEach(b => {
+    b.profiles.forEach(p => {
+      rows.push([
+        `"${b.name}"`, `"${b.type}"`, b.diameter, b.vibration, `"${p.profileName}"`, p.mode, p.date,
+        p.f0Hz, `"${p.f0Note}"`, p.f1Hz, `"${p.f1Note}"`,
+        p.peakDb, p.snrDb, p.t10, p.t20, p.t30, p.totalDur,
+        p.stabilityPct, `"${p.stabProfile}"`, p.pitchStdCents, p.beatFreqHz, p.beatDepthDb, p.warmthScore, `"${p.notes || ''}"`
+      ].join(';'));
+    });
+  });
+  downloadFile(rows.join('
+'), 'archivio_campane_tibetane.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportJSON() {
+  downloadFile(JSON.stringify(bellsArchive, null, 2), 'backup_campane_tibetane.json', 'application/json');
+}
+
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (Array.isArray(imported)) {
+        bellsArchive = imported;
+        persistArchive();
+        renderArchive();
+        alert('Backup ripristinato con successo!');
+      }
+    } catch (err) {
+      alert('File JSON non valido.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ==================== CONFRONTO & RADAR 5 ASSI ====================
+function populateCompareSelects() {
+  const opts = bellsArchive.map(b => `<option value="${b.id}">${b.name} (${b.profiles[0].f0Hz} Hz)</option>`).join('');
+  document.getElementById('cmpA').innerHTML = opts;
+  document.getElementById('cmpB').innerHTML = opts;
+  if (bellsArchive.length > 1) document.getElementById('cmpB').selectedIndex = 1;
+  renderCompare();
+}
+
+function renderCompare() {
+  const idA = document.getElementById('cmpA').value;
+  const idB = document.getElementById('cmpB').value;
+  const bellA = bellsArchive.find(b => b.id === idA);
+  const bellB = bellsArchive.find(b => b.id === idB);
+
+  const canvas = document.getElementById('radarCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  if (!bellA) {
+    document.getElementById('compareTableBox').innerHTML = '<p style="color:var(--muted)">Salva almeno una campana in archivio per usare il confronto radar.</p>';
+    return;
+  }
+
+  const axes = ['Profondità/Calore', 'Sustain', 'Stabilità', 'Potenza', 'Vibrazione'];
+  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
+
+  // Griglia radar
+  ctx.strokeStyle = '#263248';
+  for (let ring = 1; ring <= 4; ring++) {
+    ctx.beginPath();
+    axes.forEach((_, i) => {
+      const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+      const rr = (r * ring) / 4;
+      const x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath(); ctx.stroke();
+  }
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11px sans-serif';
+  axes.forEach((lbl, i) => {
+    const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+    const x = cx + Math.cos(ang) * (r + 18), y = cy + Math.sin(ang) * (r + 14);
+    ctx.textAlign = 'center';
+    ctx.fillText(lbl, x, y);
+  });
+
+  function getScores(b) {
+    const p = b.profiles[0];
+    return [
+      (p.warmthScore || 60) / 100,
+      Math.min(1, (p.t20 || 5) / 25),
+      (p.stabilityPct || 70) / 100,
+      Math.min(1, (p.snrDb || 30) / 65),
+      (b.vibration || 3) / 5
+    ];
+  }
+
+  function drawPoly(scores, stroke, fill) {
+    ctx.beginPath();
+    scores.forEach((sc, i) => {
+      const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+      const x = cx + Math.cos(ang) * (r * sc), y = cy + Math.sin(ang) * (r * sc);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  drawPoly(getScores(bellA), '#f59e0b', 'rgba(245, 158, 11, 0.25)');
+  if (bellB && bellB.id !== bellA.id) {
+    drawPoly(getScores(bellB), '#38bdf8', 'rgba(56, 189, 248, 0.22)');
+  }
+
+  const pA = bellA.profiles[0];
+  const pB = bellB ? bellB.profiles[0] : pA;
+  document.getElementById('compareTableBox').innerHTML = `<table>
+    <thead><tr><th>Parametro</th><th style="color:#f59e0b">${bellA.name}</th><th style="color:#38bdf8">${bellB ? bellB.name : '-'}</th></tr></thead>
+    <tbody>
+      <tr><td>Tipo / Diametro</td><td>${bellA.type} (${bellA.diameter || '--'} cm)</td><td>${bellB ? bellB.type + ' (' + (bellB.diameter || '--') + ' cm)' : '-'}</td></tr>
+      <tr><td>Frequenza Base f₀</td><td>${pA.f0Hz} Hz (${pA.f0Note})</td><td>${bellB ? pB.f0Hz + ' Hz (' + pB.f0Note + ')' : '-'}</td></tr>
+      <tr><td>Secondaria f₁</td><td>${pA.f1Hz} Hz (${pA.f1Note})</td><td>${bellB ? pB.f1Hz + ' Hz (' + pB.f1Note + ')' : '-'}</td></tr>
+      <tr><td>Sustain T₂₀ / Totale</td><td>${pA.t20}s / ${pA.totalDur}s</td><td>${bellB ? pB.t20 + 's / ' + pB.totalDur + 's' : '-'}</td></tr>
+      <tr><td>Stabilità / Battimenti</td><td>${pA.stabilityPct}% (${pA.beatFreqHz} Hz)</td><td>${bellB ? pB.stabilityPct + '% (' + pB.beatFreqHz + ' Hz)' : '-'}</td></tr>
+      <tr><td>Livello Vibrazione</td><td>${bellA.vibration}/5</td><td>${bellB ? bellB.vibration + '/5' : '-'}</td></tr>
+    </tbody>
+  </table>`;
+}
+
+// Init
+persistArchive();
+</script>
+</body>
+</html>
