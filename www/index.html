@@ -2032,4 +2032,295 @@ function updateBinauralTarget() {
   let wave = 'Oltre Beta / Armonico';
   if (diff >= 0.5 && diff < 4) wave = 'Onda DELTA (0.5–4 Hz - Sonno profondo / Rigenerazione)';
   else if (diff >= 4 && diff < 8) wave = 'Onda THETA (4–8 Hz - Meditazione profonda / Sogno)';
-  else if (diff >= 8 && diff <=
+  else if (diff >= 8 && diff <= 13) wave = 'Onda ALPHA (8–13 Hz - Rilassamento vigile)';
+  else if (diff > 13 && diff <= 30) wave = 'Onda BETA (13–30 Hz - Attenzione)';
+
+  box.innerHTML = `Confronto con <strong>${binauralRefBell.name}</strong> (${refP.f0Hz} Hz) vs Live (${currentMeasurement.f0Hz} Hz):<br>
+  Differenza Binaurale <strong>Δf = ${diff.toFixed(2)} Hz</strong> → <span style="color:#38bdf8;font-weight:700">${wave}</span>`;
+  if (lastFreqData) drawSpectrum(lastFreqData, lastSampleRate);
+}
+
+// ==================== ARCHIVIO MULTI-PROFILO ====================
+function saveBellToArchive() {
+  if (!currentMeasurement || !currentMeasurement.f0Hz) {
+    notifyUser('Esegui prima una misurazione o avvia una Demo.', true);
+    return;
+  }
+  const name = document.getElementById('saveName').value.trim();
+  if (!name) {
+    notifyUser('Inserisci il Nome della campana prima di salvare.', true);
+    return;
+  }
+  const type = document.getElementById('saveType').value;
+  const diameter = parseFloat(document.getElementById('saveDiameter').value) || 0;
+  const vibration = parseInt(document.getElementById('saveVib').value, 10) || 3;
+  const profileName = document.getElementById('saveProfileName').value.trim() || 'Standard';
+  const notes = document.getElementById('saveNotes').value.trim();
+
+  const profileEntry = {
+    profileId: 'p_' + Date.now(),
+    profileName,
+    notes,
+    date: new Date().toLocaleDateString('it-IT'),
+    ...currentMeasurement
+  };
+
+  const existing = bellsArchive.find(b => b.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.type = type;
+    if (diameter > 0) existing.diameter = diameter;
+    existing.vibration = vibration;
+    existing.updatedAt = Date.now();
+    existing.profiles.unshift(profileEntry);
+  } else {
+    bellsArchive.unshift({
+      id: 'bell_' + Date.now(),
+      name,
+      type,
+      diameter,
+      vibration,
+      updatedAt: Date.now(),
+      profiles: [profileEntry]
+    });
+  }
+
+  persistArchive();
+  saveSettings();
+  notifyUser(`Campana "${name}" salvata con successo nell'archivio!`, false);
+}
+
+function persistArchive() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bellsArchive));
+  document.getElementById('archCount').textContent = bellsArchive.length;
+  refreshBinauralSelect();
+}
+
+function refreshBinauralSelect() {
+  const sel = document.getElementById('binauralRefSel');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">-- Nessuna campana di riferimento --</option>' +
+    bellsArchive.map(b => `<option value="${b.id}">${b.name} (${b.profiles[0].f0Hz} Hz - ${b.profiles[0].f0Note})</option>`).join('');
+  sel.value = prev;
+}
+
+function deleteBell(id) {
+  if (!confirm("Eliminare questa campana dall'archivio?")) return;
+  bellsArchive = bellsArchive.filter(b => b.id !== id);
+  persistArchive();
+  renderArchive();
+}
+
+function renderArchive() {
+  const q = (document.getElementById('searchArch').value || '').toLowerCase();
+  const sortBy = document.getElementById('sortArch').value;
+  let list = bellsArchive.filter(b => {
+    const p = b.profiles[0];
+    return b.name.toLowerCase().includes(q) || b.type.toLowerCase().includes(q) || (p.f0Note || '').toLowerCase().includes(q);
+  });
+
+  list.sort((a, b) => {
+    const pa = a.profiles[0], pb = b.profiles[0];
+    if (sortBy === 'f0') return pa.f0Hz - pb.f0Hz;
+    if (sortBy === 'sustain') return pb.t20 - pa.t20;
+    if (sortBy === 'stability') return pb.stabilityPct - pa.stabilityPct;
+    if (sortBy === 'quality') return (pb.qualityScore || 0) - (pa.qualityScore || 0);
+    if (sortBy === 'diameter') return b.diameter - a.diameter;
+    return b.updatedAt - a.updatedAt;
+  });
+
+  const container = document.getElementById('archiveList');
+  if (list.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted)">Nessuna campana archiviata.</p>';
+    return;
+  }
+
+  container.innerHTML = list.map(b => {
+    const profilesHtml = b.profiles.map(pr => `
+      <div style="background:#131a27;border:1px solid #263248;border-radius:7px;padding:7px 9px;margin-top:6px;font-size:11.5px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>${pr.profileName} (${pr.mode === 'rim' ? 'Sfregamento' : 'Percussione'})</strong>
+          <span style="color:var(--accent);font-weight:700">${pr.qualityScore ? pr.gradeLabel + ' ' + pr.qualityScore + '/100' : pr.date}</span>
+        </div>
+        <div style="margin-top:3px;color:#cbd5e1">
+          f₀: <strong>${pr.f0Hz} Hz</strong> (${pr.f0Note}) | f₁: <strong>${pr.f1Hz} Hz</strong> (${pr.f1Note})<br>
+          Potenza: ${pr.peakDb} dBFS (SNR +${pr.snrDb} dB) | Sustain T₂₀: <strong>${pr.t20}s</strong> (Tot: ${pr.totalDur}s)<br>
+          Stabilità: <strong>${pr.stabilityPct}%</strong> (${pr.stabProfile}) | Battimenti: ${pr.beatFreqHz} Hz (${pr.beatDepthDb} dB)
+        </div>
+        ${pr.summaryNarrative ? `<div style="color:#e2e8f0;margin-top:4px;padding-top:4px;border-top:1px dashed #263248;font-style:italic">${pr.summaryNarrative}</div>` : ''}
+        ${pr.notes ? `<div style="color:var(--accent-2);margin-top:3px">Note: ${pr.notes}</div>` : ''}
+      </div>
+    `).join('');
+
+    return `<div class="archive-card">
+      <div class="archive-head">
+        <div>
+          <strong style="font-size:15px;color:var(--accent)">${b.name}</strong>
+          <div style="font-size:12px;color:var(--muted)">
+            Tipo: <strong>${b.type}</strong> | Diametro: <strong>${b.diameter || '--'} cm</strong> | Vibrazione: <strong>${b.vibration}/5</strong>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="deleteBell('${b.id}')">Elimina</button>
+      </div>
+      ${profilesHtml}
+    </div>`;
+  }).join('');
+}
+
+// ==================== ESPORTAZIONE CSV / JSON ====================
+function exportCSV() {
+  if (bellsArchive.length === 0) { notifyUser('Archivio vuoto.', true); return; }
+  const headers = [
+    'Nome', 'Tipo', 'Diametro_cm', 'Livello_Vibrazione', 'Profilo_Esecuzione', 'Modalita', 'Data',
+    'Base_f0_Hz', 'Base_Nota', 'Secondaria_f1_Hz', 'Secondaria_Nota', 'Rapporto_f1_f0',
+    'Potenza_dBFS', 'SNR_dB', 'Sustain_T10_s', 'Sustain_T20_s', 'Sustain_T30_s', 'Durata_Totale_s',
+    'Stabilita_Pct', 'Profilo_Stabilita', 'Deriva_Cents', 'Battimenti_Hz', 'Battimenti_dB',
+    'Calore_Score', 'Indice_Qualita_100', 'Giudizio', 'Valutazione_Sintetica', 'Note'
+  ];
+  const rows = [headers.join(';')];
+  bellsArchive.forEach(b => {
+    b.profiles.forEach(p => {
+      rows.push([
+        `"${b.name}"`, `"${b.type}"`, b.diameter, b.vibration, `"${p.profileName}"`, p.mode, p.date,
+        p.f0Hz, `"${p.f0Note}"`, p.f1Hz, `"${p.f1Note}"`, p.modalRatio || '',
+        p.peakDb, p.snrDb, p.t10, p.t20, p.t30, p.totalDur,
+        p.stabilityPct, `"${p.stabProfile}"`, p.pitchStdCents, p.beatFreqHz, p.beatDepthDb,
+        p.warmthScore, p.qualityScore || '', `"${p.gradeLabel || ''}"`, `"${(p.summaryNarrative || '').replace(/"/g, "'")}"`, `"${p.notes || ''}"`
+      ].join(';'));
+    });
+  });
+  downloadFile(rows.join(String.fromCharCode(10)), 'archivio_campane_tibetane.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportJSON() {
+  downloadFile(JSON.stringify(bellsArchive, null, 2), 'backup_campane_tibetane.json', 'application/json');
+}
+
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (Array.isArray(imported)) {
+        bellsArchive = imported;
+        persistArchive();
+        renderArchive();
+        notifyUser('Backup ripristinato con successo!', false);
+      }
+    } catch (err) {
+      notifyUser('File JSON non valido.', true);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ==================== CONFRONTO & RADAR 5 ASSI ====================
+function populateCompareSelects() {
+  const opts = bellsArchive.map(b => `<option value="${b.id}">${b.name} (${b.profiles[0].f0Hz} Hz)</option>`).join('');
+  document.getElementById('cmpA').innerHTML = opts;
+  document.getElementById('cmpB').innerHTML = opts;
+  if (bellsArchive.length > 1) document.getElementById('cmpB').selectedIndex = 1;
+  renderCompare();
+}
+
+function renderCompare() {
+  const idA = document.getElementById('cmpA').value;
+  const idB = document.getElementById('cmpB').value;
+  const bellA = bellsArchive.find(b => b.id === idA);
+  const bellB = bellsArchive.find(b => b.id === idB);
+
+  const canvas = document.getElementById('radarCanvas');
+  const { ctx, w, h } = resizeCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  if (!bellA) {
+    document.getElementById('compareTableBox').innerHTML = '<p style="color:var(--muted)">Salva almeno una campana in archivio per usare il confronto radar.</p>';
+    return;
+  }
+
+  const axes = ['Profondità/Calore', 'Sustain', 'Stabilità', 'Potenza', 'Vibrazione'];
+  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
+
+  ctx.strokeStyle = '#263248';
+  for (let ring = 1; ring <= 4; ring++) {
+    ctx.beginPath();
+    axes.forEach((_, i) => {
+      const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+      const rr = (r * ring) / 4;
+      const x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath(); ctx.stroke();
+  }
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11px sans-serif';
+  axes.forEach((lbl, i) => {
+    const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+    const x = cx + Math.cos(ang) * (r + 18), y = cy + Math.sin(ang) * (r + 14);
+    ctx.textAlign = 'center';
+    ctx.fillText(lbl, x, y);
+  });
+
+  function getScores(b) {
+    const p = b.profiles[0];
+    return [
+      (p.warmthScore || 60) / 100,
+      Math.min(1, (p.t20 || 5) / 25),
+      (p.stabilityPct || 70) / 100,
+      Math.min(1, (p.snrDb || 30) / 65),
+      (b.vibration || 3) / 5
+    ];
+  }
+
+  function drawPoly(scores, stroke, fill) {
+    ctx.beginPath();
+    scores.forEach((sc, i) => {
+      const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+      const x = cx + Math.cos(ang) * (r * sc), y = cy + Math.sin(ang) * (r * sc);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  drawPoly(getScores(bellA), '#f59e0b', 'rgba(245, 158, 11, 0.25)');
+  if (bellB && bellB.id !== bellA.id) {
+    drawPoly(getScores(bellB), '#38bdf8', 'rgba(56, 189, 248, 0.22)');
+  }
+
+  const pA = bellA.profiles[0];
+  const pB = bellB ? bellB.profiles[0] : pA;
+  document.getElementById('compareTableBox').innerHTML = `<table>
+    <thead><tr><th>Parametro</th><th style="color:#f59e0b">${bellA.name}</th><th style="color:#38bdf8">${bellB ? bellB.name : '-'}</th></tr></thead>
+    <tbody>
+      <tr><td>Indice Qualità</td><td><strong>${pA.qualityScore ? pA.gradeLabel + ' (' + pA.qualityScore + '/100)' : '-'}</strong></td><td><strong>${bellB && pB.qualityScore ? pB.gradeLabel + ' (' + pB.qualityScore + '/100)' : '-'}</strong></td></tr>
+      <tr><td>Tipo / Diametro</td><td>${bellA.type} (${bellA.diameter || '--'} cm)</td><td>${bellB ? bellB.type + ' (' + (bellB.diameter || '--') + ' cm)' : '-'}</td></tr>
+      <tr><td>Frequenza Base f₀</td><td>${pA.f0Hz} Hz (${pA.f0Note})</td><td>${bellB ? pB.f0Hz + ' Hz (' + pB.f0Note + ')' : '-'}</td></tr>
+      <tr><td>Secondaria f₁</td><td>${pA.f1Hz} Hz (${pA.f1Note})</td><td>${bellB ? pB.f1Hz + ' Hz (' + pB.f1Note + ')' : '-'}</td></tr>
+      <tr><td>Sustain T₂₀ / Totale</td><td>${pA.t20}s / ${pA.totalDur}s</td><td>${bellB ? pB.t20 + 's / ' + pB.totalDur + 's' : '-'}</td></tr>
+      <tr><td>Stabilità / Battimenti</td><td>${pA.stabilityPct}% (${pA.beatFreqHz} Hz)</td><td>${bellB ? pB.stabilityPct + '% (' + pB.beatFreqHz + ' Hz)' : '-'}</td></tr>
+      <tr><td>Livello Vibrazione</td><td>${bellA.vibration}/5</td><td>${bellB ? bellB.vibration + '/5' : '-'}</td></tr>
+    </tbody>
+  </table>`;
+}
+
+// Init
+persistArchive();
+loadSettings();
+redrawGraphsWithCurrentRange();
+</script>
+</body>
+</html>
