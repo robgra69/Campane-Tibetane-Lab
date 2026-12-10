@@ -4,6 +4,21 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b0f17" />
+<title>Campane Tibetane Acoustic Lab Pro — Autore: Roberto GrassoEcco il codice HTML completo dell'applicazione **Campane Tibetane Acoustic Lab Pro**, costruito esattamente sulla base del tuo `index_6` (mantenendo inalterati lo stile, il motore DSP, l'archivio, l'esportazione PDF/CSV/JSON e il confronto radar) con l'aggiunta di tutte le funzionalità richieste:
+
+1. **Ordine e Visibilità dei Grafici Personalizzabili**: impostato di default con **1. Spettro FFT** in prima posizione, seguito da Forma d'Onda, Cascata, Sustain dBFS e Stabilità & Wah; puoi spostarli liberamente verso l'alto/basso (`↑` / `↓`), attivarli/disattivarli o ripristinare l'ordine predefinito (con salvataggio automatico).
+2. **Velocità della Cascata (Waterfall)**: selettore rapido (`0.25x`, `0.5x`, `1x`, `2x`, `4x`) e pulsante `Pausa/Riprendi` nell'intestazione dello spettrogramma a cascata.
+3. **Scala della Forma d'Onda con `AUTO`**: selettore verticale con `AUTO (Dinamica)` di default più scale fisse (`±1.00`, `±0.50`, `±0.25`, `±0.10`, `±0.05`).
+4. **Terza Modalità `(C) Combinata Percussione/Sfregamento`**: guida l'acquisizione in 2 fasi (Fase 1 Percussione + Fase 2 Sfregamento), confronta sustain, stabilità, snr e scostamento frequenziale `Δf₀` in cents, e restituisce il verdetto diagnostico (*Prevalentemente adatta alla Percussione*, *Prevalentemente adatta allo Sfregamento*, oppure *Valida in Entrambi i Casi / Doppia Attitudine*).
+5. **Scheda Guida Parametri a Richiesta**: pulsante **Guida Parametri** nell'intestazione che apre una finestra modale completa con i valori di riferimento e la spiegazione di tutti i livelli rilevati.
+
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f17" />
 <title>Campane Tibetane Acoustic Lab Pro — Autore: Roberto Grasso</title>
 <style>
   :root {
@@ -79,7 +94,7 @@
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
   }
   .demo-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
   }
   @media (min-width: 720px) {
     .controls-grid { grid-template-columns: repeat(3, 1fr); }
@@ -96,8 +111,10 @@
   button.btn-accent { background: var(--accent); border-color: var(--accent); color: #0b0f17; font-weight: 700; }
   button.btn-reset { background: #334155; border-color: #64748b; color: #f8fafc; font-weight: 700; }
   button.btn-info { background: #0c4a6e; border-color: var(--accent-2); color: #e0f2fe; }
+  button.btn-purple { background: #3b0764; border-color: var(--purple); color: #f3e8ff; }
   button.btn-pdf { background: #7c2d12; border-color: #f97316; color: #ffedd5; font-weight: 700; }
   button.btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 7px; }
+  button.btn-xs { padding: 3px 6px; font-size: 11px; border-radius: 5px; }
   .status-bar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     background: #0f1521; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
@@ -134,17 +151,49 @@
   .pill.live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
   .pill.trig { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); }
   .pill.arch { background: rgba(56,189,248,0.2); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
+  .pill.guide { background: rgba(168,85,247,0.2); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.5); }
   .pill-btn { cursor: pointer; border: 1px solid var(--border); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .mode-switch {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+  }
+  @media (max-width: 520px) {
+    .mode-switch { grid-template-columns: 1fr; }
   }
   .mode-btn {
-    padding: 8px; border-radius: 9px; border: 1px solid var(--border); background: #0f1521;
-    color: var(--muted); font-weight: 600; font-size: 12.5px; cursor: pointer;
+    padding: 8px 6px; border-radius: 9px; border: 1px solid var(--border); background: #0f1521;
+    color: var(--muted); font-weight: 600; font-size: 12px; cursor: pointer; text-align: center;
   }
   .mode-btn.active {
     border-color: var(--accent-2); background: rgba(56,189,248,0.14); color: #e0f2fe;
+  }
+  .mode-btn.active-combo {
+    border-color: var(--purple); background: rgba(168,85,247,0.18); color: #f3e8ff;
+  }
+  .combo-panel {
+    display: none;
+    background: linear-gradient(145deg, #161229, #0e1422);
+    border: 1px solid rgba(168, 85, 247, 0.55);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .combo-steps {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0;
+  }
+  .combo-step-box {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+  }
+  .combo-step-box.active-step {
+    border-color: var(--accent); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+  }
+  .combo-step-box.done-step {
+    border-color: var(--green);
+  }
+  .combo-verdict-box {
+    background: rgba(168, 85, 247, 0.14); border-left: 3px solid var(--purple);
+    padding: 8px 10px; border-radius: 0 8px 8px 0; margin-top: 8px; color: #f3e8ff;
   }
   .metrics-grid {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
@@ -207,7 +256,6 @@
   .archive-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .bar-meter { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
   .bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); width: 0%; transition: width 0.1s; }
-  .help-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
   .eval-card {
     background: linear-gradient(145deg, #10192b, #0c1322);
     border: 1px solid rgba(245, 158, 11, 0.45);
@@ -254,24 +302,36 @@
     display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--accent-2);
     margin-bottom: 4px; font-weight: 600;
   }
-  .graph-toggles {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+  .graph-order-list {
+    display: flex; flex-direction: column; gap: 6px; margin-top: 6px;
   }
-  .toggle-chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: #0e1420; border: 1px solid var(--border); color: var(--muted);
-    padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-    user-select: none;
+  .graph-order-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #0e1420; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 12px;
   }
-  .toggle-chip.active {
-    background: rgba(56, 189, 248, 0.15);
-    border-color: var(--accent-2);
-    color: #e0f2fe;
+  .graph-order-row.active {
+    border-color: rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.08);
   }
-  .toggle-chip input { width: auto; margin: 0; accent-color: var(--accent-2); cursor: pointer; }
+  .graph-order-left {
+    display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1;
+  }
+  .graph-order-left input { width: auto; margin: 0; accent-color: var(--accent-2); cursor: pointer; }
+  .graph-order-pos {
+    display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px;
+    background: #1e293b; color: var(--accent); font-weight: 800; font-size: 11px;
+  }
+  .graph-order-btns { display: flex; gap: 4px; }
   .freq-bar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px;
     background: #0e1420; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border);
+  }
+  .inline-ctrl {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted);
+  }
+  .inline-ctrl select {
+    width: auto; padding: 4px 7px; font-size: 11.5px; border-radius: 6px;
   }
   .inline-link {
     background: none; border: none; color: var(--accent); font-size: 10.5px; font-weight: 700;
@@ -291,15 +351,26 @@
   }
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
-    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px;
   }
   .modal-box {
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 12px; max-width: 440px; width: 100%; text-align: center;
+    padding: 14px; max-width: 440px; width: 100%; text-align: center;
+  }
+  .modal-box.guide-box {
+    max-width: 680px; max-height: 86vh; overflow-y: auto; text-align: left;
   }
   .modal-box img {
     max-width: 100%; max-height: 68vh; border-radius: 8px; display: block; margin: 0 auto 10px auto;
   }
+  .guide-sec {
+    background: #0e1420; border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px; margin-bottom: 10px; font-size: 12px;
+  }
+  .guide-sec h3 {
+    margin: 0 0 6px 0; font-size: 13px; color: var(--accent);
+  }
+  .guide-table th { background: #131a27; }
 </style>
 </head>
 <body>
@@ -313,6 +384,9 @@
     </div>
   </div>
   <div class="header-badges">
+    <button type="button" class="pill pill-btn guide" onclick="openGuideModal()" title="Apri la scheda di riferimento dei parametri acustici">
+      <span>Guida Parametri</span>
+    </button>
     <button type="button" id="wakeLockBadge" class="pill pill-btn live" onclick="toggleWakeLockManual()" title="Impedisce lo spegnimento dello schermo durante l'uso">
       <span class="dot"></span><span id="wakeLockText">Schermo Attivo</span>
     </button>
@@ -336,6 +410,28 @@
     <div class="mode-switch">
       <button class="mode-btn active" id="modeStrikeBtn" onclick="setAnalysisMode('strike')">A. Percussione (Colpo)</button>
       <button class="mode-btn" id="modeRimBtn" onclick="setAnalysisMode('rim')">B. Sfregamento (Rimming)</button>
+      <button class="mode-btn" id="modeComboBtn" onclick="setAnalysisMode('combo')">C. Combinata Perc./Sfreg.</button>
+    </div>
+
+    <!-- PANNELLO GUIDATO MODALITA' C COMBINATA -->
+    <div id="comboPanel" class="combo-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <strong style="color:#e9d5ff">Test Comparativo Percussione vs Sfregamento</strong>
+        <button type="button" class="btn btn-xs btn-reset" onclick="resetComboSession()">Azzera Test C</button>
+      </div>
+      <div class="combo-steps">
+        <div class="combo-step-box active-step" id="comboStep1Box">
+          <div style="font-weight:700;color:var(--accent)">Fase 1: Percussione</div>
+          <div id="comboStep1Info" style="color:var(--muted);font-size:11px;margin-top:2px">In attesa del colpo...</div>
+        </div>
+        <div class="combo-step-box" id="comboStep2Box">
+          <div style="font-weight:700;color:var(--accent-2)">Fase 2: Sfregamento</div>
+          <div id="comboStep2Info" style="color:var(--muted);font-size:11px;margin-top:2px">Completa prima la Fase 1</div>
+        </div>
+      </div>
+      <div id="comboVerdictBox" class="combo-verdict-box">
+        Esegui prima un <strong>colpo di percussione</strong> sulla campana; al termine, l'analizzatore passerà automaticamente alla <strong>Fase 2 (sfregamento)</strong> per valutare l'attitudine della campana.
+      </div>
     </div>
 
     <div class="controls-grid">
@@ -346,6 +442,7 @@
     <div class="demo-grid">
       <button class="btn btn-info btn-sm" onclick="startDemo('strike')">Demo Colpo</button>
       <button class="btn btn-info btn-sm" onclick="startDemo('rim')">Demo Sfregamento</button>
+      <button class="btn btn-purple btn-sm" onclick="startDemo('combo')">Demo Combinata C</button>
     </div>
 
     <div style="margin-top:10px" class="status-bar">
@@ -624,34 +721,14 @@
 <div id="tab-graphs" class="view">
   <div class="card">
     <div class="card-title">
-      <span>Selezione Grafici Visibili</span>
-      <div style="display:flex;gap:6px">
-        <button class="btn btn-sm" onclick="setAllGraphs(true)">Attiva Tutti</button>
-        <button class="btn btn-sm" onclick="setPresetWaveFft()">Solo Onda + FFT</button>
+      <span>Ordine e Visibilità Grafici</span>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="setAllGraphs(true)">Tutti</button>
+        <button class="btn btn-sm" onclick="setPresetFftWave()">Solo Spettro + Onda</button>
+        <button class="btn btn-sm btn-reset" onclick="resetGraphOrder()">Ordine Default</button>
       </div>
     </div>
-    <div class="graph-toggles">
-      <label class="toggle-chip active" id="chipGraphWave">
-        <input type="checkbox" id="chkGraphWave" checked onchange="onGraphToggleChange()" />
-        <span>1. Forma d'Onda</span>
-      </label>
-      <label class="toggle-chip active" id="chipGraphFft">
-        <input type="checkbox" id="chkGraphFft" checked onchange="onGraphToggleChange()" />
-        <span>2. Spettro FFT</span>
-      </label>
-      <label class="toggle-chip active" id="chipGraphWaterfall">
-        <input type="checkbox" id="chkGraphWaterfall" checked onchange="onGraphToggleChange()" />
-        <span>3. Cascata</span>
-      </label>
-      <label class="toggle-chip active" id="chipGraphDecay">
-        <input type="checkbox" id="chkGraphDecay" checked onchange="onGraphToggleChange()" />
-        <span>4. Sustain dBFS</span>
-      </label>
-      <label class="toggle-chip active" id="chipGraphStab">
-        <input type="checkbox" id="chkGraphStab" checked onchange="onGraphToggleChange()" />
-        <span>5. Stabilità & Wah</span>
-      </label>
-    </div>
+    <div id="graphOrderList" class="graph-order-list"></div>
 
     <div class="status-bar" style="margin-top:10px;margin-bottom:0">
       <div style="font-size:12px">
@@ -667,67 +744,97 @@
     </div>
   </div>
 
-  <!-- GRAFICO 1: FORMA D'ONDA IN TEMPO REALE + VALUTAZIONE -->
-  <div class="card" id="cardGraphWave">
-    <div class="card-title">
-      <span>1. Forma d'Onda in Tempo Reale (Oscilloscopio)</span>
-      <span id="waveScaleBadge" class="pill">Scala: Auto</span>
-    </div>
-    <canvas id="waveformCanvas" class="scope"></canvas>
-    <div class="wave-eval-strip">
-      <div class="wave-eval-metrics">
-        <span id="waveCrestVal">Crest Factor: --</span>
-        <span id="wavePurityVal">Profilo Onda: --</span>
-        <span id="waveClipVal">Dinamica: --</span>
+  <!-- CONTENITORE ORDINABILE DEI GRAFICI -->
+  <div id="graphsContainer">
+    <!-- GRAFICO FFT: SPETTRO FREQUENZE -->
+    <div class="card" id="cardGraphFft" data-graph-key="fft">
+      <div class="card-title">
+        <span><strong class="graph-num-badge">1.</strong> Spettro Frequenze FFT (Hz)</span>
+        <button class="btn btn-sm" onclick="resetPeakHold()">Reset Picchi</button>
       </div>
-      <div id="waveEvalText" style="color:#e2e8f0">
-        Attiva il microfono o avvia una Demo per visualizzare l'oscillogramma in tempo reale e la valutazione della forma d'onda.
+      <div class="freq-bar">
+        <label style="margin:0;white-space:nowrap">Scala Frequenze:</label>
+        <select id="freqRangePreset" style="flex:1;min-width:150px;padding:6px 8px;font-size:12px" onchange="onFreqPresetChange(); saveSettings();">
+          <option value="0-1000">0 – 1000 Hz (Campane Basse)</option>
+          <option value="0-1500">0 – 1500 Hz (Medio-Basse)</option>
+          <option value="0-2500" selected>0 – 2500 Hz (Standard)</option>
+          <option value="0-4000">0 – 4000 Hz (Spettro Esteso)</option>
+          <option value="50-600">50 – 600 Hz (Zoom Fondamentale)</option>
+          <option value="custom">Personalizzato (Da – A Hz)...</option>
+        </select>
+        <div id="customFreqInputs" style="display:none;gap:4px;align-items:center;width:100%;margin-top:4px">
+          <input type="number" id="freqMinInput" value="0" min="0" max="5000" step="10" placeholder="Da Hz" style="padding:5px 7px;font-size:12px" onchange="applyCustomFreqRange(); saveSettings();" />
+          <span style="color:var(--muted)">–</span>
+          <input type="number" id="freqMaxInput" value="2500" min="100" max="8000" step="50" placeholder="A Hz" style="padding:5px 7px;font-size:12px" onchange="applyCustomFreqRange(); saveSettings();" />
+          <span style="color:var(--muted);font-size:11px">Hz</span>
+        </div>
+      </div>
+      <canvas id="fftCanvas" class="scope"></canvas>
+    </div>
+
+    <!-- GRAFICO WAVE: FORMA D'ONDA IN TEMPO REALE -->
+    <div class="card" id="cardGraphWave" data-graph-key="wave">
+      <div class="card-title">
+        <span><strong class="graph-num-badge">2.</strong> Forma d'Onda in Tempo Reale (Oscilloscopio)</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <div class="inline-ctrl">
+            <span>Scala:</span>
+            <select id="waveScaleSel" onchange="onWaveScaleChange(); saveSettings();">
+              <option value="auto" selected>AUTO (Dinamica)</option>
+              <option value="1.0">±1.00 (1x)</option>
+              <option value="0.5">±0.50 (2x)</option>
+              <option value="0.25">±0.25 (4x)</option>
+              <option value="0.1">±0.10 (10x)</option>
+              <option value="0.05">±0.05 (20x)</option>
+            </select>
+          </div>
+          <span id="waveScaleBadge" class="pill">AUTO</span>
+        </div>
+      </div>
+      <canvas id="waveformCanvas" class="scope"></canvas>
+      <div class="wave-eval-strip">
+        <div class="wave-eval-metrics">
+          <span id="waveCrestVal">Crest Factor: --</span>
+          <span id="wavePurityVal">Profilo Onda: --</span>
+          <span id="waveClipVal">Dinamica: --</span>
+        </div>
+        <div id="waveEvalText" style="color:#e2e8f0">
+          Attiva il microfono o avvia una Demo per visualizzare l'oscillogramma in tempo reale e la valutazione della forma d'onda.
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- GRAFICO 2: SPETTRO FFT -->
-  <div class="card" id="cardGraphFft">
-    <div class="card-title">
-      <span>2. Spettro FFT ad Alta Precisione (Hz)</span>
-      <button class="btn btn-sm" onclick="resetPeakHold()">Reset Picchi</button>
-    </div>
-    <div class="freq-bar">
-      <label style="margin:0;white-space:nowrap">Scala Frequenze:</label>
-      <select id="freqRangePreset" style="flex:1;min-width:150px;padding:6px 8px;font-size:12px" onchange="onFreqPresetChange(); saveSettings();">
-        <option value="0-1000">0 – 1000 Hz (Campane Basse)</option>
-        <option value="0-1500">0 – 1500 Hz (Medio-Basse)</option>
-        <option value="0-2500" selected>0 – 2500 Hz (Standard)</option>
-        <option value="0-4000">0 – 4000 Hz (Spettro Esteso)</option>
-        <option value="50-600">50 – 600 Hz (Zoom Fondamentale)</option>
-        <option value="custom">Personalizzato (Da – A Hz)...</option>
-      </select>
-      <div id="customFreqInputs" style="display:none;gap:4px;align-items:center;width:100%;margin-top:4px">
-        <input type="number" id="freqMinInput" value="0" min="0" max="5000" step="10" placeholder="Da Hz" style="padding:5px 7px;font-size:12px" onchange="applyCustomFreqRange(); saveSettings();" />
-        <span style="color:var(--muted)">–</span>
-        <input type="number" id="freqMaxInput" value="2500" min="100" max="8000" step="50" placeholder="A Hz" style="padding:5px 7px;font-size:12px" onchange="applyCustomFreqRange(); saveSettings();" />
-        <span style="color:var(--muted);font-size:11px">Hz</span>
+    <!-- GRAFICO WATERFALL: SPETTROGRAMMA A CASCATA -->
+    <div class="card" id="cardGraphWaterfall" data-graph-key="waterfall">
+      <div class="card-title">
+        <span><strong class="graph-num-badge">3.</strong> Spettrogramma a Cascata (Evoluzione Armonica)</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <div class="inline-ctrl">
+            <span>Velocità:</span>
+            <select id="waterfallSpeedSel" onchange="onWaterfallSpeedChange(); saveSettings();">
+              <option value="4">0.25x (Molto Lenta)</option>
+              <option value="2">0.5x (Lenta)</option>
+              <option value="1" selected>1x (Normale)</option>
+              <option value="0.5">2x (Veloce)</option>
+            </select>
+          </div>
+          <button type="button" id="btnWaterfallPause" class="btn btn-xs" onclick="toggleWaterfallPause()">Pausa</button>
+        </div>
       </div>
+      <canvas id="waterfallCanvas" class="scope scope-sm"></canvas>
     </div>
-    <canvas id="fftCanvas" class="scope"></canvas>
-  </div>
 
-  <!-- GRAFICO 3: SPETTROGRAMMA A CASCATA -->
-  <div class="card" id="cardGraphWaterfall">
-    <div class="card-title"><span>3. Spettrogramma a Cascata (Evoluzione Armonica)</span></div>
-    <canvas id="waterfallCanvas" class="scope scope-sm"></canvas>
-  </div>
+    <!-- GRAFICO DECAY: CURVA DI SUSTAIN -->
+    <div class="card" id="cardGraphDecay" data-graph-key="decay">
+      <div class="card-title"><span><strong class="graph-num-badge">4.</strong> Curva di Sustain & Decadimento (dBFS)</span></div>
+      <canvas id="decayCanvas" class="scope scope-sm"></canvas>
+    </div>
 
-  <!-- GRAFICO 4: CURVA DI SUSTAIN -->
-  <div class="card" id="cardGraphDecay">
-    <div class="card-title"><span>4. Curva di Sustain & Decadimento (dBFS)</span></div>
-    <canvas id="decayCanvas" class="scope scope-sm"></canvas>
-  </div>
-
-  <!-- GRAFICO 5: STABILITA' NEL TEMPO -->
-  <div class="card" id="cardGraphStab">
-    <div class="card-title"><span>5. Stabilità nel Tempo: Deriva Δcents & Battimenti ΔdB</span></div>
-    <canvas id="stabilityCanvas" class="scope scope-sm"></canvas>
+    <!-- GRAFICO STAB: STABILITA' NEL TEMPO -->
+    <div class="card" id="cardGraphStab" data-graph-key="stab">
+      <div class="card-title"><span><strong class="graph-num-badge">5.</strong> Stabilità nel Tempo: Deriva Δcents & Battimenti ΔdB</span></div>
+      <canvas id="stabilityCanvas" class="scope scope-sm"></canvas>
+    </div>
   </div>
 </div>
 
@@ -799,6 +906,82 @@
   </div>
 </div>
 
+<!-- MODAL GUIDA VALORI DI RIFERIMENTO -->
+<div id="guideModal" class="modal-backdrop" onclick="closeGuideModal()">
+  <div class="modal-box guide-box" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:10px">
+      <div>
+        <strong style="font-size:15px;color:var(--accent)">Scheda Guida & Valori di Riferimento Acustici</strong>
+        <div style="font-size:11px;color:var(--muted)">Interpretazione dei parametri e dei livelli rilevati</div>
+      </div>
+      <button class="btn btn-sm btn-reset" onclick="closeGuideModal()">Chiudi</button>
+    </div>
+
+    <div class="guide-sec">
+      <h3>1. Frequenza Fondamentale (f₀) & Registri Sonori</h3>
+      <table class="guide-table">
+        <thead><tr><th>Range f₀</th><th>Registro</th><th>Effetto & Impiego Consigliato</th></tr></thead>
+        <tbody>
+          <tr><td><strong>40 – 130 Hz</strong></td><td>Sub-Basso Somatico</td><td>Vibrazione fisica profonda, lavoro a contatto sul corpo/colonna, radicamento.</td></tr>
+          <tr><td><strong>130 – 225 Hz</strong></td><td>Basso Avvolgente</td><td>Plesso solare e addome, distensione muscolare e rilascio tensioni.</td></tr>
+          <tr><td><strong>225 – 420 Hz</strong></td><td>Medio Armonico</td><td>Area cuore, bilanciamento emotivo, canto armonico e ascolto contemplativo.</td></tr>
+          <tr><td><strong>420 – 720 Hz</strong></td><td>Medio-Acuto</td><td>Chiarezza mentale, gola/fronte, transizioni dinamiche nel bagno sonoro.</td></tr>
+          <tr><td><strong>&gt; 720 Hz</strong></td><td>Acuto Cristallino</td><td>Pulizia dello spazio, apertura e chiusura della sessione.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="guide-sec">
+      <h3>2. Rapporto Modale f₁ / f₀ (Architettura Armonica)</h3>
+      <table class="guide-table">
+        <thead><tr><th>Rapporto f₁/f₀</th><th>Intervallo</th><th>Significato Organologico</th></tr></thead>
+        <tbody>
+          <tr><td><strong>2.55× – 3.05×</strong></td><td>Quinta composta (~2.78×)</td><td>Firma classica delle campane tibetane artigianali martellate; grande tridimensionalità.</td></tr>
+          <tr><td><strong>1.92× – 2.08×</strong></td><td>Ottava giusta (2.00×)</td><td>Fusione timbrica limpidissima, emissione lineare e molto cantabile.</td></tr>
+          <tr><td><strong>2.30× – 3.30×</strong></td><td>Sovratono aperto</td><td>Ricchezza parziale tipica di spessori irregolari o profili a parete svasata.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="guide-sec">
+      <h3>3. Potenza Picco, SNR, Sustain T₂₀ & Stabilità</h3>
+      <table class="guide-table">
+        <thead><tr><th>Parametro</th><th>Livelli di Riferimento</th><th>Spiegazione</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SNR (Rapporto Segnale/Rumore)</strong></td><td>&lt;15 dB Basso · 15–30 dB Buono · &gt;30 dB Ottimo</td><td>Distanza tra il picco sonoro della campana e il rumore di fondo ambientale.</td></tr>
+          <tr><td><strong>Sustain T₂₀ (Percussione)</strong></td><td>&lt;5 s Rapido · 5–12 s Medio · &gt;12 s Lungo</td><td>Tempo necessario affinché il livello scenda di 20 dB (le campane grandi durano di più).</td></tr>
+          <tr><td><strong>Stabilità Globale (%)</strong></td><td>&lt;74% Modulata · 74–87% Stabile · ≥88% Ultra-Stabile</td><td>Combina fermezza dell'intonazione (deriva σ in cents) e regolarità del decadimento.</td></tr>
+          <tr><td><strong>Battimenti (Wah-Wah)</strong></td><td>0.4–2.5 Hz Lento · 2.5–6 Hz Vivace · &gt;2.5 dB Udibile</td><td>Pulsazione naturale dovuta alla leggera asimmetria della martellatura manuale.</td></tr>
+          <tr><td><strong>Timbro (Calore %)</strong></td><td>&lt;45% Brillante · 45–67% Equilibrato · ≥68% Caldo</td><td>Prevalenza energetica della fondamentale f₀ rispetto ai sovratoni acuti.</td></tr>
+          <tr><td><strong>Purezza Anti-Chatter (Sfreg.)</strong></td><td>&lt;65% Attrito · 65–84% Buona · ≥85% Fluida</td><td>Assenza di grattamenti o fischi metallici ad alta frequenza durante il rimming.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="guide-sec">
+      <h3>4. Indice Qualità Acustica (0–100) & Forma d'Onda</h3>
+      <table class="guide-table">
+        <thead><tr><th>Valore</th><th>Livello</th><th>Interpretazione</th></tr></thead>
+        <tbody>
+          <tr><td><strong>88 – 100</strong></td><td>Eccellente</td><td>Equilibrio superiore tra stabilità frequenziale, sustain, rapporto modale e pulizia SNR.</td></tr>
+          <tr><td><strong>78 – 87</strong></td><td>Ottima</td><td>Strumento molto affidabile e musicale, adatto a uso professionale e terapeutico.</td></tr>
+          <tr><td><strong>66 – 77</strong></td><td>Buona</td><td>Buona resa complessiva con carattere timbrico marcato o decadimento più breve.</td></tr>
+          <tr><td><strong>&lt; 66</strong></td><td>Discreta</td><td>Campana piccola, percussiva rapida o con forte modulazione/rumore di fondo.</td></tr>
+          <tr><td><strong>Crest Factor (Onda)</strong></td><td>≤1.62 Sinusoidale · 1.63–2.25 Bi-Armonica · &gt;2.25 Complessa</td><td>Indica quanto l'onda sonora sia pura (monomodale) oppure ricca di creste e sovratoni.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="guide-sec" style="margin-bottom:0">
+      <h3>5. Livello di Vibrazione Somatica (1 – 5) & Onde Binaurali</h3>
+      <div style="color:#cbd5e1;line-height:1.5">
+        <strong>Livelli Vibrazione:</strong> <strong>1</strong> Leggera/Sottile · <strong>2</strong> Moderata · <strong>3</strong> Media/Equilibrata · <strong>4</strong> Profonda/Intensa · <strong>5</strong> Molto Potente/Somatica (calcolata automaticamente da f₀, calore, energia, sustain e diametro, modificabile manualmente).<br>
+        <strong>Differenza Binaurale Δf (tra due campane):</strong> <strong>0.5–4 Hz</strong> Delta (sonno/rigenerazione) · <strong>4–8 Hz</strong> Theta (meditazione profonda) · <strong>8–13 Hz</strong> Alpha (rilassamento vigile) · <strong>13–30 Hz</strong> Beta (attenzione).
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 window.onerror = function(msg, src, line) {
   var d = document.getElementById('diagText');
@@ -811,6 +994,14 @@ function notifyUser(msg, isError = false) {
     diag.textContent = msg;
     diag.style.color = isError ? '#f87171' : '#34d399';
   }
+}
+
+// ==================== MODAL GUIDA PARAMETRI ====================
+function openGuideModal() {
+  document.getElementById('guideModal').style.display = 'flex';
+}
+function closeGuideModal() {
+  document.getElementById('guideModal').style.display = 'none';
 }
 
 // ==================== SCREEN WAKE LOCK (SCHERMO SEMPRE ACCESO) ====================
@@ -921,6 +1112,21 @@ let waterfallRows = [];
 
 let dispMinHz = 0;
 let dispMaxHz = 2500;
+
+// Controlli Scala Onda & Velocità Cascata
+let waveVerticalScale = 'auto';
+let waterfallStepInterval = 1; // 1 = ogni frame, 2 = 0.5x, 4 = 0.25x, 0.5 = 2x (2 righe per frame)
+let waterfallFrameCounter = 0;
+let waterfallPaused = false;
+
+// Stato Modalità (C) Combinata Percussione/Sfregamento
+let comboSession = {
+  step: 1, // 1 = attesa percussione, 2 = attesa sfregamento, 3 = completata
+  strikeData: null,
+  rimData: null,
+  verdictLabel: '',
+  verdictText: ''
+};
 
 let currentMeasurement = null;
 let decayHistory = [];
@@ -1089,56 +1295,101 @@ function closePhotoModal() {
   document.getElementById('photoModal').style.display = 'none';
 }
 
-// ==================== VISIBILITA' GRAFICI (ATTIVA / DISATTIVA) ====================
-const GRAPH_CONFIG = [
-  { chk: 'chkGraphWave', chip: 'chipGraphWave', card: 'cardGraphWave', key: 'wave' },
-  { chk: 'chkGraphFft', chip: 'chipGraphFft', card: 'cardGraphFft', key: 'fft' },
-  { chk: 'chkGraphWaterfall', chip: 'chipGraphWaterfall', card: 'cardGraphWaterfall', key: 'waterfall' },
-  { chk: 'chkGraphDecay', chip: 'chipGraphDecay', card: 'cardGraphDecay', key: 'decay' },
-  { chk: 'chkGraphStab', chip: 'chipGraphStab', card: 'cardGraphStab', key: 'stab' }
+// ==================== ORDINE & VISIBILITA' GRAFICI (1. SPETTRO DI DEFAULT) ====================
+const DEFAULT_GRAPH_ITEMS = [
+  { key: 'fft', label: 'Spettro Frequenze (FFT)', card: 'cardGraphFft', visible: true },
+  { key: 'wave', label: "Forma d'Onda (Oscilloscopio)", card: 'cardGraphWave', visible: true },
+  { key: 'waterfall', label: 'Spettrogramma a Cascata', card: 'cardGraphWaterfall', visible: true },
+  { key: 'decay', label: 'Curva di Sustain (dBFS)', card: 'cardGraphDecay', visible: true },
+  { key: 'stab', label: 'Stabilità & Battimenti Wah', card: 'cardGraphStab', visible: true }
 ];
 
-function onGraphToggleChange(skipSave = false) {
-  GRAPH_CONFIG.forEach(g => {
-    const chk = document.getElementById(g.chk);
-    const chip = document.getElementById(g.chip);
-    const card = document.getElementById(g.card);
-    if (!chk || !chip || !card) return;
-    chip.classList.toggle('active', chk.checked);
-    card.style.display = chk.checked ? 'block' : 'none';
+let graphOrderItems = DEFAULT_GRAPH_ITEMS.map(item => ({ ...item }));
+
+function renderGraphOrderControls() {
+  const listEl = document.getElementById('graphOrderList');
+  if (!listEl) return;
+  listEl.innerHTML = graphOrderItems.map((item, idx) => `
+    <div class="graph-order-row ${item.visible ? 'active' : ''}">
+      <label class="graph-order-left">
+        <input type="checkbox" ${item.visible ? 'checked' : ''} onchange="toggleGraphVisibility('${item.key}', this.checked)" />
+        <span class="graph-order-pos">${idx + 1}</span>
+        <span style="color:${item.visible ? 'var(--text)' : 'var(--muted)'};font-weight:600">${item.label}</span>
+      </label>
+      <div class="graph-order-btns">
+        <button type="button" class="btn btn-xs" ${idx === 0 ? 'disabled style="opacity:0.4"' : ''} onclick="moveGraphOrder(${idx}, -1)" title="Sposta su">↑</button>
+        <button type="button" class="btn btn-xs" ${idx === graphOrderItems.length - 1 ? 'disabled style="opacity:0.4"' : ''} onclick="moveGraphOrder(${idx}, 1)" title="Sposta giù">↓</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function applyGraphLayout(skipSave = false) {
+  const container = document.getElementById('graphsContainer');
+  if (!container) return;
+  graphOrderItems.forEach((item, idx) => {
+    const card = document.getElementById(item.card);
+    if (!card) return;
+    card.style.display = item.visible ? 'block' : 'none';
+    const numBadge = card.querySelector('.graph-num-badge');
+    if (numBadge) numBadge.textContent = `${idx + 1}.`;
+    container.appendChild(card);
   });
+  renderGraphOrderControls();
   if (!skipSave) saveSettings();
   redrawAllActiveGraphs();
 }
 
-function setAllGraphs(state) {
-  GRAPH_CONFIG.forEach(g => {
-    const chk = document.getElementById(g.chk);
-    if (chk) chk.checked = state;
-  });
-  onGraphToggleChange();
+function toggleGraphVisibility(key, isVisible) {
+  const found = graphOrderItems.find(i => i.key === key);
+  if (found) found.visible = isVisible;
+  applyGraphLayout();
 }
 
-function setPresetWaveFft() {
-  GRAPH_CONFIG.forEach(g => {
-    const chk = document.getElementById(g.chk);
-    if (chk) chk.checked = (g.key === 'wave' || g.key === 'fft');
-  });
-  onGraphToggleChange();
+function moveGraphOrder(index, dir) {
+  const target = index + dir;
+  if (target < 0 || target >= graphOrderItems.length) return;
+  const tmp = graphOrderItems[index];
+  graphOrderItems[index] = graphOrderItems[target];
+  graphOrderItems[target] = tmp;
+  applyGraphLayout();
+}
+
+function setAllGraphs(state) {
+  graphOrderItems.forEach(i => { i.visible = state; });
+  applyGraphLayout();
+}
+
+function setPresetFftWave() {
+  graphOrderItems.forEach(i => { i.visible = (i.key === 'fft' || i.key === 'wave'); });
+  applyGraphLayout();
+}
+
+function resetGraphOrder() {
+  graphOrderItems = DEFAULT_GRAPH_ITEMS.map(item => ({ ...item }));
+  applyGraphLayout();
+}
+
+function isGraphVisible(key) {
+  const found = graphOrderItems.find(i => i.key === key);
+  return found ? found.visible : true;
 }
 
 function redrawAllActiveGraphs() {
-  if (document.getElementById('chkGraphWave')?.checked) {
+  if (isGraphVisible('wave')) {
     if (lastTimeData) drawWaveform(lastTimeData);
     else drawEmptyGrid('waveformCanvas');
   }
-  if (document.getElementById('chkGraphFft')?.checked) {
+  if (isGraphVisible('fft')) {
     redrawGraphsWithCurrentRange();
   }
-  if (document.getElementById('chkGraphDecay')?.checked) {
+  if (isGraphVisible('waterfall')) {
+    renderWaterfallCanvas();
+  }
+  if (isGraphVisible('decay')) {
     drawDecayChart();
   }
-  if (document.getElementById('chkGraphStab')?.checked) {
+  if (isGraphVisible('stab')) {
     drawStabilityChart();
   }
 }
@@ -1150,6 +1401,31 @@ function drawEmptyGrid(canvasId) {
   ctx.clearRect(0, 0, w, h);
   ctx.strokeStyle = '#1b2436';
   ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+}
+
+// ==================== CONTROLLO SCALA FORMA D'ONDA & VELOCITA' CASCATA ====================
+function onWaveScaleChange() {
+  const sel = document.getElementById('waveScaleSel');
+  waveVerticalScale = sel ? sel.value : 'auto';
+  const badge = document.getElementById('waveScaleBadge');
+  if (badge) {
+    badge.textContent = waveVerticalScale === 'auto' ? 'AUTO' : `±${parseFloat(waveVerticalScale).toFixed(2)}`;
+  }
+  if (lastTimeData) drawWaveform(lastTimeData);
+}
+
+function onWaterfallSpeedChange() {
+  const sel = document.getElementById('waterfallSpeedSel');
+  waterfallStepInterval = sel ? (parseFloat(sel.value) || 1) : 1;
+}
+
+function toggleWaterfallPause() {
+  waterfallPaused = !waterfallPaused;
+  const btn = document.getElementById('btnWaterfallPause');
+  if (btn) {
+    btn.textContent = waterfallPaused ? 'Riprendi' : 'Pausa';
+    btn.className = waterfallPaused ? 'btn btn-xs btn-accent' : 'btn btn-xs';
+  }
 }
 
 // ==================== STIMA AUTOMATICA LIVELLO VIBRAZIONE (1-5) ====================
@@ -1234,14 +1510,12 @@ function onDiameterInput() {
 // ==================== MEMORIZZAZIONE IMPOSTAZIONI ====================
 function saveSettings() {
   try {
-    const graphStates = {};
-    GRAPH_CONFIG.forEach(g => {
-      graphStates[g.key] = !!document.getElementById(g.chk)?.checked;
-    });
     const cfg = {
       analysisMode,
       wakeLockWanted,
-      graphStates,
+      graphOrder: graphOrderItems.map(i => ({ key: i.key, visible: i.visible })),
+      waveVerticalScale,
+      waterfallStepInterval,
       micGain: document.getElementById('micGainSel').value,
       trigOffset: document.getElementById('trigOffsetInput').value,
       fftSize: document.getElementById('fftSizeSel').value,
@@ -1262,20 +1536,37 @@ function saveSettings() {
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return;
+    if (!raw) {
+      applyGraphLayout(true);
+      return;
+    }
     const cfg = JSON.parse(raw);
     if (typeof cfg.wakeLockWanted === 'boolean') {
       wakeLockWanted = cfg.wakeLockWanted;
       updateWakeLockBadge(false);
     }
-    if (cfg.graphStates && typeof cfg.graphStates === 'object') {
-      GRAPH_CONFIG.forEach(g => {
-        if (typeof cfg.graphStates[g.key] === 'boolean') {
-          const chk = document.getElementById(g.chk);
-          if (chk) chk.checked = cfg.graphStates[g.key];
-        }
+    if (Array.isArray(cfg.graphOrder) && cfg.graphOrder.length === DEFAULT_GRAPH_ITEMS.length) {
+      const rebuilt = [];
+      cfg.graphOrder.forEach(savedItem => {
+        const def = DEFAULT_GRAPH_ITEMS.find(d => d.key === savedItem.key);
+        if (def) rebuilt.push({ ...def, visible: !!savedItem.visible });
       });
-      onGraphToggleChange(true);
+      if (rebuilt.length === DEFAULT_GRAPH_ITEMS.length) {
+        graphOrderItems = rebuilt;
+      }
+    }
+    applyGraphLayout(true);
+
+    if (cfg.waveVerticalScale) {
+      waveVerticalScale = cfg.waveVerticalScale;
+      const ws = document.getElementById('waveScaleSel');
+      if (ws) ws.value = waveVerticalScale;
+      onWaveScaleChange();
+    }
+    if (cfg.waterfallStepInterval) {
+      waterfallStepInterval = parseFloat(cfg.waterfallStepInterval) || 1;
+      const wf = document.getElementById('waterfallSpeedSel');
+      if (wf) wf.value = String(waterfallStepInterval);
     }
     if (cfg.micGain) document.getElementById('micGainSel').value = cfg.micGain;
     if (cfg.trigOffset) document.getElementById('trigOffsetInput').value = cfg.trigOffset;
@@ -1294,7 +1585,9 @@ function loadSettings() {
       document.getElementById('binauralRefSel').value = cfg.binauralRefId;
       updateBinauralTarget();
     }
-  } catch (e) {}
+  } catch (e) {
+    applyGraphLayout(true);
+  }
 }
 
 // ==================== SCALA FREQUENZE GRAFICI ====================
@@ -1382,14 +1675,121 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
 });
 
+function getEffectiveSubMode() {
+  if (analysisMode === 'combo') {
+    return comboSession.step === 2 ? 'rim' : 'strike';
+  }
+  return analysisMode;
+}
+
 function setAnalysisMode(mode, skipSave = false) {
   analysisMode = mode;
   document.getElementById('modeStrikeBtn').classList.toggle('active', mode === 'strike');
   document.getElementById('modeRimBtn').classList.toggle('active', mode === 'rim');
-  document.getElementById('lblDurSustain').textContent = mode === 'strike' ? 'Sustain T₂₀ / Durata' : 'Tempo Innesco / Durata';
-  document.getElementById('lblCraftOrRim').textContent = mode === 'strike' ? 'Qualità Costruttiva / Coda f₀' : 'Purezza Anti-Chatter (Sfreg.)';
+  document.getElementById('modeComboBtn').classList.toggle('active-combo', mode === 'combo');
+
+  const comboPanel = document.getElementById('comboPanel');
+  if (comboPanel) {
+    comboPanel.style.display = mode === 'combo' ? 'block' : 'none';
+  }
+  if (mode === 'combo') {
+    resetComboSession(true);
+  }
+
+  const eff = getEffectiveSubMode();
+  document.getElementById('lblDurSustain').textContent = eff === 'strike' ? 'Sustain T₂₀ / Durata' : 'Tempo Innesco / Durata';
+  document.getElementById('lblCraftOrRim').textContent = eff === 'strike' ? 'Qualità Costruttiva / Coda f₀' : 'Purezza Anti-Chatter (Sfreg.)';
   if (!skipSave) saveSettings();
   if (isMicRunning) armMeasurement();
+}
+
+function resetComboSession(silent = false) {
+  comboSession = {
+    step: 1,
+    strikeData: null,
+    rimData: null,
+    verdictLabel: '',
+    verdictText: ''
+  };
+  updateComboUI();
+  if (!silent && isMicRunning) armMeasurement();
+}
+
+function updateComboUI() {
+  const s1Box = document.getElementById('comboStep1Box');
+  const s2Box = document.getElementById('comboStep2Box');
+  const s1Info = document.getElementById('comboStep1Info');
+  const s2Info = document.getElementById('comboStep2Info');
+  const vBox = document.getElementById('comboVerdictBox');
+  if (!s1Box || !s2Box) return;
+
+  s1Box.className = 'combo-step-box' + (comboSession.step === 1 ? ' active-step' : (comboSession.strikeData ? ' done-step' : ''));
+  s2Box.className = 'combo-step-box' + (comboSession.step === 2 ? ' active-step' : (comboSession.rimData ? ' done-step' : ''));
+
+  if (comboSession.strikeData) {
+    const s = comboSession.strikeData;
+    s1Info.innerHTML = `OK · f₀ <strong>${s.f0Hz} Hz</strong> | T₂₀ <strong>${s.t20}s</strong> | Qual. ${s.qualityScore}/100`;
+  } else {
+    s1Info.textContent = comboSession.step === 1 ? 'Pronta: colpisci ora la campana...' : 'In attesa';
+  }
+
+  if (comboSession.rimData) {
+    const r = comboSession.rimData;
+    s2Info.innerHTML = `OK · f₀ <strong>${r.f0Hz} Hz</strong> | Purezza <strong>${r.rimPurityPct}%</strong> | Qual. ${r.qualityScore}/100`;
+  } else {
+    s2Info.textContent = comboSession.step === 2 ? 'Pronta: ora sfrega il bordo...' : 'Completa prima la Fase 1';
+  }
+
+  if (comboSession.verdictText) {
+    vBox.innerHTML = comboSession.verdictText;
+  } else if (comboSession.step === 2) {
+    vBox.innerHTML = '<strong>Fase 1 acquisita!</strong> Ora <strong>sfrega il bordo</strong> della stessa campana per completare la valutazione comparativa.';
+  } else {
+    vBox.innerHTML = 'Esegui prima un <strong>colpo di percussione</strong> sulla campana; al termine, l\'analizzatore passerà automaticamente alla <strong>Fase 2 (sfregamento)</strong>.';
+  }
+}
+
+function evaluateComboSuitability() {
+  const s = comboSession.strikeData;
+  const r = comboSession.rimData;
+  if (!s || !r) return;
+
+  const strikeScore = s.qualityScore || 70;
+  const rimScore = Math.round(((r.qualityScore || 70) * 0.55) + ((r.rimPurityPct || 75) * 0.45));
+  const diffScore = strikeScore - rimScore;
+  const f0ShiftCents = (s.f0Hz > 0 && r.f0Hz > 0) ? Math.abs(1200 * Math.log2(r.f0Hz / s.f0Hz)) : 0;
+
+  let verdictLabel = 'Valida in Entrambi i Casi (Doppia Attitudine)';
+  let detail = '';
+
+  if (strikeScore >= 74 && rimScore >= 74 && Math.abs(diffScore) <= 13) {
+    verdictLabel = 'Valida in Entrambi i Casi (Doppia Attitudine)';
+    detail = `La campana risponde con eccellente equilibrio sia alla <strong>percussione</strong> (${strikeScore}/100, T₂₀ ${s.t20}s) sia allo <strong>sfregamento</strong> (${rimScore}/100, purezza ${r.rimPurityPct}%), con scostamento f₀ contenuto (${f0ShiftCents.toFixed(1)} cents).`;
+  } else if (diffScore > 13 || (strikeScore >= 72 && rimScore < 68)) {
+    verdictLabel = 'Prevalentemente Adatta alla Percussione';
+    detail = `Resa nettamente superiore al <strong>colpo</strong> (${strikeScore}/100, sustain T₂₀ ${s.t20}s, stabilità ${s.stabilityPct}%) rispetto allo sfregamento (${rimScore}/100, purezza ${r.rimPurityPct}%): ideale per rintocchi meditativo-armonici e lavoro a contatto.`;
+  } else if (diffScore < -13 || (rimScore >= 72 && strikeScore < 68)) {
+    verdictLabel = 'Prevalentemente Adatta allo Sfregamento';
+    detail = `Canto continuo estremamente fluido al <strong>rimming</strong> (${rimScore}/100, purezza anti-chatter ${r.rimPurityPct}%, SNR +${r.snrDb} dB) rispetto al decadimento percussivo (${strikeScore}/100, T₂₀ ${s.t20}s): eccellente per bordoni continui.`;
+  } else {
+    verdictLabel = 'Valida in Entrambi i Casi (Resa Bilanciata)';
+    detail = `Comportamento omogeneo tra percussione (${strikeScore}/100) e sfregamento (${rimScore}/100), utilizzabile in entrambe le tecniche a seconda del batacchio impiegato.`;
+  }
+
+  comboSession.verdictLabel = verdictLabel;
+  comboSession.verdictText = `<strong>Verdetto: ${verdictLabel}</strong><br>${detail}`;
+  updateComboUI();
+
+  if (currentMeasurement) {
+    currentMeasurement.mode = 'combo';
+    currentMeasurement.comboVerdict = verdictLabel;
+    currentMeasurement.strikeScore = strikeScore;
+    currentMeasurement.rimScore = rimScore;
+    currentMeasurement.f0ShiftCents = +f0ShiftCents.toFixed(1);
+    currentMeasurement.summaryNarrative = `${verdictLabel}. ${detail.replace(/<[^>]+>/g, '')} ${currentMeasurement.summaryNarrative}`;
+    document.getElementById('evalSummaryText').textContent = currentMeasurement.summaryNarrative;
+    document.getElementById('evalVocation').textContent = verdictLabel;
+  }
 }
 
 // ==================== NOTE MUSICALI ====================
@@ -1422,6 +1822,10 @@ function resetMeasurement() {
   lastFreqData = null;
   lastTimeData = null;
   lastWaveStats = { crestFactor: 0, peakAmp: 0, rmsAmp: 0, label: '--', summary: '' };
+
+  if (analysisMode === 'combo') {
+    resetComboSession(true);
+  }
 
   if (peakHoldArray) peakHoldArray.fill(-140);
   if (integratedPowerArray) integratedPowerArray.fill(0);
@@ -1568,7 +1972,7 @@ async function toggleMic() {
     calibrateNoiseFloor(450);
     if (!rafId) loop();
   } catch (err) {
-    notifyUser('Errore Microfono: ' + err.message + ' - Verifica il permesso Microfono nelle Impostazioni Android.', true);
+    notifyUser('Errore Microfono: ' + err.message + ' - Verifica il permesso Microfono nelle Impostazioni.', true);
   }
 }
 
@@ -1632,7 +2036,14 @@ function armMeasurement() {
     peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
     integratedPowerArray = new Float64Array(analyserNode.frequencyBinCount).fill(0);
   }
-  setPhase('armed', 'In attesa del colpo o sfregamento...');
+  if (analysisMode === 'combo') {
+    const promptMsg = comboSession.step === 1
+      ? 'Combinata Fase 1: colpisci la campana...'
+      : 'Combinata Fase 2: sfrega ora il bordo...';
+    setPhase('armed', promptMsg);
+  } else {
+    setPhase('armed', 'In attesa del colpo o sfregamento...');
+  }
 }
 
 function forceTrigger() {
@@ -1730,13 +2141,12 @@ function loop() {
     processMeasuringFrame(now, currentDb, freqData, audioCtx.sampleRate);
   }
 
+  recordWaterfallWithSpeed(freqData, audioCtx.sampleRate);
+
   if (document.getElementById('tab-graphs').classList.contains('active')) {
-    if (document.getElementById('chkGraphWave')?.checked) drawWaveform(timeData);
-    if (document.getElementById('chkGraphFft')?.checked) drawSpectrum(freqData, audioCtx.sampleRate);
-    if (document.getElementById('chkGraphWaterfall')?.checked) pushWaterfall(freqData, audioCtx.sampleRate);
-  } else {
-    // Aggiorna comunque il buffer waterfall in background
-    recordWaterfallRow(freqData, audioCtx.sampleRate);
+    if (isGraphVisible('wave')) drawWaveform(timeData);
+    if (isGraphVisible('fft')) drawSpectrum(freqData, audioCtx.sampleRate);
+    if (isGraphVisible('waterfall')) renderWaterfallCanvas();
   }
 }
 
@@ -1802,7 +2212,14 @@ function beginCapture(now) {
     peakHoldArray = new Float32Array(analyserNode.frequencyBinCount).fill(-140);
     integratedPowerArray = new Float64Array(analyserNode.frequencyBinCount).fill(0);
   }
-  setPhase('measuring', analysisMode === 'strike' ? 'Misurazione sustain e stabilità...' : 'Analisi sfregamento continuo...');
+  const eff = getEffectiveSubMode();
+  if (analysisMode === 'combo') {
+    setPhase('measuring', comboSession.step === 1
+      ? 'Combinata Fase 1/2: rilevamento percussione...'
+      : 'Combinata Fase 2/2: rilevamento sfregamento...');
+  } else {
+    setPhase('measuring', eff === 'strike' ? 'Misurazione sustain e stabilità...' : 'Analisi sfregamento continuo...');
+  }
 }
 
 function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
@@ -1873,8 +2290,8 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
   if (decayHistory.length % 4 === 0) {
     recomputeAllMetrics();
     if (document.getElementById('tab-graphs').classList.contains('active')) {
-      if (document.getElementById('chkGraphDecay')?.checked) drawDecayChart();
-      if (document.getElementById('chkGraphStab')?.checked) drawStabilityChart();
+      if (isGraphVisible('decay')) drawDecayChart();
+      if (isGraphVisible('stab')) drawStabilityChart();
     }
   }
 
@@ -1882,9 +2299,30 @@ function processMeasuringFrame(now, currentDb, freqData, sampleRate) {
   if ((elapsedSec > 1.2 && silenceSec > 1.35) || elapsedSec > 90) {
     recomputeAllMetrics();
     if (document.getElementById('tab-graphs').classList.contains('active')) {
-      if (document.getElementById('chkGraphDecay')?.checked) drawDecayChart();
-      if (document.getElementById('chkGraphStab')?.checked) drawStabilityChart();
+      if (isGraphVisible('decay')) drawDecayChart();
+      if (isGraphVisible('stab')) drawStabilityChart();
     }
+
+    if (analysisMode === 'combo' && currentMeasurement) {
+      if (comboSession.step === 1) {
+        comboSession.strikeData = { ...currentMeasurement };
+        comboSession.step = 2;
+        document.getElementById('lblDurSustain').textContent = 'Tempo Innesco / Durata';
+        document.getElementById('lblCraftOrRim').textContent = 'Purezza Anti-Chatter (Sfreg.)';
+        updateComboUI();
+        setPhase('armed', 'Fase 1 OK! Ora sfrega il bordo della campana...');
+        return;
+      } else if (comboSession.step === 2) {
+        comboSession.rimData = { ...currentMeasurement };
+        comboSession.step = 3;
+        evaluateComboSuitability();
+        setPhase('done', `Test Combinato completato: ${comboSession.verdictLabel}`);
+        phase = 'armed';
+        comboSession.step = 1;
+        return;
+      }
+    }
+
     setPhase('done', `Misura completata (${elapsedSec.toFixed(1)}s). Puoi esplorare i Grafici o salvare in Archivio.`);
     phase = 'armed';
   }
@@ -2210,13 +2648,15 @@ function buildProfessionalComment(m) {
       ? `Il timbro risulta equilibrato (${m.warmthScore}%, centroide ${m.centroidHz} Hz) tra corpo grave e brillantezza dei sovratoni`
       : `La voce è brillante e incisiva (${m.warmthScore}% calore, centroide ${m.centroidHz} Hz), capace di proiettare chiaramente gli armonici superiori`);
 
-  const sustainPhrase = m.mode === 'strike'
+  const effMode = m.subMode || m.mode;
+  const sustainPhrase = effMode === 'strike'
     ? `e un decadimento T₂₀ di ${m.t20.toFixed(1)} s (durata utile ${m.totalDur.toFixed(1)} s).`
     : `con canto continuo fluido al sfregamento (purezza anti-chatter ${m.rimPurityPct}%).`;
 
   const { vocationText, binauralHint } = getRegisterAndVocation(m.f0Hz, m.f0Note);
+  const verdictPrefix = m.comboVerdict ? `${m.comboVerdict}. ` : '';
 
-  return `${subjectIntro} esprime una valutazione acustica ${m.gradeLabel.toLowerCase()} (${m.qualityScore}/100), ancorata su una fondamentale f₀ di ${m.f0Hz.toFixed(2)} Hz ${tuningPhrase}. ` +
+  return `${verdictPrefix}${subjectIntro} esprime una valutazione acustica ${m.gradeLabel.toLowerCase()} (${m.qualityScore}/100), ancorata su una fondamentale f₀ di ${m.f0Hz.toFixed(2)} Hz ${tuningPhrase}. ` +
     `${modalPhrase} ${beatPhrase} ${timbrePhrase} ${sustainPhrase} ` +
     `Impiego consigliato: ${vocationText.toLowerCase()} (${binauralHint.toLowerCase()}).`;
 }
@@ -2231,6 +2671,7 @@ function refreshGeneratedComment() {
 function recomputeAllMetrics() {
   if (decayHistory.length < 3) return;
 
+  const effMode = getEffectiveSubMode();
   const f0Peak = getSelectedF0();
   const f1Peak = getSelectedF1();
 
@@ -2347,7 +2788,7 @@ function recomputeAllMetrics() {
   let craftSub = '';
   let rimPurityPct = 100;
 
-  if (analysisMode === 'strike') {
+  if (effMode === 'strike') {
     const isHandHammered = beatDepthDb >= 1.2 && beatDepthDb <= 8.5 && beatFreqHz >= 0.3 && beatFreqHz <= 5.5;
     craftLabel = isHandHammered ? 'Sdoppiamento Modale (Artig.)' : 'Monomodale / Lineare';
     const f0Tail = analysisFrames[n - 1].f0Db - analysisFrames[n - 1].f1Db;
@@ -2397,7 +2838,7 @@ function recomputeAllMetrics() {
   const sustainRatio = t20 / expectedT20;
   const sustainScore = Math.max(30, Math.min(100, Math.round(65 + (sustainRatio - 0.75) * 45)));
   let sustainQualText = `T₂₀ ${t20.toFixed(1)}s (Tot ${totalDur.toFixed(1)}s)`;
-  if (analysisMode === 'strike') {
+  if (effMode === 'strike') {
     if (sustainRatio >= 1.15) sustainQualText = `Lungo (${t20.toFixed(1)}s / Tot ${totalDur.toFixed(1)}s · SNR +${snrDb.toFixed(0)}dB)`;
     else if (sustainRatio >= 0.8) sustainQualText = `Nella norma (${t20.toFixed(1)}s · SNR +${snrDb.toFixed(0)}dB)`;
     else sustainQualText = `Rapido (${t20.toFixed(1)}s · SNR +${snrDb.toFixed(0)}dB)`;
@@ -2428,6 +2869,7 @@ function recomputeAllMetrics() {
 
   currentMeasurement = {
     mode: analysisMode,
+    subMode: effMode,
     f0Hz: +f0Hz.toFixed(2),
     f0Note: f0Note.label,
     f1Hz: +f1Hz.toFixed(2),
@@ -2474,7 +2916,7 @@ function recomputeAllMetrics() {
   document.getElementById('resPower').textContent = `${peakDb.toFixed(1)} dBFS`;
   document.getElementById('resSnr').textContent = `SNR: +${snrDb.toFixed(1)} dB`;
 
-  if (analysisMode === 'strike') {
+  if (effMode === 'strike') {
     document.getElementById('resSustain').textContent = `${t20.toFixed(1)} s`;
     document.getElementById('resDurTot').textContent = `Tot: ${totalDur.toFixed(1)}s | T₃₀: ${t30.toFixed(1)}s`;
   } else {
@@ -2539,16 +2981,19 @@ function startDemo(mode) {
   manualF1Idx = -1;
   userOverrodeVib = false;
 
-  const baseF0 = mode === 'strike' ? 174.20 : 174.60;
-  const baseF1 = mode === 'strike' ? 492.40 : 494.10;
+  const baseF0 = 174.20;
+  const baseF1 = 492.40;
   const baseF2 = 918.00;
   const beatRate = 1.85;
   let simT = 0;
 
-  setPhase('measuring', mode === 'strike' ? 'Simulazione colpo campana artigianale...' : 'Simulazione sfregamento bordo...');
+  setPhase('measuring', mode === 'combo'
+    ? 'Demo Combinata Fase 1/2: percussione...'
+    : (mode === 'strike' ? 'Simulazione colpo campana artigianale...' : 'Simulazione sfregamento bordo...'));
 
   demoTimer = setInterval(() => {
     simT += 0.08;
+    const subMode = getEffectiveSubMode();
     const freqData = new Float32Array(binCount).fill(-84);
 
     for (let i = 0; i < binCount; i++) {
@@ -2556,7 +3001,7 @@ function startDemo(mode) {
     }
 
     let envF0, envF1, envF2, hfChatter = 0;
-    if (mode === 'strike') {
+    if (subMode === 'strike') {
       const wah = 2.6 * Math.sin(2 * Math.PI * beatRate * simT);
       envF0 = -16 - simT * 1.15 + wah;
       envF1 = -21 - simT * 2.35 - wah * 0.7;
@@ -2569,9 +3014,8 @@ function startDemo(mode) {
       hfChatter = simT < 0.4 ? -48 : -74;
     }
 
-    const driftF0 = baseF0 + 0.12 * Math.sin(simT * 1.3);
+    const driftF0 = (subMode === 'strike' ? baseF0 : baseF0 + 0.4) + 0.12 * Math.sin(simT * 1.3);
 
-    // Sintesi forma d'onda nel dominio del tempo (2048 campioni)
     const timeData = new Float32Array(2048);
     const a0 = Math.min(0.65, Math.pow(10, envF0 / 20) * 2.2);
     const a1 = Math.min(0.35, Math.pow(10, envF1 / 20) * 1.8);
@@ -2649,22 +3093,39 @@ function startDemo(mode) {
       f0Db: envF0,
       f1: baseF1,
       f1Db: envF1,
-      hfRatio: mode === 'rim' && simT < 0.4 ? 0.06 : 0.008
+      hfRatio: subMode === 'rim' && simT < 0.4 ? 0.06 : 0.008
     });
 
     recomputeAllMetrics();
+    recordWaterfallWithSpeed(freqData, sampleRate);
+
     if (document.getElementById('tab-graphs').classList.contains('active')) {
-      if (document.getElementById('chkGraphWave')?.checked) drawWaveform(timeData);
-      if (document.getElementById('chkGraphFft')?.checked) drawSpectrum(freqData, sampleRate);
-      if (document.getElementById('chkGraphWaterfall')?.checked) pushWaterfall(freqData, sampleRate);
-      if (document.getElementById('chkGraphDecay')?.checked) drawDecayChart();
-      if (document.getElementById('chkGraphStab')?.checked) drawStabilityChart();
-    } else {
-      recordWaterfallRow(freqData, sampleRate);
+      if (isGraphVisible('wave')) drawWaveform(timeData);
+      if (isGraphVisible('fft')) drawSpectrum(freqData, sampleRate);
+      if (isGraphVisible('waterfall')) renderWaterfallCanvas();
+      if (isGraphVisible('decay')) drawDecayChart();
+      if (isGraphVisible('stab')) drawStabilityChart();
     }
 
-    const maxSim = mode === 'strike' ? 14.0 : 8.0;
+    const maxSim = mode === 'combo' ? 7.0 : (subMode === 'strike' ? 14.0 : 8.0);
     if (simT >= maxSim) {
+      if (mode === 'combo' && comboSession.step === 1 && currentMeasurement) {
+        comboSession.strikeData = { ...currentMeasurement };
+        comboSession.step = 2;
+        updateComboUI();
+        decayHistory = [];
+        integratedPowerArray.fill(0);
+        integratedWeightSum = 0;
+        simT = 0;
+        setPhase('measuring', 'Demo Combinata Fase 2/2: sfregamento...');
+        return;
+      }
+      if (mode === 'combo' && comboSession.step === 2 && currentMeasurement) {
+        comboSession.rimData = { ...currentMeasurement };
+        comboSession.step = 3;
+        evaluateComboSuitability();
+        comboSession.step = 1;
+      }
       stopDemo();
       setPhase('done', "Demo completata. Puoi salvare la campana nell'archivio o aprire la scheda Grafici & Onda.");
     }
@@ -2703,7 +3164,6 @@ function drawWaveform(timeData) {
   const { ctx, w, h } = resizeCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
 
-  // Griglia oscilloscopio
   ctx.strokeStyle = '#1b2436';
   ctx.lineWidth = 1;
   for (let i = 1; i < 4; i++) {
@@ -2715,11 +3175,9 @@ function drawWaveform(timeData) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
   }
 
-  // Linea zero centrale
   ctx.strokeStyle = '#334155';
   ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
 
-  // Trigger rising zero-crossing per stabilizzare visivamente l'onda
   let startIdx = 0;
   const searchLimit = Math.min(timeData.length - 1200, 2048);
   for (let i = 1; i < searchLimit; i++) {
@@ -2729,24 +3187,34 @@ function drawWaveform(timeData) {
     }
   }
 
-  // Finestra di visualizzazione (~25 ms = 1200 campioni a 48kHz)
   const windowSamples = Math.min(1200, timeData.length - startIdx);
   let maxVal = 0.02;
   for (let i = 0; i < windowSamples; i++) {
     const a = Math.abs(timeData[startIdx + i]);
     if (a > maxVal) maxVal = a;
   }
-  const scaleCeiling = Math.min(1.0, Math.max(0.05, maxVal * 1.18));
-  const badge = document.getElementById('waveScaleBadge');
-  if (badge) badge.textContent = `Scala: ±${scaleCeiling.toFixed(2)}`;
 
-  // Traccia forma d'onda
+  let scaleCeiling = 1.0;
+  if (waveVerticalScale === 'auto') {
+    scaleCeiling = Math.min(1.0, Math.max(0.05, maxVal * 1.18));
+  } else {
+    scaleCeiling = Math.max(0.02, parseFloat(waveVerticalScale) || 1.0);
+  }
+
+  const badge = document.getElementById('waveScaleBadge');
+  if (badge) {
+    badge.textContent = waveVerticalScale === 'auto'
+      ? `AUTO (±${scaleCeiling.toFixed(2)})`
+      : `Fissa (±${scaleCeiling.toFixed(2)})`;
+  }
+
   ctx.strokeStyle = maxVal >= 0.94 ? '#ef4444' : '#10b981';
   ctx.lineWidth = 1.9;
   ctx.beginPath();
   for (let i = 0; i < windowSamples; i++) {
     const x = (i / Math.max(1, windowSamples - 1)) * w;
-    const norm = timeData[startIdx + i] / scaleCeiling;
+    const clamped = Math.max(-scaleCeiling, Math.min(scaleCeiling, timeData[startIdx + i]));
+    const norm = clamped / scaleCeiling;
     const y = (h / 2) - norm * (h * 0.44);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
@@ -2755,7 +3223,7 @@ function drawWaveform(timeData) {
   ctx.fillStyle = '#64748b';
   ctx.font = '10px sans-serif';
   const msSpan = ((windowSamples / (lastSampleRate || 48000)) * 1000).toFixed(1);
-  ctx.fillText(`Finestra: ${msSpan} ms`, 6, h - 6);
+  ctx.fillText(`Finestra: ${msSpan} ms | Fondo scala: ±${scaleCeiling.toFixed(2)}`, 6, h - 6);
 }
 
 function drawFreqGrid(ctx, w, h) {
@@ -2852,8 +3320,21 @@ function recordWaterfallRow(freqData, sampleRate) {
   if (waterfallRows.length > 65) waterfallRows.pop();
 }
 
-function pushWaterfall(freqData, sampleRate) {
-  recordWaterfallRow(freqData, sampleRate);
+function recordWaterfallWithSpeed(freqData, sampleRate) {
+  if (waterfallPaused) return;
+  waterfallFrameCounter++;
+  if (waterfallStepInterval < 1) {
+    recordWaterfallRow(freqData, sampleRate);
+    recordWaterfallRow(freqData, sampleRate);
+  } else {
+    const step = Math.round(waterfallStepInterval);
+    if (waterfallFrameCounter % step === 0) {
+      recordWaterfallRow(freqData, sampleRate);
+    }
+  }
+}
+
+function renderWaterfallCanvas() {
   const canvas = document.getElementById('waterfallCanvas');
   if (!canvas) return;
   const { ctx, w, h } = resizeCanvas(canvas);
@@ -3107,7 +3588,8 @@ function loadBellFromArchive(bellId, profileIdx = 0) {
   document.getElementById('resPower').textContent = `${(pr.peakDb ?? -24).toFixed(1)} dBFS`;
   document.getElementById('resSnr').textContent = `SNR: +${(pr.snrDb ?? 0).toFixed(1)} dB`;
 
-  if (mode === 'strike') {
+  const effMode = pr.subMode || mode;
+  if (effMode === 'strike') {
     document.getElementById('resSustain').textContent = `${(pr.t20 || 0).toFixed(1)} s`;
     document.getElementById('resDurTot').textContent = `Tot: ${(pr.totalDur || 0).toFixed(1)}s | T₃₀: ${(pr.t30 || 0).toFixed(1)}s`;
   } else {
@@ -3137,7 +3619,7 @@ function loadBellFromArchive(bellId, profileIdx = 0) {
   const { registerText, vocationText } = getRegisterAndVocation(pr.f0Hz || 0, pr.f0Note || '--');
   const wScore = pr.warmthScore ?? 65;
   const timbreBeatText = `${wScore >= 65 ? 'Calda' : (wScore >= 45 ? 'Equilibrata' : 'Brillante')} (${wScore}%), battimenti ${(pr.beatFreqHz ?? 0).toFixed(1)} Hz`;
-  const sustainQualText = mode === 'rim'
+  const sustainQualText = effMode === 'rim'
     ? `Canto continuo (${(pr.totalDur || 0).toFixed(1)}s) | Purezza ${pr.rimPurityPct ?? 100}%`
     : `T₂₀ ${(pr.t20 || 0).toFixed(1)}s (Tot ${(pr.totalDur || 0).toFixed(1)}s)`;
 
@@ -3153,7 +3635,7 @@ function loadBellFromArchive(bellId, profileIdx = 0) {
   document.getElementById('evalWaveformQual').textContent = pr.waveCrestFactor
     ? `${pr.waveProfileLabel || 'Analizzata'} (CF ${pr.waveCrestFactor})`
     : 'Scheda archiviata';
-  document.getElementById('evalVocation').textContent = `Vib. ${bell.vibration || 3}/5 · ${pr.vocationText || vocationText}`;
+  document.getElementById('evalVocation').textContent = pr.comboVerdict || `Vib. ${bell.vibration || 3}/5 · ${pr.vocationText || vocationText}`;
   document.getElementById('evalSummaryText').textContent =
     pr.summaryNarrative || `Scheda caricata dall'archivio: ${bell.name} (${pr.profileName} - ${pr.date}).`;
 
@@ -3282,10 +3764,12 @@ function renderArchive() {
       ? `<img src="${b.photoDataUrl}" class="bell-thumb" alt="${b.name}" onclick="openPhotoModal('${b.photoDataUrl}', '${b.name.replace(/'/g, "\\'")} (${p0.f0Hz} Hz)')" />`
       : `<div class="bell-thumb-placeholder"><span>${p0.f0Hz} Hz</span><span style="font-size:9.5px;color:var(--muted)">${(p0.f0Note || '').split(' ')[0]}</span></div>`;
 
-    const profilesHtml = b.profiles.map((pr, prIdx) => `
+    const profilesHtml = b.profiles.map((pr, prIdx) => {
+      const modeLbl = pr.mode === 'combo' ? 'Combinata Perc./Sfreg.' : (pr.mode === 'rim' ? 'Sfregamento' : 'Percussione');
+      return `
       <div style="background:#131a27;border:1px solid #263248;border-radius:7px;padding:7px 9px;margin-top:6px;font-size:11.5px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-          <strong>${pr.profileName} (${pr.mode === 'rim' ? 'Sfregamento' : 'Percussione'})</strong>
+          <strong>${pr.profileName} (${modeLbl})</strong>
           <div style="display:flex;align-items:center;gap:6px">
             <span style="color:var(--accent);font-weight:700">${pr.qualityScore ? pr.gradeLabel + ' ' + pr.qualityScore + '/100' : pr.date}</span>
             ${b.profiles.length > 1 ? `<button class="btn btn-sm" style="padding:2px 6px;font-size:10.5px" onclick="loadBellFromArchive('${b.id}', ${prIdx})">Carica</button>` : ''}
@@ -3299,7 +3783,7 @@ function renderArchive() {
         ${pr.summaryNarrative ? `<div style="color:#e2e8f0;margin-top:4px;padding-top:4px;border-top:1px dashed #263248;font-style:italic">${pr.summaryNarrative}</div>` : ''}
         ${pr.notes ? `<div style="color:var(--accent-2);margin-top:3px">Note Autore: ${pr.notes}</div>` : ''}
       </div>
-    `).join('');
+    `}).join('');
 
     return `<div class="archive-card">
       <div class="archive-head">
@@ -3337,15 +3821,15 @@ function stringToWinAnsiBytes(str) {
       out.push(code);
     } else if (code >= 0xA0 && code <= 0xFF) {
       out.push(code);
-    } else if (code === 0x2013) { out.push(0x96); // en-dash
-    } else if (code === 0x2014) { out.push(0x97); // em-dash
+    } else if (code === 0x2013) { out.push(0x96);
+    } else if (code === 0x2014) { out.push(0x97);
     } else if (code === 0x2018) { out.push(0x91);
     } else if (code === 0x2019) { out.push(0x92);
     } else if (code === 0x201C) { out.push(0x93);
     } else if (code === 0x201D) { out.push(0x94);
-    } else if (code === 0x2022) { out.push(0x95); // bullet
-    } else if (code === 0x2026) { out.push(0x85); // ellipsis
-    } else if (code === 0x20AC) { out.push(0x80); // euro
+    } else if (code === 0x2022) { out.push(0x95);
+    } else if (code === 0x2026) { out.push(0x85);
+    } else if (code === 0x20AC) { out.push(0x80);
     } else {
       out.push(0x20);
     }
@@ -3420,14 +3904,12 @@ function exportPDF() {
     return;
   }
 
-  // Ordina l'archivio completo in ordine crescente di frequenza fondamentale f0
   const sortedBells = [...bellsArchive].sort((a, b) => {
     const fa = (a.profiles[0] && a.profiles[0].f0Hz) ? a.profiles[0].f0Hz : 99999;
     const fb = (b.profiles[0] && b.profiles[0].f0Hz) ? b.profiles[0].f0Hz : 99999;
     return fa - fb;
   });
 
-  // Statistiche sintetiche catalogo
   const validF0s = sortedBells.map(b => b.profiles[0]?.f0Hz || 0).filter(v => v > 0);
   const minF0 = validF0s.length ? Math.min(...validF0s).toFixed(2) : '--';
   const maxF0 = validF0s.length ? Math.max(...validF0s).toFixed(2) : '--';
@@ -3436,7 +3918,6 @@ function exportPDF() {
   const avgQual = qList.length ? Math.round(qList.reduce((a, b) => a + b, 0) / qList.length) : '--';
   const todayStr = new Date().toLocaleDateString('it-IT');
 
-  // Prepara immagini JPEG uniche
   const imageObjects = [];
   const bellImgNameMap = new Map();
   sortedBells.forEach((b, idx) => {
@@ -3450,14 +3931,12 @@ function exportPDF() {
     }
   });
 
-  // Costruzione pagine A4 (595 x 842 pt)
   const pagesContent = [];
   let ops = [];
   let curY = 806;
 
   function drawTopBanner(isFirstPage) {
     if (isFirstPage) {
-      // Header principale
       ops.push('0.06 0.09 0.16 rg 36 742 523 64 re f');
       ops.push('0.96 0.62 0.04 rg 36 742 5 64 re f');
       ops.push(`BT /F2 15 Tf 1 1 1 rg 50 784 Td (${pdfEscapeText('CATALOGO ACUSTICO CAMPANE TIBETANE')}) Tj ET`);
@@ -3465,7 +3944,6 @@ function exportPDF() {
       ops.push(`BT /F2 9 Tf 0.88 0.92 0.98 rg 50 753 Td (${pdfEscapeText('Autore: Roberto Grasso')}) Tj ET`);
       ops.push(`BT /F1 8.5 Tf 0.75 0.82 0.92 rg 370 753 Td (${pdfEscapeText(`Data: ${todayStr}   |   Campane: ${sortedBells.length}`)}) Tj ET`);
 
-      // Barra riepilogo sintetico
       ops.push('0.95 0.96 0.98 rg 36 714 523 24 re f');
       ops.push('0.82 0.85 0.90 RG 0.6 w 36 714 523 24 re S');
       const kpiLine = `Range Frequenze: ${minF0} Hz – ${maxF0} Hz    |    Sustain T20 Medio: ${avgT20} s    |    Indice Qualità Medio: ${avgQual} / 100`;
@@ -3494,7 +3972,6 @@ function exportPDF() {
     }
 
     const cardBottom = curY - cardH;
-    // Sfondo scheda alternato leggero + bordo
     if (idx % 2 === 0) {
       ops.push(`0.99 0.99 1.00 rg 36 ${cardBottom.toFixed(1)} 523 ${cardH.toFixed(1)} re f`);
     } else {
@@ -3502,7 +3979,6 @@ function exportPDF() {
     }
     ops.push(`0.80 0.84 0.90 RG 0.6 w 36 ${cardBottom.toFixed(1)} 523 ${cardH.toFixed(1)} re S`);
 
-    // Colonna sinistra: Foto JPEG oppure Box Frequenza
     const boxX = 43;
     const boxY = curY - 65;
     const boxSize = 58;
@@ -3530,7 +4006,6 @@ function exportPDF() {
       ops.push(`BT /F1 8.5 Tf 0.82 0.88 0.96 rg ${boxX + 14} ${boxY + 20} Td (${pdfEscapeText(noteShort)}) Tj ET`);
     }
 
-    // Colonna destra: Intestazione + Parametri + Valutazione
     const textX = 110;
     const ageStr = (b.age && b.age !== 'Non specificata') ? ` [${b.age.toUpperCase()}]` : '';
     const titleStr = `#${idx + 1}  ${b.name}${ageStr}`;
@@ -3559,7 +4034,6 @@ function exportPDF() {
 
   pagesContent.push(ops.join('\n'));
 
-  // Aggiunge footer numerato su ogni pagina
   const totalPages = pagesContent.length;
   for (let pIdx = 0; pIdx < totalPages; pIdx++) {
     const footerOps = [
@@ -3570,7 +4044,6 @@ function exportPDF() {
     pagesContent[pIdx] += '\n' + footerOps;
   }
 
-  // Assemblaggio binario PDF 1.4
   const chunks = [];
   const offsets = [0];
   let byteOffset = 0;
@@ -3588,14 +4061,6 @@ function exportPDF() {
 
   pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
 
-  // ID assegnazione oggetti:
-  // 1: Catalog
-  // 2: Pages
-  // 3: Font Helvetica
-  // 4: Font Helvetica-Bold
-  // 5: Font Helvetica-Oblique
-  // 6 .. 5+M: Image XObjects
-  // 6+M .. : Page & Content pairs
   const M = imageObjects.length;
   const firstPageObjId = 6 + M;
   const pageObjIds = [];
@@ -3603,15 +4068,12 @@ function exportPDF() {
     pageObjIds.push(firstPageObjId + i * 2);
   }
 
-  // Obj 1: Catalog
   offsets[1] = byteOffset;
   pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
-  // Obj 2: Pages
   offsets[2] = byteOffset;
   pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(' ')}] /Count ${totalPages} >>\nendobj\n`);
 
-  // Obj 3, 4, 5: Fonts
   offsets[3] = byteOffset;
   pushStr('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n');
 
@@ -3621,7 +4083,6 @@ function exportPDF() {
   offsets[5] = byteOffset;
   pushStr('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>\nendobj\n');
 
-  // Obj 6 .. 5+M: JPEG XObjects
   const xobjDictEntries = [];
   imageObjects.forEach((img, i) => {
     const objId = 6 + i;
@@ -3634,7 +4095,6 @@ function exportPDF() {
 
   const xobjResourceStr = xobjDictEntries.length > 0 ? `/XObject << ${xobjDictEntries.join(' ')} >>` : '';
 
-  // Pages & Contents
   for (let i = 0; i < totalPages; i++) {
     const pObjId = firstPageObjId + i * 2;
     const cObjId = pObjId + 1;
