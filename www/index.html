@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Campane Tibetane Acoustic Lab Pro</title>
+<title>Campane Tibetane Acoustic Lab Pro — Roberto Grasso</title>
 <style>
   :root {
     --bg: #070b14;
@@ -88,7 +88,17 @@
   .header-sub {
     font-size: 10.5px;
     color: var(--muted);
-    letter-spacing: 0.3px;
+    letter-spacing: 0.25px;
+  }
+  .header-sub strong {
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  .header-badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
   }
   .tabs {
     display: flex;
@@ -687,7 +697,7 @@
     gap: 6px;
   }
 
-  /* Guide & Dedication */
+  /* Guide, Author & Dedication */
   .guide-item {
     border-bottom: 1px solid var(--border);
     padding: 10px 0;
@@ -720,6 +730,15 @@
     color: #cbd5e1;
     margin-top: 4px;
     font-style: italic;
+  }
+  .dedication-box .ded-author {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(245, 158, 11, 0.25);
+    font-size: 12px;
+    color: #e2e8f0;
+    font-weight: 700;
+    letter-spacing: 0.3px;
   }
 
   /* Sticky Mobile Quick Action Bar */
@@ -773,10 +792,13 @@
       <div class="brand-icon">ॐ</div>
       <div>
         <h1>Campane Tibetane <span>Acoustic Lab Pro</span></h1>
-        <div class="header-sub">Analisi Spettrale Modale, Timbrica &amp; Bagni Sonori</div>
+        <div class="header-sub">Analisi Spettrale Modale &amp; Bagni Sonori · di <strong>Roberto Grasso</strong></div>
       </div>
     </div>
-    <span class="pill arch" id="headerCountBadge">0 Campane</span>
+    <div class="header-badges">
+      <span class="pill live" id="wakeLockBadge" title="Schermo mantenuto sempre attivo">☀ Schermo Attivo</span>
+      <span class="pill arch" id="headerCountBadge">0 Campane</span>
+    </div>
   </div>
   <div class="tabs">
     <button class="tab-btn active" data-tab="live">1. Misura &amp; Analisi</button>
@@ -830,12 +852,6 @@
         <button class="btn btn-primary" id="btnMic" onclick="toggleMic()">Attiva Mic</button>
         <button class="btn" id="btnForceTrigger" onclick="forceCaptureNow()">Forza Misura</button>
         <button class="btn" id="btnReset" onclick="resetMeasurement()">Reset / Nuova</button>
-      </div>
-
-      <div class="controls-row" style="margin-bottom:4px">
-        <button class="btn btn-sm" onclick="startDemo('strike')">Demo Colpo</button>
-        <button class="btn btn-sm" onclick="startDemo('rim')">Demo Sfreg.</button>
-        <button class="btn btn-sm" onclick="startDemo('combo')">Demo Comb.</button>
       </div>
 
       <div class="status-bar">
@@ -1141,7 +1157,7 @@
       </div>
       <canvas id="waveformCanvas"></canvas>
       <div style="margin-top:8px;font-size:12px;color:var(--muted)" id="waveDiagText">
-        Attiva il microfono o avvia una Demo per osservare la sinusoide e il fattore di cresta.
+        Attiva il microfono per osservare la sinusoide e il fattore di cresta.
       </div>
     </div>
 
@@ -1325,6 +1341,7 @@
         <div class="ded-ornament">✦ ॐ ✦</div>
         <div class="ded-title">Dedicata al Maestro Thonla Sonam</div>
         <div class="ded-sub">In segno di profonda gratitudine per gli insegnamenti sull'arte antica del suono armonico, dell'ascolto consapevole e delle campane tibetane.</div>
+        <div class="ded-author">Ideazione e sviluppo: Roberto Grasso</div>
       </div>
     </div>
   </section>
@@ -1462,7 +1479,6 @@ let micStream = null;
 let analyserNode = null;
 let hpfNode = null;
 let rafId = null;
-let demoTimer = null;
 let wakeLock = null;
 
 let phase = 'standby'; // standby, calibrating, armed, measuring, done, archived
@@ -1507,6 +1523,58 @@ let comboSession = { step: 1, strikeData: null, rimData: null, verdictLabel: '' 
 let synthCtx = null;
 let synthNodes = [];
 let synthActiveMode = null; // 'live' | 'binaural' | null
+
+// ==================== DISATTIVAZIONE SPEGNIMENTO SCHERMO (WAKE LOCK PERMANENTE) ====================
+function updateWakeLockBadge(active) {
+  const badge = document.getElementById('wakeLockBadge');
+  if (!badge) return;
+  if (active) {
+    badge.className = 'pill live';
+    badge.textContent = '☀ Schermo Attivo';
+  } else {
+    badge.className = 'pill';
+    badge.textContent = '☀ Tocca per bloccare schermo';
+  }
+}
+
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      if (!wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        updateWakeLockBadge(true);
+        wakeLock.addEventListener('release', () => {
+          wakeLock = null;
+          if (document.visibilityState === 'visible') {
+            setTimeout(() => requestWakeLock(), 300);
+          } else {
+            updateWakeLockBadge(false);
+          }
+        });
+      }
+    }
+  } catch (e) {
+    updateWakeLockBadge(false);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    requestWakeLock();
+  }
+});
+
+['touchstart', 'click', 'keydown'].forEach(evt => {
+  document.addEventListener(evt, () => {
+    if (!wakeLock) requestWakeLock();
+  }, { passive: true });
+});
+
+setInterval(() => {
+  if (document.visibilityState === 'visible' && !wakeLock) {
+    requestWakeLock();
+  }
+}, 20000);
 
 // ==================== INDEXEDDB STORAGE (ZERO LIMITE 5MB PER FOTO) ====================
 function openIDB() {
@@ -1566,15 +1634,6 @@ function notifyUser(msg, isError) {
   el.style.display = 'block';
   clearTimeout(el._t);
   el._t = setTimeout(() => { el.style.display = 'none'; }, 3600);
-}
-
-async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator && !wakeLock) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    }
-  } catch (e) {}
 }
 
 // ==================== SINTETIZZATORE DI ASCOLTO F0 & BATTIMENTI BINAURALI ====================
@@ -2103,7 +2162,6 @@ function evaluateComboSuitability() {
   updateComboUI();
 
   if (currentMeasurement) {
-    // Mantiene f0 e f1 della percussione come riferimento primario del profilo
     currentMeasurement.f0Hz = s.f0Hz || currentMeasurement.f0Hz;
     currentMeasurement.f0Note = s.f0Note || currentMeasurement.f0Note;
     currentMeasurement.f1Hz = s.f1Hz || currentMeasurement.f1Hz;
@@ -2152,7 +2210,6 @@ async function toggleMic() {
     stopMic();
     return;
   }
-  stopDemo();
   stopAllSynthTones();
   try {
     micStream = await navigator.mediaDevices.getUserMedia({
@@ -2261,8 +2318,8 @@ function resetMeasurement() {
 }
 
 function forceCaptureNow() {
-  if (!isMicRunning && !demoTimer) {
-    notifyUser('Attiva prima il microfono o avvia una Demo.', true);
+  if (!isMicRunning) {
+    notifyUser('Attiva prima il microfono.', true);
     return;
   }
   if (phase === 'measuring') {
@@ -2870,7 +2927,6 @@ function recomputeAllMetrics() {
   }
   const pitchStabPct = Math.max(0, Math.min(100, 100 - pitchStdCents * 4.5));
 
-  // Calcolo battimenti (Wah-Wah) tracciando l'inviluppo specifico di f0Db per evitare interferenze dei sovratoni
   const n = analysisFrames.length;
   let sumT = 0, sumY = 0, sumTT = 0, sumTY = 0;
   analysisFrames.forEach(d => {
@@ -3127,191 +3183,6 @@ function recomputeAllMetrics() {
   document.getElementById('evalSummaryText').textContent = summaryNarrative;
 
   updateBinauralTarget();
-}
-
-// ==================== GENERATORE SINTETICO DEMO ====================
-function startDemo(mode) {
-  requestWakeLock();
-  stopMic();
-  stopDemo();
-  stopAllSynthTones();
-  setAnalysisMode(mode, true);
-  noiseFloorDb = -76.0;
-  document.getElementById('floorDbVal').textContent = noiseFloorDb.toFixed(1);
-
-  const sampleRate = 48000;
-  const binCount = 16384;
-  lastSampleRate = sampleRate;
-  peakHoldArray = new Float32Array(binCount).fill(-140);
-  integratedPowerArray = new Float64Array(binCount).fill(0);
-  integratedWeightSum = 0;
-  decayHistory = [];
-  lockedF0Hz = 0;
-  lockedF1Hz = 0;
-  manualF0Idx = -1;
-  manualF1Idx = -1;
-  userOverrodeVib = false;
-
-  const baseF0 = 174.20;
-  const baseF1 = 492.40;
-  const baseF2 = 918.00;
-  const beatRate = 1.85;
-  let simT = 0;
-
-  setPhase('measuring', mode === 'combo'
-    ? 'Demo Combinata Fase 1/2: percussione...'
-    : (mode === 'strike' ? 'Simulazione colpo campana artigianale...' : 'Simulazione sfregamento bordo + rilascio...'));
-
-  demoTimer = setInterval(() => {
-    simT += 0.08;
-    const subMode = getEffectiveSubMode();
-    const freqData = new Float32Array(binCount).fill(-84);
-
-    for (let i = 0; i < binCount; i++) freqData[i] += (Math.random() - 0.5) * 3.5;
-
-    let envF0, envF1, envF2, hfChatter = 0;
-    if (subMode === 'strike') {
-      const wah = 2.6 * Math.sin(2 * Math.PI * beatRate * simT);
-      envF0 = -16 - simT * 1.15 + wah;
-      envF1 = -21 - simT * 2.35 - wah * 0.7;
-      envF2 = -32 - simT * 4.5;
-    } else {
-      const releaseStart = 3.6;
-      if (simT <= releaseStart) {
-        const swell = Math.min(1, simT / 0.75);
-        envF0 = -24 + 8 * swell + 0.6 * Math.sin(2 * Math.PI * 0.9 * simT);
-        envF1 = -14 + 10 * swell + 0.8 * Math.cos(2 * Math.PI * 1.1 * simT);
-        envF2 = -28 + 6 * swell;
-        hfChatter = simT < 0.4 ? -48 : -74;
-      } else {
-        const relDt = simT - releaseStart;
-        envF0 = -16 - relDt * 1.35;
-        envF1 = -4 - relDt * 2.15;
-        envF2 = -22 - relDt * 3.8;
-        hfChatter = -80;
-      }
-    }
-
-    const driftF0 = (subMode === 'strike' ? baseF0 : baseF0 + 0.25) + 0.12 * Math.sin(simT * 1.3);
-
-    const timeData = new Float32Array(2048);
-    const a0 = Math.min(0.65, Math.pow(10, envF0 / 20) * 2.2);
-    const a1 = Math.min(0.35, Math.pow(10, envF1 / 20) * 1.8);
-    const a2 = Math.min(0.12, Math.pow(10, envF2 / 20) * 1.4);
-    let sumSq = 0, peakAmp = 0;
-    for (let n = 0; n < timeData.length; n++) {
-      const t = simT + n / sampleRate;
-      const val =
-        a0 * Math.sin(2 * Math.PI * driftF0 * t) +
-        a1 * Math.sin(2 * Math.PI * baseF1 * t + 0.4) +
-        a2 * Math.sin(2 * Math.PI * baseF2 * t + 1.1) +
-        (Math.random() - 0.5) * 0.004;
-      timeData[n] = val;
-      const absV = Math.abs(val);
-      if (absV > peakAmp) peakAmp = absV;
-      sumSq += val * val;
-    }
-    const rms = Math.sqrt(sumSq / timeData.length);
-    lastTimeData = timeData;
-    evaluateWaveformLive(peakAmp, rms);
-
-    const binHz = (sampleRate / 2) / binCount;
-    function injectTone(hz, db) {
-      const exactBin = hz / binHz;
-      const center = Math.round(exactBin);
-      for (let k = -4; k <= 4; k++) {
-        if (center + k > 0 && center + k < binCount) {
-          const dist = (center + k) - exactBin;
-          freqData[center + k] = Math.max(freqData[center + k], db - dist * dist * 1.85);
-        }
-      }
-    }
-
-    injectTone(driftF0, envF0);
-    injectTone(baseF1, envF1);
-    injectTone(baseF2, envF2);
-    if (hfChatter > -70) injectTone(3100, hfChatter);
-
-    lastFreqData = freqData;
-    for (let i = 0; i < binCount; i++) {
-      if (freqData[i] > peakHoldArray[i]) peakHoldArray[i] = freqData[i];
-    }
-
-    if (simT >= 0.13 && simT <= 8.0) {
-      for (let i = 1; i < binCount; i++) {
-        integratedPowerArray[i] += Math.pow(10, freqData[i] / 10.0);
-      }
-      integratedWeightSum += 1.0;
-    }
-
-    const currentDb = Math.max(envF0, envF1);
-    document.getElementById('liveDbVal').textContent = currentDb.toFixed(1);
-    document.getElementById('gBarDb').textContent = currentDb.toFixed(1) + ' dBFS';
-    document.getElementById('levelBar').style.width = Math.min(100, Math.max(0, ((currentDb + 90) / 85) * 100)) + '%';
-
-    let refSpec = freqData;
-    if (integratedWeightSum > 0) {
-      refSpec = new Float32Array(binCount);
-      for (let i = 0; i < binCount; i++) {
-        const ml = integratedPowerArray[i] / integratedWeightSum;
-        refSpec[i] = ml > 1e-14 ? 10 * Math.log10(ml) : -140;
-      }
-    }
-
-    detectedPeaks = extractSpectralPeaks(refSpec, sampleRate);
-    const pair = identifyModalPair(detectedPeaks);
-    if (pair.f0) lockedF0Hz = pair.f0.hz;
-    if (pair.f1) lockedF1Hz = pair.f1.hz;
-    renderPeaksTable();
-
-    decayHistory.push({
-      t: simT,
-      db: currentDb,
-      f0: driftF0,
-      f0Db: envF0,
-      f1: baseF1,
-      f1Db: envF1,
-      hfRatio: subMode === 'rim' && simT < 0.4 ? 0.06 : 0.008
-    });
-
-    recomputeAllMetrics();
-    recordWaterfallWithSpeed(freqData, sampleRate);
-
-    if (document.getElementById('tab-graphs').classList.contains('active')) {
-      if (isGraphVisible('wave')) drawWaveform(timeData);
-      if (isGraphVisible('fft')) drawSpectrum(freqData, sampleRate);
-      if (isGraphVisible('waterfall')) renderWaterfallCanvas();
-      if (isGraphVisible('decay')) drawDecayChart();
-      if (isGraphVisible('stab')) drawStabilityChart();
-    }
-
-    const maxSim = mode === 'combo' ? 8.5 : (subMode === 'strike' ? 14.0 : 9.0);
-    if (simT >= maxSim) {
-      if (mode === 'combo' && comboSession.step === 1 && currentMeasurement) {
-        comboSession.strikeData = { ...currentMeasurement };
-        comboSession.step = 2;
-        updateComboUI();
-        decayHistory = [];
-        integratedPowerArray.fill(0);
-        integratedWeightSum = 0;
-        simT = 0;
-        setPhase('measuring', 'Demo Combinata Fase 2/2: sfregamento + rilascio...');
-        return;
-      }
-      if (mode === 'combo' && comboSession.step === 2 && currentMeasurement) {
-        comboSession.rimData = { ...currentMeasurement };
-        comboSession.step = 3;
-        evaluateComboSuitability();
-        comboSession.step = 1;
-      }
-      stopDemo();
-      setPhase('done', "Demo completata. Puoi salvare la campana nell'archivio o aprire la scheda Grafici & Onda.");
-    }
-  }, 80);
-}
-
-function stopDemo() {
-  if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
 }
 
 function resetPeakHold() {
@@ -3653,7 +3524,7 @@ function updateBinauralTarget() {
 // ==================== ARCHIVIO MULTI-PROFILO, CARICAMENTO & MODIFICA MODULARE ====================
 function saveBellToArchive() {
   if (!currentMeasurement || !currentMeasurement.f0Hz) {
-    notifyUser('Esegui prima una misurazione o avvia una Demo.', true);
+    notifyUser('Esegui prima una misurazione dal microfono.', true);
     return;
   }
   const name = document.getElementById('saveName').value.trim();
@@ -3855,7 +3726,7 @@ function startModularRetest(section) {
   document.getElementById('retestBannerTitle').textContent =
     `Aggiornamento ${section === 'strike' ? 'A. Percussione' : 'B. Sfregamento'} → "${bell.name}"`;
   document.getElementById('retestBannerSub').textContent =
-    'Esegui la misurazione (Mic o Demo) e poi clicca "Aggiorna Scheda in Archivio" in fondo alla pagina.';
+    'Esegui la misurazione con il microfono e poi clicca "Aggiorna Scheda in Archivio" in fondo alla pagina.';
   document.getElementById('btnSaveArchiveMain').textContent = 'Aggiorna Scheda in Archivio';
 
   setAnalysisMode(section, true);
@@ -4000,7 +3871,6 @@ function loadBellFromArchive(bellId, profileIdx = 0) {
   const pr = bell.profiles[profileIdx] || bell.profiles[0];
 
   if (isMicRunning) stopMic();
-  stopDemo();
   stopAllSynthTones();
   cancelRetestMode();
 
@@ -4553,7 +4423,7 @@ function renderSetBuilder() {
   `;
 }
 
-// ==================== ESPORTAZIONE CSV, JSON & GENERATORE PDF NATIVO ====================
+// ==================== ESPORTAZIONE CSV, JSON & STAMPA/PDF UNIVERSALE ====================
 function showMergeFeedback(htmlMsg) {
   const box = document.getElementById('mergeFeedbackBox');
   if (!box) return;
@@ -4562,26 +4432,91 @@ function showMergeFeedback(htmlMsg) {
   setTimeout(() => { box.style.display = 'none'; }, 12000);
 }
 
-function downloadFile(content, filename, mimeType) {
+async function downloadFile(content, filename, mimeType) {
   const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+
+  // 1. Condivisione / Salvataggio nativo Mobile e Tablet (Android / iPadOS)
+  try {
+    const file = new File([blob], filename, { type: mimeType });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: filename
+      });
+      return true;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return false;
+  }
+
+  // 2. Download standard Desktop / Browser completi
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  } catch (e) {}
+
+  // 3. Finestra di sicurezza con Copia / Condivisione diretta negli appunti
+  showManualExportOverlay(content, filename);
+  return true;
 }
 
-function exportJSON() {
+function showManualExportOverlay(textContent, filename) {
+  const old = document.getElementById('manualExportOverlay');
+  if (old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'manualExportOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(3,6,14,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+  overlay.innerHTML = `
+    <div style="background:#111827;border:1px solid #334155;border-radius:14px;width:100%;max-width:560px;padding:16px;color:#f1f5f9;box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:#fbbf24;font-size:14px;">Esportazione: ${filename}</strong>
+        <button onclick="document.getElementById('manualExportOverlay').remove()" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:7px;cursor:pointer;">✕ Chiudi</button>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">
+        Se il file non viene salvato automaticamente dal browser, usa <strong>Copia Tutto negli Appunti</strong> per incollarlo in Excel, Note o WhatsApp:
+      </div>
+      <textarea id="manualExportTextarea" readonly style="width:100%;height:190px;background:#060a12;color:#e2e8f0;border:1px solid #263248;border-radius:8px;padding:8px;font-size:11.5px;font-family:monospace;"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button id="btnCopyExportTxt" style="flex:1;background:#f59e0b;color:#090d16;border:none;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;">Copia Tutto negli Appunti</button>
+        <button onclick="document.getElementById('manualExportOverlay').remove()" style="background:#1e293b;color:#fff;border:1px solid #334155;padding:10px 14px;border-radius:8px;cursor:pointer;">Chiudi</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const ta = document.getElementById('manualExportTextarea');
+  ta.value = textContent;
+
+  document.getElementById('btnCopyExportTxt').onclick = async () => {
+    ta.select();
+    try {
+      await navigator.clipboard.writeText(textContent);
+    } catch (e) {
+      document.execCommand('copy');
+    }
+    notifyUser('Contenuto copiato negli appunti!', false);
+  };
+}
+
+async function exportJSON() {
   if (bellsArchive.length === 0) {
     notifyUser('Archivio vuoto: nessuna campana da esportare.', true);
     return;
   }
   const dateStr = new Date().toISOString().slice(0, 10);
-  downloadFile(JSON.stringify(bellsArchive, null, 2), `archivio_campane_tibetane_${dateStr}.json`, 'application/json');
-  markArchiveExported();
-  notifyUser(`Backup JSON esportato (${bellsArchive.length} campane).`, false);
+  const ok = await downloadFile(JSON.stringify(bellsArchive, null, 2), `archivio_campane_tibetane_${dateStr}.json`, 'application/json');
+  if (ok) {
+    markArchiveExported();
+    notifyUser(`Backup JSON pronto (${bellsArchive.length} campane).`, false);
+  }
 }
 
 function importJSON(ev) {
@@ -4661,7 +4596,7 @@ function importJSON(ev) {
   ev.target.value = '';
 }
 
-function exportCSV() {
+async function exportCSV() {
   if (bellsArchive.length === 0) {
     notifyUser('Archivio vuoto: nessuna campana da esportare in CSV.', true);
     return;
@@ -4701,60 +4636,8 @@ function exportCSV() {
       ].join(';'));
     });
   });
-  downloadFile('\uFEFF' + rows.join('\n'), 'catalogo_campane_tibetane.csv', 'text/csv;charset=utf-8;');
-  notifyUser('Catalogo CSV esportato.', false);
-}
-
-// Generatore PDF Nativo A4 Multi-Pagina con Foto
-function pdfEscapeText(str) {
-  return String(str || '')
-    .replace(/[àáâãäå]/g, 'a').replace(/[ÀÁÂÃÄÅ]/g, 'A')
-    .replace(/[èéêë]/g, 'e').replace(/[ÈÉÊË]/g, 'E')
-    .replace(/[ìíîï]/g, 'i').replace(/[ÌÍÎÏ]/g, 'I')
-    .replace(/[òóôõö]/g, 'o').replace(/[ÒÓÔÕÖ]/g, 'O')
-    .replace(/[ùúûü]/g, 'u').replace(/[ÙÚÛÜ]/g, 'U')
-    .replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3')
-    .replace(/×/g, 'x').replace(/·/g, '-').replace(/—/g, '-').replace(/–/g, '-')
-    .replace(/σ/g, 'sigma').replace(/Δ/g, 'Delta').replace(/Ø/g, 'Diam.')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\\/g, '\\\\')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)');
-}
-
-function pdfWrapLines(text, maxChars) {
-  const words = pdfEscapeText(text).split(/\s+/).filter(Boolean);
-  const lines = [];
-  let cur = '';
-  words.forEach(w => {
-    if ((cur + ' ' + w).trim().length <= maxChars) {
-      cur = (cur + ' ' + w).trim();
-    } else {
-      if (cur) lines.push(cur);
-      cur = w;
-    }
-  });
-  if (cur) lines.push(cur);
-  return lines;
-}
-
-function dataUrlToJpegBytes(dataUrl) {
-  if (!dataUrl || !dataUrl.startsWith('data:image/jpeg')) return null;
-  try {
-    const b64 = dataUrl.split(',')[1];
-    const binStr = atob(b64);
-    const bytes = new Uint8Array(binStr.length);
-    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-    let w = 200, h = 200;
-    for (let i = 0; i < bytes.length - 9; i++) {
-      if (bytes[i] === 0xFF && (bytes[i + 1] === 0xC0 || bytes[i + 1] === 0xC2)) {
-        h = (bytes[i + 5] << 8) | bytes[i + 6];
-        w = (bytes[i + 7] << 8) | bytes[i + 8];
-        break;
-      }
-    }
-    return { bytes, w, h };
-  } catch (e) { return null; }
+  const ok = await downloadFile('\uFEFF' + rows.join('\n'), 'catalogo_campane_tibetane.csv', 'text/csv;charset=utf-8;');
+  if (ok) notifyUser('Catalogo CSV pronto.', false);
 }
 
 function exportPDF() {
@@ -4763,187 +4646,92 @@ function exportPDF() {
     return;
   }
 
-  const encoder = new TextEncoder();
-  const chunks = [];
-  let byteOffset = 0;
-  const xrefOffsets = [0];
-
-  function pushStr(s) {
-    const b = encoder.encode(s);
-    chunks.push(b);
-    byteOffset += b.length;
-  }
-  function pushBytes(b) {
-    chunks.push(b);
-    byteOffset += b.length;
-  }
-  function startObj(id) {
-    xrefOffsets[id] = byteOffset;
-    pushStr(`${id} 0 obj\n`);
-  }
-  function endObj() {
-    pushStr(`\nendobj\n`);
-  }
-
-  pushStr('%PDF-1.4\n');
-  startObj(1); pushStr('<< /Type /Catalog /Pages 2 0 R >>'); endObj();
-  startObj(3); pushStr('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'); endObj();
-  startObj(4); pushStr('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'); endObj();
-
-  let nextObjId = 5;
-  const pagesData = [];
-  let curStream = '';
-  let curXObjects = [];
-  let y = 785;
+  const sortedBells = [...bellsArchive].sort((a, b) => (a.profiles[0].f0Hz || 9999) - (b.profiles[0].f0Hz || 9999));
   const todayStr = new Date().toLocaleDateString('it-IT');
 
-  function startNewPage(isFirst) {
-    if (curStream.length > 0) {
-      pagesData.push({ stream: curStream, xobjs: curXObjects });
-    }
-    curStream = '';
-    curXObjects = [];
-    curStream += `0.07 0.11 0.19 rg 0 792 595 50 re f\n`;
-    curStream += `BT /F2 14 Tf 0.96 0.62 0.04 rg 36 814 Td (CATALOGO ACUSTICO CAMPANE TIBETANE) Tj ET\n`;
-    curStream += `BT /F1 9 Tf 0.85 0.90 0.96 rg 415 815 Td (Data: ${pdfEscapeText(todayStr)} - Pag. ${pagesData.length + 1}) Tj ET\n`;
-    y = isFirst ? 765 : 770;
-  }
-
-  startNewPage(true);
-
-  const sortedBells = [...bellsArchive].sort((a, b) => (a.profiles[0].f0Hz || 9999) - (b.profiles[0].f0Hz || 9999));
-
-  sortedBells.forEach((b, idx) => {
+  const cardsHtml = sortedBells.map((b, idx) => {
     const p = b.profiles[0];
     const commentText = p.summaryNarrative || buildProfessionalComment({ ...p, bellName: b.name });
-    const hasPhoto = !!b.photoDataUrl;
-    const textMaxChars = hasPhoto ? 74 : 94;
-    const commentLines = pdfWrapLines(commentText, textMaxChars);
-    const cardHeight = Math.max(hasPhoto ? 124 : 104, 86 + commentLines.length * 11);
-
-    if (y - cardHeight < 42) {
-      startNewPage(false);
-    }
-
-    const topY = y;
-    const botY = y - cardHeight;
-
-    curStream += `0.97 0.98 0.99 rg 0.80 0.84 0.89 RG 0.7 w 34 ${botY} 527 ${cardHeight} re B\n`;
-    curStream += `0.96 0.62 0.04 rg 34 ${botY} 4 ${cardHeight} re f\n`;
-
-    let textLeftX = 46;
-    if (hasPhoto) {
-      const jpg = dataUrlToJpegBytes(b.photoDataUrl);
-      if (jpg) {
-        const imgObjId = nextObjId++;
-        const imgName = `Im${imgObjId}`;
-        startObj(imgObjId);
-        pushStr(`<< /Type /XObject /Subtype /Image /Width ${jpg.w} /Height ${jpg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.bytes.length} >>\nstream\n`);
-        pushBytes(jpg.bytes);
-        pushStr(`\nendstream`);
-        endObj();
-
-        curXObjects.push(`/${imgName} ${imgObjId} 0 R`);
-        const boxSize = 76;
-        const imgX = 44;
-        const imgY = topY - 12 - boxSize;
-        curStream += `q ${boxSize} 0 0 ${boxSize} ${imgX} ${imgY} cm /${imgName} Do Q\n`;
-        curStream += `0.75 0.80 0.86 RG 0.5 w ${imgX} ${imgY} ${boxSize} ${boxSize} re S\n`;
-        textLeftX = 130;
-      }
-    }
-
-    const titleStr = `${idx + 1}. ${b.name} (${b.type}${b.age && b.age !== 'Non specificata' ? ' - ' + b.age : ''}${b.diameter > 0 ? ' - Diam. ' + b.diameter + ' cm' : ''})`;
-    curStream += `BT /F2 11 Tf 0.08 0.12 0.20 rg ${textLeftX} ${topY - 18} Td (${pdfEscapeText(titleStr)}) Tj ET\n`;
-
-    const metricsLine = `Base f0: ${p.f0Hz} Hz (${p.f0Note})  |  Sec f1: ${p.f1Hz} Hz (${p.modalRatio || 0}x)  |  Colpo T20: ${p.t20} s  |  Vib: ${b.vibration}/5`;
-    curStream += `BT /F2 8.8 Tf 0.12 0.35 0.58 rg ${textLeftX} ${topY - 32} Td (${pdfEscapeText(metricsLine)}) Tj ET\n`;
-
     const sSc = p.strikeScore ?? '--';
     const rSc = p.rimScore ?? '--';
     const cSc = p.combinedScore ?? p.qualityScore ?? '--';
     const bestUse = p.bestUseLabel || '--';
-    const verdictsLine = `Percussione: ${sSc}/100  |  Sfregamento: ${rSc}/100  |  Combinato: ${cSc}/100  |  Uso: ${bestUse}`;
-    curStream += `BT /F1 8.5 Tf 0.65 0.35 0.02 rg ${textLeftX} ${topY - 45} Td (${pdfEscapeText(verdictsLine)}) Tj ET\n`;
+    const photoHtml = b.photoDataUrl
+      ? `<img src="${b.photoDataUrl}" style="width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;" />`
+      : '';
 
-    let lineY = topY - 60;
-    commentLines.forEach(ln => {
-      curStream += `BT /F1 8.4 Tf 0.20 0.24 0.31 rg ${textLeftX} ${lineY} Td (${ln}) Tj ET\n`;
-      lineY -= 11;
-    });
+    return `
+      <div style="border:1px solid #cbd5e1;border-left:5px solid #d97706;border-radius:8px;padding:12px 14px;margin-bottom:12px;background:#ffffff;page-break-inside:avoid;display:flex;gap:14px;align-items:flex-start;">
+        ${photoHtml}
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:4px;">
+            ${idx + 1}. ${b.name} <span style="font-weight:400;color:#475569;font-size:13px;">(${b.type}${b.age && b.age !== 'Non specificata' ? ' · ' + b.age : ''}${b.diameter > 0 ? ' · Ø ' + b.diameter + ' cm' : ''})</span>
+          </div>
+          <div style="font-size:12.5px;color:#0369a1;font-weight:600;margin-bottom:4px;">
+            Base f₀: ${p.f0Hz} Hz (${p.f0Note}) &nbsp;|&nbsp; Sec f₁: ${p.f1Hz} Hz (${p.modalRatio || 0}×) &nbsp;|&nbsp; Colpo T₂₀: ${p.t20} s &nbsp;|&nbsp; Vib: ${b.vibration}/5
+          </div>
+          <div style="font-size:12px;color:#b45309;font-weight:600;margin-bottom:6px;">
+            Percussione: ${sSc}/100 &nbsp;|&nbsp; Sfregamento: ${rSc}/100 &nbsp;|&nbsp; Combinato: ${cSc}/100 &nbsp;|&nbsp; Uso: ${bestUse}
+          </div>
+          <div style="font-size:12px;color:#334155;line-height:1.45;">
+            ${commentText}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 
-    y = botY - 10;
-  });
+  const printOverlay = document.createElement('div');
+  printOverlay.id = 'pdfPrintOverlay';
+  printOverlay.style.cssText = 'position:fixed;inset:0;background:#f8fafc;color:#0f172a;z-index:99999;overflow-y:auto;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+  printOverlay.innerHTML = `
+    <style>
+      @media print {
+        body > *:not(#pdfPrintOverlay) { display: none !important; }
+        #pdfPrintOverlay { position: static !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+        .no-print-bar { display: none !important; }
+      }
+    </style>
+    <div class="no-print-bar" style="position:sticky;top:0;background:#0f172a;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+      <div style="font-size:13px;"><strong>Anteprima Catalogo PDF</strong> — Tocca "Stampa / Salva PDF" e scegli <em>Salva come PDF</em>.</div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="window.print()" style="background:#f59e0b;color:#090d16;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Stampa / Salva PDF</button>
+        <button onclick="document.getElementById('pdfPrintOverlay').remove()" style="background:#334155;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer;">Chiudi</button>
+      </div>
+    </div>
+    <div style="max-width:800px;margin:0 auto;">
+      <div style="background:#0f172a;color:#fff;padding:16px 20px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:18px;font-weight:800;color:#fbbf24;">CATALOGO ACUSTICO CAMPANE TIBETANE</div>
+          <div style="font-size:12px;color:#cbd5e1;">Schede tecniche, analisi spettrale e valutazioni timbriche · Roberto Grasso</div>
+        </div>
+        <div style="font-size:12px;color:#e2e8f0;text-align:right;">Data: ${todayStr}<br>Totale: ${sortedBells.length} campane</div>
+      </div>
+      ${cardsHtml}
+    </div>
+  `;
 
-  if (curStream.length > 0) {
-    pagesData.push({ stream: curStream, xobjs: curXObjects });
-  }
-
-  const pageIds = [];
-  pagesData.forEach(pg => {
-    const contentId = nextObjId++;
-    const pageId = nextObjId++;
-    pageIds.push(pageId);
-
-    const streamBytes = encoder.encode(pg.stream);
-    startObj(contentId);
-    pushStr(`<< /Length ${streamBytes.length} >>\nstream\n`);
-    pushBytes(streamBytes);
-    pushStr(`\nendstream`);
-    endObj();
-
-    const xobjDict = pg.xobjs.length > 0 ? `/XObject << ${pg.xobjs.join(' ')} >>` : '';
-    startObj(pageId);
-    pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> ${xobjDict} >> /Contents ${contentId} 0 R >>`);
-    endObj();
-  });
-
-  startObj(2);
-  pushStr(`<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
-  endObj();
-
-  const startXref = byteOffset;
-  pushStr(`xref\n0 ${nextObjId}\n`);
-  pushStr(`0000000000 65535 f \n`);
-  for (let i = 1; i < nextObjId; i++) {
-    const off = String(xrefOffsets[i] || 0).padStart(10, '0');
-    pushStr(`${off} 00000 n \n`);
-  }
-  pushStr(`trailer\n<< /Size ${nextObjId} /Root 1 0 R >>\nstartxref\n${startXref}\n%%EOF`);
-
-  const blob = new Blob(chunks, { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const dStr = new Date().toISOString().slice(0, 10);
-  a.href = url;
-  a.download = `catalogo_campane_tibetane_${dStr}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
-  notifyUser(`Catalogo PDF generato (${pageIds.length} pagine, ${sortedBells.length} campane).`, false);
+  document.body.appendChild(printOverlay);
+  setTimeout(() => { window.print(); }, 350);
 }
 
 // ==================== INIZIALIZZAZIONE ====================
-window.addEventListener('resize', () => {
-  if (document.getElementById('tab-graphs').classList.contains('active')) {
-    redrawAllActiveGraphs();
-  }
-  if (document.getElementById('tab-compare').classList.contains('active')) {
-    renderCompare();
-  }
-});
+loadSettings();
+requestWakeLock();
+updateArchiveCounts();
+updateBackupStatusUI();
+renderArchive();
 
-(async function initApp() {
-  loadSettings();
-  const idbData = await loadArchiveFromIDB();
-  if (Array.isArray(idbData) && idbData.length > 0) {
+loadArchiveFromIDB().then(idbData => {
+  if (Array.isArray(idbData) && idbData.length > 0 && idbData.length >= bellsArchive.length) {
     bellsArchive = idbData;
+    updateArchiveCounts();
+    updateBackupStatusUI();
+    renderArchive();
   } else if (bellsArchive.length > 0) {
     saveArchiveToIDB(bellsArchive);
   }
-  updateArchiveCounts();
-  updateBackupStatusUI();
-})();
+});
 </script>
 </body>
 </html>
