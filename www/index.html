@@ -134,7 +134,7 @@
             <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">2.0 • SCHROEDER EDI &amp; Q</span>
           </div>
           <p class="text-[11px] text-slate-400">
-            Ideato da <span class="text-slate-200 font-semibold">Roberto Grasso</span> • Dedicato al <span class="text-amber-300 font-medium">Maestro Thonla Sonam</span>
+            Ideato da <span class="text-slate-200 font-semibold">Roberto Grasso</span>
           </p>
         </div>
       </div>
@@ -1218,7 +1218,8 @@
       applyChartLayoutOrderAndVisibility();
       bindEvents();
       await initArchiveStorage();
-      redrawAllCharts();
+      // Popola immediatamente l'analisi organologica completa e i 6 grafici con il campione di riferimento (Jambati Cuore 174 Hz)
+      runDspSimulation(true);
     });
 
     function loadSettings() {
@@ -1445,10 +1446,19 @@
         document.getElementById('cfg-sustain-strictness').value = Number(val).toFixed(2);
         document.getElementById('inline-sustain-strictness').value = Number(val).toFixed(2);
         saveSettings();
-        if (captureFrames.length > 0 && currentMeasurement.activeResult) {
+        if (currentMeasurement.activeResult) {
           const cur = currentMeasurement.activeResult;
-          const updated = analyzeCapturedFrames(captureFrames, cur.mode, cur.f0Hz, cur.f1Hz);
-          applyMeasurementResult(updated);
+          const modeKey = cur.mode === 'rubbing' ? 'rubbing' : 'percussion';
+          const prevBundle = chartBundles[modeKey];
+          const sourceFrames = (prevBundle && Array.isArray(prevBundle.frames) && prevBundle.frames.length > 0)
+            ? prevBundle.frames
+            : captureFrames;
+          if (sourceFrames && sourceFrames.length > 0) {
+            const updated = analyzeCapturedFrames(sourceFrames, cur.mode, cur.f0Hz, cur.f1Hz);
+            const preservedWave = prevBundle ? prevBundle.wave : (optimalWaveSnapshot || captureWaveTail);
+            const preservedWaterfall = prevBundle ? prevBundle.waterfall : waterfallHistory;
+            applyMeasurementResult(updated, preservedWave, preservedWaterfall, sourceFrames);
+          }
         }
       };
       document.getElementById('cfg-sustain-strictness').addEventListener('change', e => handleStrictnessChange(e.target.value));
@@ -1492,7 +1502,7 @@
         document.getElementById('loaded-archive-banner').classList.add('hidden');
       });
 
-      document.getElementById('btn-run-sim').addEventListener('click', runDspSimulation);
+      document.getElementById('btn-run-sim').addEventListener('click', () => runDspSimulation(false));
       document.getElementById('btn-listen-f0').addEventListener('click', playReferenceF0Tone);
 
       // Chart Source Switcher (Percussion vs Rubbing)
@@ -1693,7 +1703,7 @@
         hpFilter.Q.value = 0.707;
 
         analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 8192;
+        analyserNode.fftSize = 16384;
         analyserNode.smoothingTimeConstant = 0.15;
 
         micSource.connect(hpFilter);
@@ -1912,17 +1922,18 @@
       const result = analyzeCapturedFrames(captureFrames, targetMode);
       const frozenWave = optimalWaveSnapshot ? Float32Array.from(optimalWaveSnapshot) : new Float32Array(2048);
       const frozenWaterfall = waterfallHistory.map(row => Float32Array.from(row));
+      const frozenFrames = [...captureFrames];
 
-      applyMeasurementResult(result, frozenWave, frozenWaterfall);
+      applyMeasurementResult(result, frozenWave, frozenWaterfall, frozenFrames);
 
       const banner = document.getElementById('acquisition-confirmed-banner');
       const bannerText = document.getElementById('acquisition-confirmed-text');
       const labelMode = targetMode === 'percussion' ? 'Percussione' : 'Sfregamento';
-      bannerText.textContent = `✓ ${labelMode} acquisita e congelata (${captureFrames.length} frame) • Microfono disattivato`;
+      bannerText.textContent = `✓ ${labelMode} acquisita e congelata (${captureFrames.length} frame • FFT 16384) • Microfono disattivato`;
       banner.classList.remove('hidden');
     }
 
-    function applyMeasurementResult(result, frozenWave = null, frozenWaterfall = null) {
+    function applyMeasurementResult(result, frozenWave = null, frozenWaterfall = null, frozenFrames = null) {
       const modeKey = result.mode === 'rubbing' ? 'rubbing' : 'percussion';
 
       if (currentMode === 'combined' && modeKey === 'percussion' && currentMeasurement.percussion && currentMeasurement.rubbing) {
@@ -1941,7 +1952,8 @@
       chartBundles[modeKey] = {
         mode: modeKey,
         result,
-        wave: frozenWave || (prevBundle ? prevBundle.wave : captureWaveTail),
+        frames: frozenFrames || (prevBundle ? prevBundle.frames : captureFrames),
+        wave: frozenWave || (prevBundle ? prevBundle.wave : (optimalWaveSnapshot || captureWaveTail)),
         waterfall: frozenWaterfall || (prevBundle ? prevBundle.waterfall : waterfallHistory),
         timestampStr: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       };
@@ -1955,9 +1967,9 @@
 
       if (currentMode === 'combined' && currentMeasurement.percussion && !currentMeasurement.rubbing) {
         showToast('Step 1 (Percussione) salvato e congelato! Ora rileva lo Step 2 (Sfregamento).', 'success');
-      } else {
+      } else if (!result.isSilentBoot) {
         const lbl = modeKey === 'percussion' ? 'Percussione' : 'Sfregamento';
-        showToast(`${lbl} aggiornata (${result.f0Hz.toFixed(1)} Hz • Voto ${result.modeScore}/100) — Microfono disattivato.`, 'success');
+        showToast(`${lbl} aggiornata (${result.f0Hz.toFixed(1)} Hz • Voto ${result.modeScore}/100) — Analisi organologica completa.`, 'success');
       }
     }
 
@@ -1986,9 +1998,10 @@
     }
 
     // ==================== REAL SPLIT-MODE DSP SIMULATOR ====================
-    async function runDspSimulation() {
+    async function runDspSimulation(silentInit = false) {
       if (isMicActive) stopMicrophone(false);
-      const presetKey = document.getElementById('sim-preset').value;
+      const presetEl = document.getElementById('sim-preset');
+      const presetKey = silentInit ? 'jambati174' : (presetEl ? presetEl.value : 'jambati174');
       const presets = {
         jambati96: { name: 'Jambati Madre Sub 96 Hz', mode: 'percussion', f0: 96.4, beatHz: 1.15, f1Ratio: 2.78, f2Ratio: 5.26, t20_f0: 54.0, t20_f1: 14.0, driftAmp: 0.00012 },
         jambati174: { name: 'Jambati Cuore 174 Hz', mode: 'percussion', f0: 174.2, beatHz: 1.65, f1Ratio: 2.76, f2Ratio: 5.18, t20_f0: 31.0, t20_f1: 9.8, driftAmp: 0.00022 },
@@ -1998,37 +2011,41 @@
       };
 
       const p = presets[presetKey] || presets.jambati174;
-      const simDurationSec = appSettings.duration === 'auto'
-        ? Math.min(24, Math.max(10, Math.round(p.t20_f0 * 0.6)))
-        : Math.min(120, Math.max(8, Number(appSettings.duration)));
+      const simDurationSec = silentInit
+        ? 14
+        : (appSettings.duration === 'auto'
+            ? Math.min(24, Math.max(10, Math.round(p.t20_f0 * 0.6)))
+            : Math.min(120, Math.max(8, Number(appSettings.duration))));
 
-      try {
-        await ensureAudioContext();
-        const now = audioCtx.currentTime;
-        const master = audioCtx.createGain();
-        master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(0.18, now + 0.04);
-        master.gain.exponentialRampToValueAtTime(0.0008, now + 3.0);
-        master.connect(audioCtx.destination);
+      if (!silentInit) {
+        try {
+          await ensureAudioContext();
+          const now = audioCtx.currentTime;
+          const master = audioCtx.createGain();
+          master.gain.setValueAtTime(0.001, now);
+          master.gain.exponentialRampToValueAtTime(0.18, now + 0.04);
+          master.gain.exponentialRampToValueAtTime(0.0008, now + 3.0);
+          master.connect(audioCtx.destination);
 
-        [p.f0 - p.beatHz / 2, p.f0 + p.beatHz / 2, p.f0 * p.f1Ratio].forEach((f, idx) => {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now);
-          g.gain.setValueAtTime(idx < 2 ? 0.45 : 0.16, now);
-          if (idx === 2) g.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
-          osc.connect(g);
-          g.connect(master);
-          osc.start(now);
-          osc.stop(now + 3.05);
-        });
-      } catch (_) {}
+          [p.f0 - p.beatHz / 2, p.f0 + p.beatHz / 2, p.f0 * p.f1Ratio].forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(idx < 2 ? 0.45 : 0.16, now);
+            if (idx === 2) g.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(now);
+            osc.stop(now + 3.05);
+          });
+        } catch (_) {}
+      }
 
       const sampleRate = 48000;
-      const fftSize = 8192;
+      const fftSize = 16384;
       const binWidth = sampleRate / fftSize;
-      const numBins = fftSize / 2;
+      const numBins = Math.min(fftSize / 2, Math.ceil(6500 / binWidth));
       const dt = 0.04;
       const totalFrames = Math.floor(simDurationSec / dt);
       const frames = [];
@@ -2051,11 +2068,12 @@
           envF0Db = -18 + 12 * buildup + 0.5 * Math.sin(2 * Math.PI * 0.4 * t);
           envF1Db = -28 + 10 * buildup;
         } else {
-          const tDecay = p.mode === 'rubbing' ? (t - releaseTime) : t;
-          const modLinear = 0.78 + 0.22 * Math.cos(2 * Math.PI * p.beatHz * tDecay);
-          const modDb = 20 * Math.log10(Math.max(0.15, modLinear));
-          envF0Db = -6 - decayRateF0 * tDecay + modDb;
-          envF1Db = -13 - decayRateF1 * tDecay + 0.5 * modDb;
+          const dtDecay = Math.max(0, t - releaseTime);
+          const baseF0 = p.mode === 'rubbing' ? -6 : -6;
+          const baseF1 = p.mode === 'rubbing' ? -18 : -13;
+          const wahMod = 2.6 * Math.cos(2 * Math.PI * p.beatHz * dtDecay);
+          envF0Db = baseF0 - decayRateF0 * dtDecay + wahMod;
+          envF1Db = baseF1 - decayRateF1 * dtDecay;
         }
 
         const instF0 = p.f0 * (1 + p.driftAmp * Math.exp(-t / 0.4) * Math.cos(2 * Math.PI * 0.7 * t));
@@ -2103,12 +2121,13 @@
       document.getElementById('timer-pct-label').textContent = '100%';
       document.getElementById('strike-spl-status').textContent = `Colpo simulato (-6.0 dBFS) • ${appSettings.mallet}`;
 
-      const targetMode = currentMode === 'combined'
+      const targetMode = (!silentInit && currentMode === 'combined')
         ? resolveTargetModeForNewCapture()
         : p.mode;
 
       const result = analyzeCapturedFrames(frames, targetMode);
-      applyMeasurementResult(result, wave, simWaterfall);
+      result.isSilentBoot = Boolean(silentInit);
+      applyMeasurementResult(result, wave, simWaterfall, frames);
     }
 
     function paintGaussianPeak(spec, freqHz, peakDb, binWidth, sigmaBins) {
@@ -2171,9 +2190,10 @@
     }
 
     function extractSpectralFrame(freqDomain, sampleRate, fftSize, t, rmsDb) {
-      const compensated = new Float32Array(freqDomain.length);
       const binWidth = sampleRate / fftSize;
-      for (let i = 0; i < freqDomain.length; i++) {
+      const maxBins = Math.min(freqDomain.length, Math.ceil(6500 / binWidth));
+      const compensated = new Float32Array(maxBins);
+      for (let i = 0; i < maxBins; i++) {
         compensated[i] = freqDomain[i] + applyMicCompensationDb(i * binWidth);
       }
       return {
@@ -3184,12 +3204,21 @@
     }
 
     window.reassignModalPeak = function(freqHz, role) {
-      if (!captureFrames || captureFrames.length === 0 || !currentMeasurement.activeResult) return;
+      if (!currentMeasurement.activeResult) return;
       const cur = currentMeasurement.activeResult;
+      const modeKey = cur.mode === 'rubbing' ? 'rubbing' : 'percussion';
+      const prevBundle = chartBundles[modeKey];
+      const sourceFrames = (prevBundle && Array.isArray(prevBundle.frames) && prevBundle.frames.length > 0)
+        ? prevBundle.frames
+        : captureFrames;
+      if (!sourceFrames || sourceFrames.length === 0) return;
+
       const newF0 = role === 'f0' ? freqHz : cur.f0Hz;
       const newF1 = role === 'f1' ? freqHz : cur.f1Hz;
-      const updated = analyzeCapturedFrames(captureFrames, cur.mode, newF0, newF1);
-      applyMeasurementResult(updated);
+      const updated = analyzeCapturedFrames(sourceFrames, cur.mode, newF0, newF1);
+      const preservedWave = prevBundle ? prevBundle.wave : (optimalWaveSnapshot || captureWaveTail);
+      const preservedWaterfall = prevBundle ? prevBundle.waterfall : waterfallHistory;
+      applyMeasurementResult(updated, preservedWave, preservedWaterfall, sourceFrames);
       showToast(`Riassegnato ${role.toUpperCase()} a ${freqHz.toFixed(2)} Hz.`, 'info');
     };
 
@@ -3951,7 +3980,13 @@
           archiveItems.forEach(item => store.put(item));
         }
       } catch (_) {}
-      try { localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(archiveItems)); } catch (_) {}
+      try {
+        const lightArchive = archiveItems.map(item => {
+          const { savedBundles, ...rest } = item;
+          return rest;
+        });
+        localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(lightArchive));
+      } catch (_) {}
       updateArchiveCountBadge();
       renderArchiveGrid();
       refreshComparisonSelectors();
