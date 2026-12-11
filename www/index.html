@@ -69,6 +69,12 @@
       font-weight: 800 !important;
       box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35) !important;
     }
+    .chart-source-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+      color: #05070c !important;
+      border-color: #fbbf24 !important;
+      font-weight: 800 !important;
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -159,6 +165,17 @@
     <!-- ====================================================================== -->
     <section id="tab-measure" class="tab-panel space-y-5">
 
+      <!-- Loaded Archived Bell Banner -->
+      <div id="loaded-archive-banner" class="hidden rounded-2xl bg-cyan-950/85 border border-cyan-500/45 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          <span id="loaded-archive-text" class="font-semibold">Scheda caricata dall'Archivio</span>
+        </div>
+        <button id="btn-clear-loaded-archive" type="button" class="px-3 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-[11px] transition">
+          Nuova Misura Libera
+        </button>
+      </div>
+
       <!-- ACTIVATABLE MENU 1: ACOUSTIC & STRIKE PARAMETERS -->
       <div class="glass-panel rounded-3xl overflow-hidden">
         <button id="btn-toggle-settings-menu" type="button" aria-expanded="false" class="w-full px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
@@ -239,9 +256,9 @@
         <div class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Modalità di Rilievo</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Modalità di Rilievo (Sovrascrittura per Tipo)</span>
               <span id="capture-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-                IN ATTESA
+                MIC SPENTO
               </span>
             </div>
 
@@ -343,16 +360,16 @@
             <div class="h-2.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
               <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-100" style="width: 0%"></div>
             </div>
-            <label class="flex items-center gap-2 pt-1 text-[11px] text-slate-300 cursor-pointer select-none">
-              <input id="cfg-auto-mic-off" type="checkbox" checked class="accent-amber-500 rounded" />
-              <span>Disattiva microfono automaticamente e conferma dati a fine timer</span>
-            </label>
+            <div class="pt-1 text-[11px] font-mono text-emerald-300/90 flex items-center gap-1.5">
+              <span>●</span>
+              <span>Auto-stop microfono e congelamento ottimale attivi a fine timer</span>
+            </div>
           </div>
 
           <!-- Confirmation Banner -->
           <div id="acquisition-confirmed-banner" class="hidden rounded-2xl bg-emerald-950/90 border border-emerald-500/50 px-3 py-2 flex items-center justify-between text-xs text-emerald-200 font-semibold">
-            <span id="acquisition-confirmed-text">✓ Dati acquisiti e confermati • Microfono disattivato</span>
-            <span class="font-mono text-[10px] text-emerald-400">OK</span>
+            <span id="acquisition-confirmed-text">✓ Rilevazione completata • Microfono disattivato e grafici congelati</span>
+            <span class="font-mono text-[10px] text-emerald-400">LOCKED</span>
           </div>
 
           <!-- ACTIVATABLE MENU 2: DSP SIMULATOR SECTION -->
@@ -369,11 +386,11 @@
 
             <div id="sim-menu-body" class="hidden pt-1 flex gap-2">
               <select id="sim-preset" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200">
-                <option value="jambati96">1. Jambati Madre Sub 96 Hz (Q~5200, Beat 1.15 Hz)</option>
-                <option value="jambati174">2. Jambati Cuore 174 Hz (Q~4300, Beat 1.65 Hz)</option>
-                <option value="thadobati256">3. Thadobati 256 Hz (Q~3600, Quinta 2.78x)</option>
-                <option value="manipuri528">4. Manipuri 528 Hz (Q~2900, Coda rapida)</option>
-                <option value="rubbing220">5. Sfregamento + Rilascio 220 Hz (Canto continuo)</option>
+                <option value="jambati96">1. Jambati Madre Sub 96 Hz (Percussione)</option>
+                <option value="jambati174">2. Jambati Cuore 174 Hz (Percussione)</option>
+                <option value="thadobati256">3. Thadobati 256 Hz (Percussione)</option>
+                <option value="manipuri528">4. Manipuri 528 Hz (Percussione)</option>
+                <option value="rubbing220">5. Sfregamento + Rilascio 220 Hz (Sfregamento)</option>
               </select>
               <button id="btn-run-sim" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs whitespace-nowrap shadow-md shadow-purple-600/20 transition">
                 Avvia Test
@@ -647,7 +664,7 @@
       <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-sm sm:text-base font-bold text-white">Salva Campana in Archivio Certificato</h3>
-          <span class="text-xs text-slate-400">Include snapshot FFT + Decadimento per PDF</span>
+          <span class="text-xs text-slate-400">Salva sia Percussione che Sfregamento + tutti i 6 grafici</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div class="space-y-1">
@@ -688,7 +705,7 @@
         <div class="flex flex-col sm:flex-row gap-3">
           <input id="save-notes" type="text" placeholder="Note artigianali, lega, provenienza..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
           <button id="btn-save-archive" type="button" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition">
-            Salva in Archivio
+            Salva in Archivio Completo
           </button>
         </div>
       </div>
@@ -699,26 +716,34 @@
     <!-- ====================================================================== -->
     <section id="tab-charts" class="tab-panel hidden space-y-5">
 
-      <!-- Chart Global Freeze & Layout Manager -->
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- Chart Source Selector (Percussione vs Sfregamento) & Layout Manager -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">Analisi Grafica, Blocco Istantaneo &amp; Ordinamento</h2>
-            <p class="text-xs text-slate-400">Blocca i grafici per analizzare scale e picchi o riordina le schede con ↑ / ↓.</p>
+            <h2 class="text-sm sm:text-base font-bold text-white">Analisi Grafica Congelata &amp; Selezione Tipologia Rilevata</h2>
+            <p class="text-xs text-slate-400">Ogni tipologia memorizza i propri grafici ottimali congelati e i relativi commenti tecnici.</p>
           </div>
+
+          <!-- Source switcher: Percussion vs Rubbing -->
           <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-freeze-all-charts" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 font-bold text-xs transition">
-              ⏸ Blocca Grafici (Analisi)
-            </button>
+            <div class="inline-flex rounded-2xl bg-slate-950 p-1 border border-slate-800">
+              <button id="btn-chart-src-perc" type="button" aria-pressed="true" class="chart-source-btn px-3.5 py-1.5 rounded-xl border border-transparent text-xs text-slate-300 font-semibold transition">
+                A. Percussione <span id="badge-src-perc" class="font-mono text-[10px] opacity-80">(--)</span>
+              </button>
+              <button id="btn-chart-src-rub" type="button" aria-pressed="false" class="chart-source-btn px-3.5 py-1.5 rounded-xl border border-transparent text-xs text-slate-300 font-semibold transition">
+                B. Sfregamento <span id="badge-src-rub" class="font-mono text-[10px] opacity-80">(--)</span>
+              </button>
+            </div>
+
             <button id="btn-reset-chart-layout" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
               Ripristina Ordine
             </button>
           </div>
         </div>
 
-        <div id="charts-frozen-banner" class="hidden rounded-2xl bg-amber-500/15 border border-amber-500/45 px-3.5 py-2 text-xs text-amber-200 font-semibold flex items-center justify-between">
-          <span>⏸ Grafici bloccati per analisi dettagliata — puoi variare Scala Hz, N° Picchi e Base Tempi sui dati congelati.</span>
-          <span class="font-mono text-[10px]">LOCKED</span>
+        <div id="charts-frozen-banner" class="rounded-2xl bg-emerald-500/12 border border-emerald-500/40 px-3.5 py-2 text-xs text-emerald-200 font-semibold flex flex-wrap items-center justify-between gap-2">
+          <span id="charts-frozen-banner-text">❄ Situazione ottimale congelata al termine della rilevazione — cambia tipologia sopra per confrontare Percussione e Sfregamento.</span>
+          <span id="charts-active-source-pill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">IN ATTESA</span>
         </div>
 
         <div id="chart-layout-controls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
@@ -762,16 +787,16 @@
           <div class="h-[290px] sm:h-[330px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-fft"></canvas>
           </div>
-          <!-- Professional Analysis Accordion -->
+          <!-- Professional Analysis Box (Always visible / expandable) -->
           <div class="pt-1">
-            <button type="button" data-chart-comment="fft" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center justify-between transition">
+            <button type="button" data-chart-comment="fft" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center justify-between transition">
               <span class="flex items-center gap-2">
-                <span>📋 Analisi &amp; Valutazione Professionale Spettro FFT</span>
+                <span>📋 Commento &amp; Valutazione Spettro FFT</span>
                 <span id="badge-score-fft" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 font-mono text-[10px] text-amber-200">In attesa</span>
               </span>
-              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
             </button>
-            <div id="panel-comment-fft" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-amber-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+            <div id="panel-comment-fft" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-amber-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
               <div id="content-comment-fft">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sullo spettro FFT.</div>
             </div>
           </div>
@@ -780,7 +805,7 @@
         <!-- 2. Oscilloscopio -->
         <div id="chart-card-wave" data-chart-id="wave" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Oscilloscopio Forma d'Onda</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Oscilloscopio Forma d'Onda (Istante Ottimale Congelato)</span>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="flex items-center gap-1 text-slate-400">
                 <span>Vert:</span>
@@ -805,24 +830,20 @@
                   <option value="100">100 ms</option>
                 </select>
               </label>
-              <button id="btn-osc-freeze" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold transition">
-                ⏸ Congela Onda
-              </button>
             </div>
           </div>
           <div class="h-[240px] sm:h-[280px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-wave"></canvas>
           </div>
-          <!-- Professional Analysis Accordion -->
           <div class="pt-1">
-            <button type="button" data-chart-comment="wave" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-between transition">
+            <button type="button" data-chart-comment="wave" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-between transition">
               <span class="flex items-center gap-2">
-                <span>📋 Analisi &amp; Valutazione Professionale Forma d'Onda</span>
+                <span>📋 Commento &amp; Valutazione Forma d'Onda</span>
                 <span id="badge-score-wave" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-200">In attesa</span>
               </span>
-              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
             </button>
-            <div id="panel-comment-wave" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-emerald-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+            <div id="panel-comment-wave" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-emerald-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
               <div id="content-comment-wave">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sulla forma d'onda.</div>
             </div>
           </div>
@@ -837,16 +858,15 @@
           <div class="h-[260px] sm:h-[300px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-decay"></canvas>
           </div>
-          <!-- Professional Analysis Accordion -->
           <div class="pt-1">
-            <button type="button" data-chart-comment="decay" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-orange-500/30 text-orange-300 font-bold text-xs flex items-center justify-between transition">
+            <button type="button" data-chart-comment="decay" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-orange-500/30 text-orange-300 font-bold text-xs flex items-center justify-between transition">
               <span class="flex items-center gap-2">
-                <span>📋 Analisi &amp; Valutazione Professionale Decadimento Schroeder EDI</span>
+                <span>📋 Commento &amp; Valutazione Decadimento Schroeder EDI</span>
                 <span id="badge-score-decay" class="px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/35 font-mono text-[10px] text-orange-200">In attesa</span>
               </span>
-              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
             </button>
-            <div id="panel-comment-decay" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-orange-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+            <div id="panel-comment-decay" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-orange-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
               <div id="content-comment-decay">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sul decadimento energetico.</div>
             </div>
           </div>
@@ -861,16 +881,15 @@
           <div class="h-[230px] sm:h-[260px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-doublet"></canvas>
           </div>
-          <!-- Professional Analysis Accordion -->
           <div class="pt-1">
-            <button type="button" data-chart-comment="doublet" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-rose-500/30 text-rose-300 font-bold text-xs flex items-center justify-between transition">
+            <button type="button" data-chart-comment="doublet" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-rose-500/30 text-rose-300 font-bold text-xs flex items-center justify-between transition">
               <span class="flex items-center gap-2">
-                <span>📋 Analisi &amp; Valutazione Professionale Doppietto Modale f0a/f0b</span>
+                <span>📋 Commento &amp; Valutazione Doppietto Modale f0a/f0b</span>
                 <span id="badge-score-doublet" class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] text-rose-200">In attesa</span>
               </span>
-              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
             </button>
-            <div id="panel-comment-doublet" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-rose-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+            <div id="panel-comment-doublet" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-rose-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
               <div id="content-comment-doublet">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sul doppietto f0a/f0b.</div>
             </div>
           </div>
@@ -885,16 +904,15 @@
           <div class="h-[230px] sm:h-[260px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-waterfall"></canvas>
           </div>
-          <!-- Professional Analysis Accordion -->
           <div class="pt-1">
-            <button type="button" data-chart-comment="waterfall" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-indigo-300 font-bold text-xs flex items-center justify-between transition">
+            <button type="button" data-chart-comment="waterfall" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-indigo-300 font-bold text-xs flex items-center justify-between transition">
               <span class="flex items-center gap-2">
-                <span>📋 Analisi &amp; Valutazione Professionale Sonogramma Evolutivo</span>
+                <span>📋 Commento &amp; Valutazione Sonogramma Evolutivo</span>
                 <span id="badge-score-waterfall" class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/35 font-mono text-[10px] text-indigo-200">In attesa</span>
               </span>
-              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
             </button>
-            <div id="panel-comment-waterfall" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-indigo-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+            <div id="panel-comment-waterfall" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-indigo-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
               <div id="content-comment-waterfall">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sul sonogramma spettrale.</div>
             </div>
           </div>
@@ -909,16 +927,15 @@
           <div class="h-[380px] sm:h-[420px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-stab"></canvas>
           </div>
-          <!-- Professional Analysis Accordion -->
           <div class="pt-1">
-            <button type="button" data-chart-comment="stab" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center justify-between transition">
+            <button type="button" data-chart-comment="stab" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center justify-between transition">
               <span class="flex items-center gap-2">
-                <span>📋 Analisi &amp; Valutazione Professionale Stabilità &amp; Spettro DFT Beat</span>
+                <span>📋 Commento &amp; Valutazione Stabilità &amp; Spettro DFT Beat</span>
                 <span id="badge-score-stab" class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/35 font-mono text-[10px] text-cyan-200">In attesa</span>
               </span>
-              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
             </button>
-            <div id="panel-comment-stab" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-cyan-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+            <div id="panel-comment-stab" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-cyan-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
               <div id="content-comment-stab">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico su stabilità intonativa e battimenti DFT.</div>
             </div>
           </div>
@@ -934,7 +951,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-white">Archivio Campane Tibetane Certificate 2.0</h2>
-            <p class="text-xs text-slate-400">Esporta report CSV/JSON o genera il Catalogo PDF con grafici FFT e Decadimento incorporati.</p>
+            <p class="text-xs text-slate-400">Ogni scheda conserva tutti i parametri, le rilevazioni (Percussione &amp; Sfregamento) e i 6 grafici ricaricabili in futuro.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-export-catalog" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition">
@@ -982,7 +999,6 @@
     <!-- TAB 4: CONFRONTO                                                       -->
     <!-- ====================================================================== -->
     <section id="tab-compare" class="tab-panel hidden space-y-5">
-      <!-- A vs B Comparison + Spectral & Decay Overlay -->
       <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1019,7 +1035,6 @@
         </div>
       </div>
 
-      <!-- Set Composer + Plomp-Levelt Consonance/Roughness Matrix -->
       <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1155,7 +1170,6 @@
       fftPeaksCount: 6,
       showFftPeakLabels: true,
       duration: '20',
-      autoMicOff: true,
       settingsOpen: false,
       simulatorOpen: false,
       chartLayout: JSON.parse(JSON.stringify(DEFAULT_CHART_LAYOUT))
@@ -1171,14 +1185,19 @@
     let captureStartTime = 0;
     let captureDurationTarget = 20;
     let captureFrames = [];
-    let captureWaveTail = [];
+    let captureWaveTail = null;
+    let optimalWaveSnapshot = null;
+    let optimalWavePeakRms = -Infinity;
     let waterfallHistory = [];
     let liveRafId = null;
     let wakeLockSentinel = null;
-    let oscFrozen = false;
-    let frozenWaveSnapshot = null;
-    let chartsFrozen = false;
-    let frozenChartSnapshot = null;
+
+    // Stores independent frozen chart bundles for 'percussion' and 'rubbing'
+    let chartBundles = {
+      percussion: null,
+      rubbing: null
+    };
+    let activeChartSource = 'percussion';
 
     let currentMode = 'percussion';
     let currentMeasurement = {
@@ -1236,7 +1255,6 @@
       document.getElementById('cfg-sustain-strictness').value = Number(appSettings.sustainStrictness).toFixed(2);
       document.getElementById('inline-sustain-strictness').value = Number(appSettings.sustainStrictness).toFixed(2);
       document.getElementById('cfg-duration').value = String(appSettings.duration);
-      document.getElementById('cfg-auto-mic-off').checked = appSettings.autoMicOff !== false;
       document.getElementById('chart-fft-range-select').value = String(appSettings.fftRange);
       document.getElementById('chart-fft-peaks-count').value = String(appSettings.fftPeaksCount);
 
@@ -1297,8 +1315,8 @@
       document.getElementById('timer-display').textContent = '00.0 s';
       document.getElementById('timer-sublabel').textContent =
         dur === 'auto'
-          ? 'Auto-Suono (stop al decadimento)'
-          : `Finestra fissa memorizzata: ${dur} secondi`;
+          ? 'Auto-Suono (stop microfono al decadimento)'
+          : `Finestra fissa: ${dur}s (stop auto microfono)`;
       document.getElementById('timer-progress-bar').style.width = '0%';
       document.getElementById('timer-pct-label').textContent = '0%';
     }
@@ -1318,7 +1336,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3400);
     }
 
     // ==================== DETERMINISTIC NAVIGATION & EVENT BINDING ====================
@@ -1338,6 +1356,7 @@
 
       requestAnimationFrame(() => {
         if (targetId === 'tab-charts') {
+          syncChartSourceButtonsUI();
           redrawAllCharts();
         } else if (targetId === 'tab-archive') {
           renderArchiveGrid();
@@ -1377,7 +1396,7 @@
         saveSettings();
         if (currentMeasurement.activeResult) {
           updateDashboardUI(currentMeasurement.activeResult);
-          updateAllChartComments(currentMeasurement.activeResult);
+          redrawAllCharts();
         }
         showToast(`Scala diapason impostata a La4 = ${appSettings.a4} Hz`, 'info');
       });
@@ -1389,7 +1408,7 @@
         saveSettings();
         if (currentMeasurement.activeResult) {
           updateDashboardUI(currentMeasurement.activeResult);
-          updateAllChartComments(currentMeasurement.activeResult);
+          redrawAllCharts();
         }
       });
       document.getElementById('cfg-mic-profile').addEventListener('change', e => {
@@ -1441,10 +1460,6 @@
         updateTimerIdleLabel();
         showToast(`Finestra test memorizzata: ${appSettings.duration === 'auto' ? 'Auto-Suono' : appSettings.duration + 's'}`, 'info');
       });
-      document.getElementById('cfg-auto-mic-off').addEventListener('change', e => {
-        appSettings.autoMicOff = e.target.checked;
-        saveSettings();
-      });
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1472,11 +1487,23 @@
         else finalizeAcquisitionWindow();
       });
       document.getElementById('btn-reset-capture').addEventListener('click', resetCaptureSession);
+      document.getElementById('btn-clear-loaded-archive').addEventListener('click', () => {
+        resetCaptureSession();
+        document.getElementById('loaded-archive-banner').classList.add('hidden');
+      });
 
       document.getElementById('btn-run-sim').addEventListener('click', runDspSimulation);
       document.getElementById('btn-listen-f0').addEventListener('click', playReferenceF0Tone);
 
-      // Charts Controls & Accordion Comment Buttons
+      // Chart Source Switcher (Percussion vs Rubbing)
+      document.getElementById('btn-chart-src-perc').addEventListener('click', () => {
+        selectActiveChartSource('percussion');
+      });
+      document.getElementById('btn-chart-src-rub').addEventListener('click', () => {
+        selectActiveChartSource('rubbing');
+      });
+
+      // Accordion Comment Buttons
       document.querySelectorAll('.btn-chart-comment').forEach(btn => {
         btn.addEventListener('click', () => {
           const id = btn.dataset.chartComment;
@@ -1513,13 +1540,6 @@
       });
       document.getElementById('osc-scale-v').addEventListener('change', drawOscilloscopeChart);
       document.getElementById('osc-scale-h').addEventListener('change', drawOscilloscopeChart);
-      document.getElementById('btn-osc-freeze').addEventListener('click', () => {
-        oscFrozen = !oscFrozen;
-        const btn = document.getElementById('btn-osc-freeze');
-        btn.textContent = oscFrozen ? '▶ Riprendi Onda' : '⏸ Congela Onda';
-        drawOscilloscopeChart();
-      });
-      document.getElementById('btn-freeze-all-charts').addEventListener('click', toggleFreezeAllCharts);
       document.getElementById('btn-reset-chart-layout').addEventListener('click', () => {
         appSettings.chartLayout = JSON.parse(JSON.stringify(DEFAULT_CHART_LAYOUT));
         saveSettings();
@@ -1575,30 +1595,39 @@
       });
     }
 
-    function toggleFreezeAllCharts() {
-      chartsFrozen = !chartsFrozen;
-      const btn = document.getElementById('btn-freeze-all-charts');
-      const banner = document.getElementById('charts-frozen-banner');
-      if (chartsFrozen) {
-        frozenChartSnapshot = {
-          activeResult: currentMeasurement.activeResult,
-          waterfall: waterfallHistory.map(row => Float32Array.from(row)),
-          wave: captureWaveTail ? Float32Array.from(captureWaveTail) : null
-        };
-        oscFrozen = true;
-        document.getElementById('btn-osc-freeze').textContent = '▶ Riprendi Onda';
-        btn.textContent = '▶ Sblocca Grafici (Live)';
-        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shadow-lg transition';
-        banner.classList.remove('hidden');
-        showToast('Grafici bloccati per analisi dettagliata.', 'info');
+    function selectActiveChartSource(source) {
+      activeChartSource = source;
+      syncChartSourceButtonsUI();
+      const bundle = chartBundles[source];
+      if (bundle && bundle.result) {
+        updateAllChartComments(bundle.result);
       } else {
-        frozenChartSnapshot = null;
-        oscFrozen = false;
-        document.getElementById('btn-osc-freeze').textContent = '⏸ Congela Onda';
-        btn.textContent = '⏸ Blocca Grafici (Analisi)';
-        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 font-bold text-xs transition';
-        banner.classList.add('hidden');
-        redrawAllCharts();
+        updateAllChartComments(null);
+      }
+      redrawAllCharts();
+    }
+
+    function syncChartSourceButtonsUI() {
+      const btnP = document.getElementById('btn-chart-src-perc');
+      const btnR = document.getElementById('btn-chart-src-rub');
+      btnP.setAttribute('aria-pressed', activeChartSource === 'percussion' ? 'true' : 'false');
+      btnR.setAttribute('aria-pressed', activeChartSource === 'rubbing' ? 'true' : 'false');
+
+      const bP = chartBundles.percussion;
+      const bR = chartBundles.rubbing;
+      document.getElementById('badge-src-perc').textContent = bP ? `(${bP.result.modeScore}/100)` : '(--)';
+      document.getElementById('badge-src-rub').textContent = bR ? `(${bR.result.modeScore}/100)` : '(--)';
+
+      const curBundle = chartBundles[activeChartSource];
+      const pill = document.getElementById('charts-active-source-pill');
+      const bannerTxt = document.getElementById('charts-frozen-banner-text');
+      if (curBundle && curBundle.result) {
+        const labelType = activeChartSource === 'percussion' ? 'A. PERCUSSIONE' : 'B. SFREGAMENTO';
+        pill.textContent = `❄ CONGELATO: ${labelType} • ${curBundle.result.f0Hz.toFixed(1)} Hz`;
+        bannerTxt.textContent = `❄ Situazione ottimale congelata (${labelType} • ${curBundle.timestampStr}) — tutti i 6 grafici e i commenti tecnici riflettono questa rilevazione.`;
+      } else {
+        pill.textContent = 'IN ATTESA RILEVAZIONE';
+        bannerTxt.textContent = `Nessuna rilevazione memorizzata per ${activeChartSource === 'percussion' ? 'A. Percussione' : 'B. Sfregamento'}.`;
       }
     }
 
@@ -1625,7 +1654,7 @@
       }
     }
 
-    // ==================== AUDIO & MICROPHONE ====================
+    // ==================== AUDIO & MANDATORY AUTO-OFF MICROPHONE ====================
     async function ensureAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1676,7 +1705,7 @@
         btn.textContent = 'Disattiva Microfono';
         btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
         btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
-        document.getElementById('capture-status-pill').textContent = 'MIC ATTIVO • ATTESA COLPO';
+        document.getElementById('capture-status-pill').textContent = 'MIC ATTIVO • ATTESA SUONO';
         document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
 
         startLiveMonitoringLoop();
@@ -1698,47 +1727,56 @@
         try { micSource.disconnect(); } catch (_) {}
         micSource = null;
       }
+      analyserNode = null;
       isMicActive = false;
       isCapturing = false;
+
+      document.getElementById('live-db-bar').style.width = '2%';
+      document.getElementById('live-db-label').textContent = '-90.0 dBFS';
+
       const btn = document.getElementById('btn-mic-toggle');
       btn.textContent = 'Attiva Microfono';
       btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
       btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
 
       if (fromTimerCompletion) {
-        document.getElementById('capture-status-pill').textContent = 'DATI CONFERMATI • MIC OFF';
+        document.getElementById('capture-status-pill').textContent = 'FINE TEMPO • MIC DISATTIVATO';
         document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/45';
       } else {
-        document.getElementById('capture-status-pill').textContent = 'IN ATTESA';
+        document.getElementById('capture-status-pill').textContent = 'MIC SPENTO';
         document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700';
         updateTimerIdleLabel();
       }
     }
 
     function resetCaptureSession() {
+      if (isMicActive) stopMicrophone(false);
       isCapturing = false;
       captureFrames = [];
-      captureWaveTail = [];
+      captureWaveTail = null;
+      optimalWaveSnapshot = null;
+      optimalWavePeakRms = -Infinity;
       waterfallHistory = [];
-      oscFrozen = false;
-      frozenWaveSnapshot = null;
-      chartsFrozen = false;
-      frozenChartSnapshot = null;
-      document.getElementById('charts-frozen-banner').classList.add('hidden');
+      chartBundles = { percussion: null, rubbing: null };
+      activeChartSource = 'percussion';
+      editingBellId = null;
       document.getElementById('acquisition-confirmed-banner').classList.add('hidden');
       currentMeasurement = { percussion: null, rubbing: null, activeResult: null, combinedScore: null };
       updateWizardUI();
       updateTimerIdleLabel();
+      syncChartSourceButtonsUI();
       updateAllChartComments(null);
       redrawAllCharts();
-      showToast('Sessione azzerata.', 'info');
+      showToast('Sessione azzerata: pronti per una nuova campana.', 'info');
     }
 
     function startAcquisitionWindow() {
       isCapturing = true;
       captureStartTime = performance.now();
       captureFrames = [];
-      captureWaveTail = [];
+      captureWaveTail = null;
+      optimalWaveSnapshot = null;
+      optimalWavePeakRms = -Infinity;
       waterfallHistory = [];
       captureDurationTarget = appSettings.duration === 'auto' ? Infinity : Number(appSettings.duration);
       document.getElementById('acquisition-confirmed-banner').classList.add('hidden');
@@ -1780,10 +1818,6 @@
         document.getElementById('live-db-label').textContent = `${rmsDb.toFixed(1)} dBFS`;
         document.getElementById('strike-crest-label').textContent = `Crest: ${crestDb.toFixed(1)} dB`;
 
-        if (!oscFrozen && !chartsFrozen) {
-          captureWaveTail = Float32Array.from(timeDomain);
-        }
-
         if (!isCapturing && rmsDb > appSettings.triggerDb) {
           startAcquisitionWindow();
           lastFramePushTime = 0;
@@ -1803,6 +1837,16 @@
 
         if (isCapturing) {
           const elapsedSec = (now - captureStartTime) / 1000;
+
+          // Capture optimal clean waveform snapshot after initial transient (0.22s - 2.5s)
+          if (elapsedSec >= 0.22 && elapsedSec <= 3.0 && rmsDb > optimalWavePeakRms && peakAbs < 0.96) {
+            optimalWavePeakRms = rmsDb;
+            optimalWaveSnapshot = Float32Array.from(timeDomain);
+          }
+          if (!optimalWaveSnapshot) {
+            optimalWaveSnapshot = Float32Array.from(timeDomain);
+          }
+
           if (Number.isFinite(captureDurationTarget)) {
             const rem = Math.max(0, captureDurationTarget - elapsedSec);
             const prog = Math.min(100, (elapsedSec / captureDurationTarget) * 100);
@@ -1812,7 +1856,7 @@
             document.getElementById('timer-pct-label').textContent = `${Math.round(prog)}%`;
           } else {
             document.getElementById('timer-display').textContent = `${elapsedSec.toFixed(1)} s`;
-            document.getElementById('timer-sublabel').textContent = 'Auto-Suono attivo (attesa decadimento)';
+            document.getElementById('timer-sublabel').textContent = 'Auto-Suono attivo (stop auto al decadimento)';
             document.getElementById('timer-progress-bar').style.width = `${Math.min(100, elapsedSec * 4)}%`;
             document.getElementById('timer-pct-label').textContent = 'AUTO';
           }
@@ -1821,15 +1865,8 @@
             lastFramePushTime = now;
             const frame = extractSpectralFrame(freqDomain, sampleRate, fftSize, elapsedSec, rmsDb);
             captureFrames.push(frame);
-            if (!chartsFrozen) {
-              waterfallHistory.push(frame.spectrumSlice);
-              if (waterfallHistory.length > 140) waterfallHistory.shift();
-              if (!document.getElementById('tab-charts').classList.contains('hidden')) {
-                drawFftSpectrumChart(frame);
-                drawOscilloscopeChart();
-                drawWaterfallChart();
-              }
-            }
+            waterfallHistory.push(frame.spectrumSlice);
+            if (waterfallHistory.length > 140) waterfallHistory.shift();
 
             if (!Number.isFinite(captureDurationTarget) && elapsedSec > 2.4) {
               if (rmsDb < appSettings.triggerDb - 14) silenceFrames++;
@@ -1853,50 +1890,80 @@
       liveRafId = requestAnimationFrame(tick);
     }
 
+    function resolveTargetModeForNewCapture() {
+      if (currentMode === 'percussion') return 'percussion';
+      if (currentMode === 'rubbing') return 'rubbing';
+      // Combined mode: if neither exists or both already exist, start fresh with percussion (overwriting old)
+      if (!currentMeasurement.percussion || (currentMeasurement.percussion && currentMeasurement.rubbing)) {
+        return 'percussion';
+      }
+      return 'rubbing';
+    }
+
     function finalizeAcquisitionWindow() {
       isCapturing = false;
+      // Mandatory microphone shutoff at the end of the analysis window
+      stopMicrophone(true);
+
       if (captureFrames.length < 10) {
-        showToast('Durata troppo breve per una regressione affidabile.', 'warn');
+        showToast('Durata troppo breve per una regressione affidabile. Microfono disattivato.', 'warn');
         return;
       }
 
-      const effectiveMode = currentMode !== 'combined'
-        ? currentMode
-        : (!currentMeasurement.percussion ? 'percussion' : 'rubbing');
-      const result = analyzeCapturedFrames(captureFrames, effectiveMode);
-      applyMeasurementResult(result);
+      const targetMode = resolveTargetModeForNewCapture();
+      const result = analyzeCapturedFrames(captureFrames, targetMode);
+      const frozenWave = optimalWaveSnapshot ? Float32Array.from(optimalWaveSnapshot) : new Float32Array(2048);
+      const frozenWaterfall = waterfallHistory.map(row => Float32Array.from(row));
+
+      applyMeasurementResult(result, frozenWave, frozenWaterfall);
 
       const banner = document.getElementById('acquisition-confirmed-banner');
       const bannerText = document.getElementById('acquisition-confirmed-text');
-      if (appSettings.autoMicOff !== false) {
-        stopMicrophone(true);
-        bannerText.textContent = `✓ Dati acquisiti e confermati (${captureFrames.length} frame) • Microfono disattivato`;
-      } else {
-        document.getElementById('capture-status-pill').textContent = 'ACQUISIZIONE CONFERMATA';
-        document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/45';
-        bannerText.textContent = `✓ Dati acquisiti e confermati (${captureFrames.length} frame)`;
-      }
+      const labelMode = targetMode === 'percussion' ? 'Percussione' : 'Sfregamento';
+      bannerText.textContent = `✓ ${labelMode} acquisita e congelata (${captureFrames.length} frame) • Microfono disattivato`;
       banner.classList.remove('hidden');
     }
 
-    function applyMeasurementResult(result) {
-      if (result.mode === 'percussion') currentMeasurement.percussion = result;
-      else currentMeasurement.rubbing = result;
+    function applyMeasurementResult(result, frozenWave = null, frozenWaterfall = null) {
+      const modeKey = result.mode === 'rubbing' ? 'rubbing' : 'percussion';
+
+      // If in Combined mode and starting a fresh cycle (both existed), reset the second slot so the new pair is clean
+      if (currentMode === 'combined' && modeKey === 'percussion' && currentMeasurement.percussion && currentMeasurement.rubbing) {
+        currentMeasurement.rubbing = null;
+        chartBundles.rubbing = null;
+      }
+
+      // Overwrite previous measurement of the same type
+      currentMeasurement[modeKey] = result;
       currentMeasurement.activeResult = result;
       currentMeasurement.combinedScore = computeCombinedEvaluation(
         currentMeasurement.percussion,
         currentMeasurement.rubbing
       );
 
+      // Save frozen optimal graph bundle for this specific mode
+      const prevBundle = chartBundles[modeKey];
+      chartBundles[modeKey] = {
+        mode: modeKey,
+        result,
+        wave: frozenWave || (prevBundle ? prevBundle.wave : captureWaveTail),
+        waterfall: frozenWaterfall || (prevBundle ? prevBundle.waterfall : waterfallHistory),
+        timestampStr: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+
+      // Switch chart viewer automatically to the newly measured modality
+      activeChartSource = modeKey;
+      syncChartSourceButtonsUI();
       updateWizardUI();
       updateDashboardUI(result);
       updateAllChartComments(result);
       redrawAllCharts();
 
       if (currentMode === 'combined' && currentMeasurement.percussion && !currentMeasurement.rubbing) {
-        showToast('Step 1 (Percussione) confermato! Ora esegui lo Step 2 (Sfregamento).', 'success');
+        showToast('Step 1 (Percussione) salvato e congelato! Ora rileva lo Step 2 (Sfregamento).', 'success');
       } else {
-        showToast(`Analisi ${result.mode === 'percussion' ? 'Percussione' : 'Sfregamento'} completata: ${result.f0Hz.toFixed(1)} Hz • Voto ${currentMeasurement.combinedScore.finalScore}/100`, 'success');
+        const lbl = modeKey === 'percussion' ? 'Percussione' : 'Sfregamento';
+        showToast(`${lbl} aggiornata (${result.f0Hz.toFixed(1)} Hz • Voto ${result.modeScore}/100) — Microfono disattivato.`, 'success');
       }
     }
 
@@ -1910,15 +1977,15 @@
       document.getElementById('wiz-step-2-score').textContent = comb && comb.vRub !== null ? `${comb.vRub}/100` : '--';
 
       if (currentMeasurement.percussion && currentMeasurement.rubbing) {
-        lbl.textContent = 'Completo (2/2)';
+        lbl.textContent = 'Completo (2/2) • Prossimo test sovrascrive';
         s1.className = 'p-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-200 flex items-center justify-between';
         s2.className = 'p-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-200 flex items-center justify-between';
       } else if (currentMeasurement.percussion) {
-        lbl.textContent = 'Step 2/2 (Sfregamento)';
+        lbl.textContent = 'Step 2/2 (Attesa Sfregamento)';
         s1.className = 'p-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-200 flex items-center justify-between';
         s2.className = 'p-2 rounded-xl border border-amber-500/50 bg-amber-500/10 text-amber-200 flex items-center justify-between';
       } else {
-        lbl.textContent = 'Step 1/2 (Percussione)';
+        lbl.textContent = 'Step 1/2 (Attesa Percussione)';
         s1.className = 'p-2 rounded-xl border border-amber-500/50 bg-amber-500/10 text-amber-200 flex items-center justify-between';
         s2.className = 'p-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 flex items-center justify-between';
       }
@@ -1926,6 +1993,7 @@
 
     // ==================== REAL SPLIT-MODE DSP SIMULATOR ====================
     async function runDspSimulation() {
+      if (isMicActive) stopMicrophone(false);
       const presetKey = document.getElementById('sim-preset').value;
       const presets = {
         jambati96: { name: 'Jambati Madre Sub 96 Hz', mode: 'percussion', f0: 96.4, beatHz: 1.15, f1Ratio: 2.78, f2Ratio: 5.26, t20_f0: 54.0, t20_f1: 14.0, driftAmp: 0.00012 },
@@ -1970,7 +2038,7 @@
       const dt = 0.04;
       const totalFrames = Math.floor(simDurationSec / dt);
       const frames = [];
-      waterfallHistory = [];
+      const simWaterfall = [];
 
       const f1 = p.f0 * p.f1Ratio;
       const f2 = p.f0 * p.f2Ratio;
@@ -2007,8 +2075,8 @@
         }
 
         const slice = buildDownsampledSpectrumSlice(spec, sampleRate, fftSize);
-        waterfallHistory.push(slice);
-        if (waterfallHistory.length > 140) waterfallHistory.shift();
+        simWaterfall.push(slice);
+        if (simWaterfall.length > 140) simWaterfall.shift();
 
         frames.push({
           t,
@@ -2031,7 +2099,9 @@
         );
       }
       captureWaveTail = wave;
+      optimalWaveSnapshot = wave;
       captureFrames = frames;
+      waterfallHistory = simWaterfall;
 
       document.getElementById('timer-display').textContent = `${simDurationSec.toFixed(1)} s`;
       document.getElementById('timer-sublabel').textContent = `Simulazione: ${p.name}`;
@@ -2040,11 +2110,11 @@
       document.getElementById('strike-spl-status').textContent = `Colpo simulato (-6.0 dBFS) • ${appSettings.mallet}`;
 
       const targetMode = currentMode === 'combined'
-        ? (!currentMeasurement.percussion ? 'percussion' : 'rubbing')
+        ? resolveTargetModeForNewCapture()
         : p.mode;
 
       const result = analyzeCapturedFrames(frames, targetMode);
-      applyMeasurementResult(result);
+      applyMeasurementResult(result, wave, simWaterfall);
     }
 
     function paintGaussianPeak(spec, freqHz, peakDb, binWidth, sigmaBins) {
@@ -2541,7 +2611,6 @@
         points.push({ freq: Number(f.toFixed(2)), db });
       }
 
-      // Extract local peaks within the ±10 Hz doublet window
       const localPeaks = [];
       for (let i = 2; i < points.length - 2; i++) {
         if (
@@ -2607,12 +2676,13 @@
           const badge = document.getElementById(`badge-score-${id}`);
           const content = document.getElementById(`content-comment-${id}`);
           if (badge) badge.textContent = 'In attesa';
-          if (content) content.textContent = 'Esegui una misura o avvia il Simulatore DSP per generare l’analisi tecnica.';
+          if (content) content.textContent = 'Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico congelato.';
         });
         return;
       }
 
       const analyses = buildPerChartProfessionalAnalyses(res);
+      const modeTag = res.mode === 'rubbing' ? 'SFREGAMENTO' : 'PERCUSSIONE';
       ids.forEach(id => {
         const item = analyses[id];
         if (!item) return;
@@ -2622,7 +2692,10 @@
         if (content) {
           content.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono font-bold text-[10px]">
+                  ❄ ${modeTag}
+                </span>
                 <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[11px]">
                   ★ Punto di Forza: ${item.bestFeature}
                 </span>
@@ -2643,7 +2716,6 @@
       const sb = res.sustainBreakdown;
       const dm = res.doubletMetrics || { hasDoublet: false, deltaF: 0, ampDiffDb: 99 };
 
-      // 1. FFT Spectrum Analysis
       const fftScore = Math.round(0.60 * res.harmonicsScore + 0.40 * res.depthScore);
       const intervalName = identifyOrganologicalInterval(res.f1Ratio);
       const fftBest = res.f0DominanceDb >= 6
@@ -2652,14 +2724,13 @@
             ? `Accordo Modale Nobile (${intervalName})`
             : `Pulizia Segnale/Rumore (SNR ${res.snrDb.toFixed(1)} dB)`);
 
-      const fftCommentary = `Lo spettro FFT evidenzia una fondamentale centrata a <strong>${res.f0Hz.toFixed(2)} Hz (${note0.full})</strong> accompagnata da <strong>${res.peaks.length} parziali modali</strong> rilevati sopra la soglia di rumore (SNR = ${res.snrDb.toFixed(1)} dB). Il primo sovratono f1 risuona a <strong>${res.f1Hz.toFixed(1)} Hz</strong> con rapporto <strong>${res.f1Ratio.toFixed(2)}×</strong> (${intervalName}) e centroide spettrale a <strong>${res.centroidRatio.toFixed(2)}× f0</strong>.`;
+      const fftCommentary = `Lo spettro FFT congelato evidenzia una fondamentale centrata a <strong>${res.f0Hz.toFixed(2)} Hz (${note0.full})</strong> accompagnata da <strong>${res.peaks.length} parziali modali</strong> rilevati sopra la soglia di rumore (SNR = ${res.snrDb.toFixed(1)} dB). Il primo sovratono f1 risuona a <strong>${res.f1Hz.toFixed(1)} Hz</strong> con rapporto <strong>${res.f1Ratio.toFixed(2)}×</strong> (${intervalName}) e centroide spettrale a <strong>${res.centroidRatio.toFixed(2)}× f0</strong>.`;
       const fftVerdict = fftScore >= 82
         ? 'Distribuzione armonica eccellente: spettro pulito, privo di spurie metalliche e ricco di corpo fondamentale.'
         : (fftScore >= 65
             ? 'Spettro ben strutturato con buon bilanciamento tra corpo grave e brillantezza dei sovratoni.'
             : 'Spettro con parziali acuti marcati o rapporti modali asimmetrici; consigliato batacchio in feltro morbido.');
 
-      // 2. Oscilloscope Waveform Analysis
       const waveScore = Math.round(0.55 * res.depthScore + 0.45 * res.antiChatterScore);
       const waveBest = res.antiChatterScore >= 82
         ? `Purezza Sinusoidale & Assenza Chatter (${res.antiChatterScore}/100)`
@@ -2667,14 +2738,13 @@
             ? `Modulazione d'Inviluppo Regolare (${res.beatHz.toFixed(2)} Hz)`
             : `Periodicità Stabile della Portante (${res.f0Hz.toFixed(1)} Hz)`);
 
-      const waveCommentary = `Nel dominio del tempo l'oscilloscopio mostra la portante fondamentale a <strong>${res.f0Hz.toFixed(2)} Hz</strong> (periodo T = ${(1000 / Math.max(20, res.f0Hz)).toFixed(2)} ms) modulata dai sovratoni superiori e dall'inviluppo di battimento (profondità <strong>${res.beatDepthDb.toFixed(1)} dB</strong>). L'indice di pulizia da vibrazioni parassite ad alta frequenza raggiunge <strong>${res.antiChatterScore}/100</strong>.`;
+      const waveCommentary = `Nel dominio del tempo l'oscilloscopio congelato mostra la portante fondamentale a <strong>${res.f0Hz.toFixed(2)} Hz</strong> (periodo T = ${(1000 / Math.max(20, res.f0Hz)).toFixed(2)} ms) modulata dai sovratoni superiori e dall'inviluppo di battimento (profondità <strong>${res.beatDepthDb.toFixed(1)} dB</strong>). L'indice di pulizia da vibrazioni parassite ad alta frequenza raggiunge <strong>${res.antiChatterScore}/100</strong>.`;
       const waveVerdict = waveScore >= 82
         ? 'Forma d’onda fluida, arrotondata e priva di asperità impulsiva: eccellente risposta elastica della lega.'
         : (waveScore >= 65
             ? 'Onda coerente e ben controllata, con leggera presenza di armoniche superiori nei primi millisecondi.'
             : 'Presenza di componenti acute sovrapposte alla portante; ideale verificare la distanza di ripresa.');
 
-      // 3. Schroeder EDI & ISO T20 Decay Analysis
       const decayScore = res.sustainScore;
       const decayBest = res.qFactor >= sb.qRef
         ? `Fattore di Merito Q = ${res.qFactor} (Superiore al Target ${sb.qRef})`
@@ -2689,7 +2759,6 @@
             ? 'Buona persistenza energetica con discesa regolare e priva di salti bruschi.'
             : 'Decadimento rapido rispetto al registro di appartenenza; adatto a rintocchi ritmici e transizioni.');
 
-      // 4. Modal Doublet f0a / f0b Analysis
       let doubletScore = 78;
       let doubletBest = 'Emissività Monomodale Lineare';
       let doubletCommentary = '';
@@ -2709,7 +2778,7 @@
               ? `Velocità Wah-Wah Meditativa (${dm.deltaF.toFixed(2)} Hz)`
               : `Separazione Modale Nitida (f0a ${dm.f0a.freq.toFixed(2)} / f0b ${dm.f0b.freq.toFixed(2)} Hz)`);
 
-        doubletCommentary = `Lo zoom ad altissima risoluzione (0.05 Hz) isola chiaramente la scissione modale della fondamentale in due picchi ortogonali: <strong>f0a = ${dm.f0a.freq.toFixed(2)} Hz</strong> e <strong>f0b = ${dm.f0b.freq.toFixed(2)} Hz</strong>. La loro separazione <strong>Δf = ${dm.deltaF.toFixed(2)} Hz</strong> determina il ritmo della pulsazione <em>wah-wah</em> (${classifyBrainwave(dm.deltaF)}), mentre lo scarto di ampiezza tra i due picchi è pari a <strong>${dm.ampDiffDb.toFixed(1)} dB</strong>.`;
+        doubletCommentary = `Lo zoom ad altissima risoluzione (0.05 Hz) isola la scissione modale della fondamentale in due picchi ortogonali: <strong>f0a = ${dm.f0a.freq.toFixed(2)} Hz</strong> e <strong>f0b = ${dm.f0b.freq.toFixed(2)} Hz</strong>. La loro separazione <strong>Δf = ${dm.deltaF.toFixed(2)} Hz</strong> determina il ritmo della pulsazione <em>wah-wah</em> (${classifyBrainwave(dm.deltaF)}), mentre lo scarto di ampiezza tra i due picchi è pari a <strong>${dm.ampDiffDb.toFixed(1)} dB</strong>.`;
         doubletVerdict = doubletScore >= 82
           ? 'Doppietto artigianale di pregio: i due modi vibrano con energia equilibrata producendo un wah-wah profondo, ipnotico e tridimensionale.'
           : (doubletScore >= 66
@@ -2722,7 +2791,6 @@
         doubletVerdict = 'Emissione continua e fermissima, ideale per accordature precise, bordoni puri e abbinamenti binaurali con una seconda campana.';
       }
 
-      // 5. Spectral Waterfall Sonogram Analysis
       const waterfallScore = Math.round(0.50 * res.sustainScore + 0.50 * res.harmonicsScore);
       const waterfallBest = res.tailPurityRatio >= 2.0
         ? `Estinzione Progressiva degli Acuti (${res.tailPurityRatio.toFixed(2)}×)`
@@ -2733,7 +2801,6 @@
         ? 'Evoluzione timbrica esemplare: passaggio fluido dall’attacco brillante al bordone grave puro.'
         : 'Andamento temporale ordinato e coerente con la geometria della campana.';
 
-      // 6. Pitch Stability & DFT Beat Spectrum Analysis
       const stabScore = res.stabilityScore;
       const stabBest = res.sigmaCents <= 0.6 && res.r2 >= 0.97
         ? `Stabilità Intonativa di Riferimento (σ = ${res.sigmaCents.toFixed(2)}c • R² = ${res.r2.toFixed(3)})`
@@ -3203,7 +3270,11 @@
       });
     }
 
-    // ==================== CANVAS DRAWING SUITE ====================
+    // ==================== CANVAS DRAWING SUITE (READS ACTIVE FROZEN BUNDLE) ====================
+    function getActiveChartBundle() {
+      return chartBundles[activeChartSource] || chartBundles.percussion || chartBundles.rubbing || null;
+    }
+
     function setupHiDpiCanvas(canvas) {
       if (!canvas) return null;
       const rect = canvas.getBoundingClientRect();
@@ -3240,7 +3311,7 @@
     }
 
     // 1. FFT Spectrum Chart
-    function drawFftSpectrumChart(liveFrame = null) {
+    function drawFftSpectrumChart() {
       const canvas = document.getElementById('canvas-fft');
       const setup = setupHiDpiCanvas(canvas);
       if (!setup) return;
@@ -3248,10 +3319,11 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const res = chartsFrozen && frozenChartSnapshot ? frozenChartSnapshot.activeResult : currentMeasurement.activeResult;
-      const spectrum = (!chartsFrozen && liveFrame) ? liveFrame.spectrum : (res ? res.avgSpectrum : null);
-      const sampleRate = (!chartsFrozen && liveFrame) ? liveFrame.sampleRate : (res ? res.sampleRate : 48000);
-      const fftSize = (!chartsFrozen && liveFrame) ? liveFrame.fftSize : (res ? res.fftSize : 8192);
+      const bundle = getActiveChartBundle();
+      const res = bundle ? bundle.result : null;
+      const spectrum = res ? res.avgSpectrum : null;
+      const sampleRate = res ? res.sampleRate : 48000;
+      const fftSize = res ? res.fftSize : 8192;
       const minHz = 40;
       const maxHz = appSettings.fftRange || 1000;
       const spanHz = Math.max(100, maxHz - minHz);
@@ -3285,7 +3357,7 @@
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('Avvia una misura o il Simulatore DSP per visualizzare lo spettro FFT (40–1000 Hz).', w / 2, h / 2);
+        ctx.fillText('Nessuna rilevazione congelata per questa tipologia.', w / 2, h / 2);
         return;
       }
 
@@ -3344,7 +3416,7 @@
 
         const visiblePeaks = selectedPeaks.filter(p => p.freq >= minHz && p.freq <= maxHz);
         document.getElementById('chart-fft-summary').textContent =
-          `${visiblePeaks.length} picchi mostrati (f0=${res.f0Hz.toFixed(1)}Hz, f1=${res.f1Hz.toFixed(1)}Hz)`;
+          `${visiblePeaks.length} picchi (${res.mode === 'rubbing' ? 'Sfregamento' : 'Percussione'})`;
 
         const placedBoxes = [];
         let overtoneCounter = 2;
@@ -3410,7 +3482,7 @@
       }
     }
 
-    // 2. Oscilloscope
+    // 2. Oscilloscope (Optimal Frozen Snapshot)
     function drawOscilloscopeChart() {
       const canvas = document.getElementById('canvas-wave');
       const setup = setupHiDpiCanvas(canvas);
@@ -3419,13 +3491,9 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const wave = (chartsFrozen && frozenChartSnapshot && frozenChartSnapshot.wave)
-        ? frozenChartSnapshot.wave
-        : (oscFrozen && frozenWaveSnapshot ? frozenWaveSnapshot : captureWaveTail);
-
-      if (!oscFrozen && !chartsFrozen && captureWaveTail && captureWaveTail.length > 0) {
-        frozenWaveSnapshot = Float32Array.from(captureWaveTail);
-      }
+      const bundle = getActiveChartBundle();
+      const wave = bundle ? bundle.wave : null;
+      const res = bundle ? bundle.result : null;
 
       const padL = 48, padR = 16, padT = 18, padB = 24;
       const plotW = Math.max(40, w - padL - padR);
@@ -3440,11 +3508,10 @@
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('In attesa forma d’onda (attiva microfono o avvia Simulatore DSP).', w / 2, h / 2);
+        ctx.fillText('Forma d’onda congelata disponibile dopo la rilevazione.', w / 2, h / 2);
         return;
       }
 
-      const res = chartsFrozen && frozenChartSnapshot ? frozenChartSnapshot.activeResult : currentMeasurement.activeResult;
       const sampleRate = res ? res.sampleRate : 48000;
       const f0Hz = res ? res.f0Hz : 200;
 
@@ -3476,9 +3543,9 @@
       ctx.fillText(`+${maxAmp.toFixed(2)}`, padL - 6, padT + 8);
       ctx.fillText('0.00', padL - 6, midY + 3);
       ctx.fillText(`-${maxAmp.toFixed(2)}`, padL - 6, padT + plotH);
-      ctx.fillText(`Finestra: ${targetMs.toFixed(1)} ms`, w - padR, padT + 10);
+      ctx.fillText(`❄ Istante ottimale • Finestra: ${targetMs.toFixed(1)} ms`, w - padR, padT + 10);
 
-      ctx.strokeStyle = (oscFrozen || chartsFrozen) ? '#fbbf24' : '#10b981';
+      ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let i = 0; i < samplesToShow; i++) {
@@ -3499,7 +3566,8 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const res = chartsFrozen && frozenChartSnapshot ? frozenChartSnapshot.activeResult : currentMeasurement.activeResult;
+      const bundle = getActiveChartBundle();
+      const res = bundle ? bundle.result : null;
       const padL = 46, padR = 18, padT = 22, padB = 26;
       const plotW = Math.max(40, w - padL - padR);
       const plotH = Math.max(40, h - padT - padB);
@@ -3508,7 +3576,7 @@
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('Esegui una misura per tracciare il decadimento Schroeder EDI & f1.', w / 2, h / 2);
+        ctx.fillText('Curva Schroeder EDI disponibile dopo la rilevazione.', w / 2, h / 2);
         return;
       }
 
@@ -3588,7 +3656,8 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const res = chartsFrozen && frozenChartSnapshot ? frozenChartSnapshot.activeResult : currentMeasurement.activeResult;
+      const bundle = getActiveChartBundle();
+      const res = bundle ? bundle.result : null;
       const padL = 44, padR = 16, padT = 24, padB = 24;
       const plotW = Math.max(40, w - padL - padR);
       const plotH = Math.max(40, h - padT - padB);
@@ -3597,7 +3666,7 @@
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('Zoom doppietto ortogonale f0a/f0b disponibile dopo l’acquisizione.', w / 2, h / 2);
+        ctx.fillText('Zoom doppietto ortogonale f0a/f0b disponibile dopo la rilevazione.', w / 2, h / 2);
         return;
       }
 
@@ -3631,7 +3700,6 @@
       });
       ctx.stroke();
 
-      // Annotate f0a and f0b directly if detected
       const dm = res.doubletMetrics;
       if (dm && dm.f0a) {
         const drawMarker = (pt, tag, color, alignRight) => {
@@ -3659,12 +3727,13 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const hist = chartsFrozen && frozenChartSnapshot ? frozenChartSnapshot.waterfall : waterfallHistory;
+      const bundle = getActiveChartBundle();
+      const hist = bundle ? bundle.waterfall : null;
       if (!hist || hist.length === 0) {
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('Sonogramma spettrale in attesa di dati...', w / 2, h / 2);
+        ctx.fillText('Sonogramma spettrale congelato disponibile dopo la rilevazione.', w / 2, h / 2);
         return;
       }
 
@@ -3694,7 +3763,8 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const res = chartsFrozen && frozenChartSnapshot ? frozenChartSnapshot.activeResult : currentMeasurement.activeResult;
+      const bundle = getActiveChartBundle();
+      const res = bundle ? bundle.result : null;
       document.getElementById('chart-stab-summary').textContent = res
         ? `σ=${res.sigmaCents.toFixed(2)}c • R²=${res.r2.toFixed(3)} • DFT Beat: ${res.beatHz.toFixed(2)} Hz`
         : 'DFT Beat: -- Hz';
@@ -3782,43 +3852,72 @@
         ctx.beginPath();
         res.dftSpectrum.forEach((pt, idx) => {
           const x = mapBeatX(pt.freq);
-          const y = botBottom - (pt.mag / maxMag) * (botH - 22);
+          const y = botBottom - (pt.mag / maxMag) * (botH - 18);
           idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         });
         ctx.stroke();
 
         if (res.beatHz > 0) {
-          const px = mapBeatX(res.beatHz);
-          ctx.strokeStyle = '#fbbf24';
-          ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(px, botTop); ctx.lineTo(px, botBottom); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = '#fbbf24';
+          const bx = mapBeatX(res.beatHz);
+          ctx.fillStyle = '#fde047';
           ctx.font = 'bold 10px JetBrains Mono';
-          ctx.textAlign = px > w - 135 ? 'right' : 'left';
-          ctx.fillText(`Picco Beat: ${res.beatHz.toFixed(2)} Hz`, px > w - 135 ? px - 6 : px + 6, botTop + 26);
+          ctx.textAlign = 'left';
+          ctx.fillText(`★ ${res.beatHz.toFixed(2)} Hz`, Math.min(w - 75, bx + 6), botTop + 26);
         }
       }
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '9px JetBrains Mono';
-      ctx.textAlign = 'center';
-      [0.25, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach(hz => {
-        ctx.fillText(`${hz}Hz`, mapBeatX(hz), h - 6);
-      });
     }
 
-    // ==================== ARCHIVE & CERTIFIED PDF CATALOG ====================
+    // ==================== ARCHIVE & FULL GRAPHIC PERSISTENCE ====================
+    function serializeResultForStorage(res) {
+      if (!res) return null;
+      return {
+        ...res,
+        avgSpectrum: res.avgSpectrum ? Array.from(res.avgSpectrum) : []
+      };
+    }
+
+    function deserializeResultFromStorage(raw) {
+      if (!raw) return null;
+      return {
+        ...raw,
+        avgSpectrum: raw.avgSpectrum ? Float32Array.from(raw.avgSpectrum) : null
+      };
+    }
+
+    function serializeBundleForStorage(bundle) {
+      if (!bundle || !bundle.result) return null;
+      return {
+        mode: bundle.mode,
+        timestampStr: bundle.timestampStr || '',
+        result: serializeResultForStorage(bundle.result),
+        wave: bundle.wave ? Array.from(bundle.wave.slice(0, 4096)) : null,
+        waterfall: Array.isArray(bundle.waterfall) ? bundle.waterfall.map(row => Array.from(row)) : null
+      };
+    }
+
+    function deserializeBundleFromStorage(rawBundle) {
+      if (!rawBundle || !rawBundle.result) return null;
+      return {
+        mode: rawBundle.mode,
+        timestampStr: rawBundle.timestampStr || 'Archivio',
+        result: deserializeResultFromStorage(rawBundle.result),
+        wave: rawBundle.wave ? Float32Array.from(rawBundle.wave) : null,
+        waterfall: Array.isArray(rawBundle.waterfall) ? rawBundle.waterfall.map(row => Float32Array.from(row)) : null
+      };
+    }
+
     function openIndexedDb() {
       return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject(new Error('IndexedDB non supportato'));
+        if (!window.indexedDB) return reject(new Error('IndexedDB non disponibile'));
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = e => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
       });
     }
 
@@ -3826,107 +3925,80 @@
       try {
         const db = await openIndexedDb();
         const tx = db.transaction(DB_STORE, 'readonly');
-        const all = await new Promise((res, rej) => {
-          const r = tx.objectStore(DB_STORE).getAll();
-          r.onsuccess = () => res(r.result || []);
-          r.onerror = () => rej(r.error);
+        const store = tx.objectStore(DB_STORE);
+        const items = await new Promise((resolve, reject) => {
+          const r = store.getAll();
+          r.onsuccess = () => resolve(r.result || []);
+          r.onerror = () => reject(r.error);
         });
-        if (all.length > 0) archiveItems = all;
-        else {
-          const lsRaw = localStorage.getItem(ARCHIVE_LS_KEY);
-          if (lsRaw) archiveItems = JSON.parse(lsRaw);
-        }
+        archiveItems = items;
       } catch (_) {
         try {
-          const lsRaw = localStorage.getItem(ARCHIVE_LS_KEY);
-          if (lsRaw) archiveItems = JSON.parse(lsRaw);
-        } catch (e) { archiveItems = []; }
+          archiveItems = JSON.parse(localStorage.getItem(ARCHIVE_LS_KEY) || '[]');
+        } catch {
+          archiveItems = [];
+        }
       }
-      refreshArchiveUI();
-    }
-
-    async function persistArchiveItems() {
-      try {
-        const db = await openIndexedDb();
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        const store = tx.objectStore(DB_STORE);
-        store.clear();
-        for (const item of archiveItems) store.put(item);
-      } catch (_) {}
-      try {
-        const lightCopy = archiveItems.map(it => ({ ...it, photoDataUrl: '', fftChartUrl: '', decayChartUrl: '' }));
-        localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(lightCopy));
-      } catch (_) {}
-      refreshArchiveUI();
-    }
-
-    function refreshArchiveUI() {
-      document.getElementById('header-archive-count').textContent = String(archiveItems.length);
+      updateHeaderArchiveCounter();
       renderArchiveGrid();
       refreshComparisonSelectors();
       renderSetComposerChecklist();
     }
 
-    function captureOffscreenMiniCharts(res) {
-      const cFft = document.createElement('canvas');
-      cFft.width = 520; cFft.height = 190;
-      const ctx1 = cFft.getContext('2d');
-      ctx1.fillStyle = '#070a10'; ctx1.fillRect(0, 0, 520, 190);
-      if (res && res.avgSpectrum) {
-        const binW = res.sampleRate / res.fftSize;
-        const maxHz = Math.max(1000, appSettings.fftRange);
-        const maxBin = Math.min(res.avgSpectrum.length - 1, Math.ceil(maxHz / binW));
-        ctx1.strokeStyle = '#f59e0b'; ctx1.lineWidth = 1.6;
-        ctx1.beginPath();
-        for (let b = 2; b <= maxBin; b++) {
-          const x = 16 + ((b * binW) / maxHz) * 488;
-          const y = 16 + ((-Math.max(-95, Math.min(0, res.avgSpectrum[b]))) / 95) * 156;
-          b === 2 ? ctx1.moveTo(x, y) : ctx1.lineTo(x, y);
-        }
-        ctx1.stroke();
-      }
-      const fftChartUrl = cFft.toDataURL('image/png');
-
-      const cDec = document.createElement('canvas');
-      cDec.width = 520; cDec.height = 190;
-      const ctx2 = cDec.getContext('2d');
-      ctx2.fillStyle = '#070a10'; ctx2.fillRect(0, 0, 520, 190);
-      if (res && res.upperEnvF0 && res.upperEnvF0.length > 3) {
-        const t0 = res.upperEnvF0[0].t;
-        const t1 = Math.max(t0 + 1, res.upperEnvF0[res.upperEnvF0.length - 1].t);
-        const top = res.isoF0.peakDb + 2;
-        ctx2.strokeStyle = '#10b981'; ctx2.lineWidth = 2;
-        ctx2.beginPath();
-        res.upperEnvF0.forEach((pt, i) => {
-          const x = 16 + ((pt.t - t0) / (t1 - t0)) * 488;
-          const y = 16 + clamp((top - pt.db) / 45, 0, 1) * 156;
-          i === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
-        });
-        ctx2.stroke();
-      }
-      const decayChartUrl = cDec.toDataURL('image/png');
-      return { fftChartUrl, decayChartUrl };
+    async function persistBellRecord(record) {
+      try {
+        const db = await openIndexedDb();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(record);
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+      } catch (_) {}
+      try {
+        const idx = archiveItems.findIndex(x => x.id === record.id);
+        if (idx >= 0) archiveItems[idx] = record;
+        else archiveItems.unshift(record);
+        localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(archiveItems));
+      } catch (_) {}
+      updateHeaderArchiveCounter();
     }
 
-    function readAndCompressImage(file) {
+    async function deleteBellRecord(id) {
+      try {
+        const db = await openIndexedDb();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(id);
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+      } catch (_) {}
+      archiveItems = archiveItems.filter(x => x.id !== id);
+      try { localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(archiveItems)); } catch (_) {}
+      updateHeaderArchiveCounter();
+      renderArchiveGrid();
+      refreshComparisonSelectors();
+      renderSetComposerChecklist();
+    }
+
+    function updateHeaderArchiveCounter() {
+      document.getElementById('header-archive-count').textContent = String(archiveItems.length);
+    }
+
+    async function compressImageToDataUrl(file) {
+      if (!file) return null;
       return new Promise(resolve => {
-        if (!file) return resolve('');
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
+            const canvas = document.createElement('canvas');
             const maxDim = 480;
             const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.80));
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
           };
-          img.onerror = () => resolve('');
-          img.src = reader.result;
+          img.onerror = () => resolve(null);
+          img.src = ev.target.result;
         };
-        reader.onerror = () => resolve('');
+        reader.onerror = () => resolve(null);
         reader.readAsDataURL(file);
       });
     }
@@ -3934,7 +4006,7 @@
     async function handleSaveBellToArchive() {
       const res = currentMeasurement.activeResult;
       if (!res) {
-        showToast('Esegui prima una misura (o simulazione) prima di salvare.', 'warn');
+        showToast('Esegui prima una misura (dal microfono o dal Simulatore DSP) prima di salvare.', 'warn');
         return;
       }
       const nameInput = document.getElementById('save-name');
@@ -3949,69 +4021,212 @@
         currentMeasurement.percussion,
         currentMeasurement.rubbing
       );
-      const judgment = buildStructuredProfessionalJudgment(res, comb);
+      const structured = buildStructuredProfessionalJudgment(res, comb);
       const photoFile = document.getElementById('save-photo').files[0];
-      const photoDataUrl = await readAndCompressImage(photoFile);
-      const { fftChartUrl, decayChartUrl } = captureOffscreenMiniCharts(res);
-      const noteInfo = freqToNoteInfo(res.f0Hz);
+      const photoDataUrl = await compressImageToDataUrl(photoFile);
+      const existing = editingBellId ? archiveItems.find(x => x.id === editingBellId) : null;
 
-      const entry = {
+      const record = {
         id: editingBellId || `bell_${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        dateStr: new Date().toLocaleDateString('it-IT'),
+        createdAt: existing ? existing.createdAt : new Date().toISOString(),
         name,
         type: document.getElementById('save-type').value,
-        dims: document.getElementById('save-dims').value.trim() || 'n.d.',
+        dims: document.getElementById('save-dims').value.trim() || 'N/D',
         vibration: Number(document.getElementById('save-vib').value),
         notes: document.getElementById('save-notes').value.trim(),
+        photoDataUrl: photoDataUrl || (existing ? existing.photoDataUrl : null),
+        a4: appSettings.a4,
         mallet: appSettings.mallet,
         distance: appSettings.distance,
-        a4: appSettings.a4,
-        strictness: appSettings.sustainStrictness,
         f0Hz: Number(res.f0Hz.toFixed(2)),
-        noteFull: noteInfo.full,
-        f1Hz: Number(res.f1Hz.toFixed(1)),
+        noteFull: freqToNoteInfo(res.f0Hz).full,
+        f1Hz: Number(res.f1Hz.toFixed(2)),
         f1Ratio: Number(res.f1Ratio.toFixed(2)),
         teff_f0: Number(res.teff_f0.toFixed(1)),
+        t20_f0: Number(res.t20_f0.toFixed(1)),
         teff_f1: Number(res.teff_f1.toFixed(1)),
         qFactor: res.qFactor,
         tailPurityRatio: Number(res.tailPurityRatio.toFixed(2)),
         beatHz: Number(res.beatHz.toFixed(2)),
         sigmaCents: Number(res.sigmaCents.toFixed(2)),
         r2: Number(res.r2.toFixed(3)),
+        f0DominanceDb: Number(res.f0DominanceDb.toFixed(1)),
+        centroidRatio: Number(res.centroidRatio.toFixed(2)),
         sustainScore: res.sustainScore,
         stabilityScore: res.stabilityScore,
         harmonicsScore: res.harmonicsScore,
         depthScore: res.depthScore,
-        vPerc: comb.vPerc,
-        vRub: comb.vRub,
-        finalScore: comb.finalScore,
+        percScore: comb.vPerc,
+        rubScore: comb.vRub,
+        combinedScore: comb.finalScore,
+        dominanceBonus: Number(comb.dominanceBonus.toFixed(1)),
         vocation: comb.vocation,
-        tierLabel: judgment.tierLabel,
-        executiveSummary: judgment.executivePlain,
-        peaks: res.peaks.slice(0, 6),
-        photoDataUrl,
-        fftChartUrl,
-        decayChartUrl
+        tierLabel: structured.tierLabel,
+        executiveSummary: structured.executivePlain,
+        peaks: res.peaks.slice(0, 8).map(p => ({ freq: Number(p.freq.toFixed(2)), db: Number(p.db.toFixed(1)) })),
+        spectrumPreview: downsampleSpectrumForStorage(res.avgSpectrum, res.sampleRate, res.fftSize),
+        // Full serialized datasets & frozen graphic bundles for future reload
+        storedMeasurements: {
+          percussion: serializeResultForStorage(currentMeasurement.percussion),
+          rubbing: serializeResultForStorage(currentMeasurement.rubbing),
+          activeMode: res.mode
+        },
+        storedChartBundles: {
+          percussion: serializeBundleForStorage(chartBundles.percussion),
+          rubbing: serializeBundleForStorage(chartBundles.rubbing)
+        }
       };
 
-      if (editingBellId) {
-        const idx = archiveItems.findIndex(x => x.id === editingBellId);
-        if (idx >= 0) {
-          if (!photoDataUrl && archiveItems[idx].photoDataUrl) entry.photoDataUrl = archiveItems[idx].photoDataUrl;
-          archiveItems[idx] = entry;
-        }
-        editingBellId = null;
-      } else {
-        archiveItems.unshift(entry);
-      }
+      await persistBellRecord(record);
+      const idx = archiveItems.findIndex(x => x.id === record.id);
+      if (idx >= 0) archiveItems[idx] = record;
+      else archiveItems.unshift(record);
 
-      await persistArchiveItems();
+      editingBellId = null;
       nameInput.value = '';
       document.getElementById('save-notes').value = '';
       document.getElementById('save-photo').value = '';
-      showToast(`Campana "${entry.name}" salvata in archivio (${entry.finalScore}/100)!`, 'success');
+      updateHeaderArchiveCounter();
+      renderArchiveGrid();
+      refreshComparisonSelectors();
+      renderSetComposerChecklist();
+      showToast(`"${record.name}" salvata con tutti i parametri e i 6 grafici!`, 'success');
     }
+
+    function downsampleSpectrumForStorage(avgSpec, sampleRate, fftSize) {
+      if (!avgSpec) return [];
+      const binWidth = sampleRate / fftSize;
+      const out = [];
+      for (let hz = 40; hz <= 1500; hz += 10) {
+        const b = Math.min(avgSpec.length - 1, Math.round(hz / binWidth));
+        out.push({ hz, db: Number(avgSpec[b].toFixed(1)) });
+      }
+      return out;
+    }
+
+    window.loadBellChartsAndData = function(id) {
+      const item = archiveItems.find(x => x.id === id);
+      if (!item) return;
+
+      if (isMicActive) stopMicrophone(false);
+      isCapturing = false;
+      editingBellId = item.id;
+
+      // Populate form fields
+      document.getElementById('save-name').value = item.name;
+      document.getElementById('save-type').value = item.type;
+      document.getElementById('save-dims').value = item.dims === 'N/D' ? '' : item.dims;
+      document.getElementById('save-vib').value = String(item.vibration || 4);
+      document.getElementById('save-notes').value = item.notes || '';
+
+      // Restore full measurement & frozen chart bundles if present
+      if (item.storedMeasurements && (item.storedMeasurements.percussion || item.storedMeasurements.rubbing)) {
+        const resP = deserializeResultFromStorage(item.storedMeasurements.percussion);
+        const resR = deserializeResultFromStorage(item.storedMeasurements.rubbing);
+        const activeM = item.storedMeasurements.activeMode || (resP ? 'percussion' : 'rubbing');
+        const activeRes = activeM === 'rubbing' && resR ? resR : (resP || resR);
+
+        currentMeasurement = {
+          percussion: resP,
+          rubbing: resR,
+          activeResult: activeRes,
+          combinedScore: computeCombinedEvaluation(resP, resR)
+        };
+
+        const bP = item.storedChartBundles ? deserializeBundleFromStorage(item.storedChartBundles.percussion) : null;
+        const bR = item.storedChartBundles ? deserializeBundleFromStorage(item.storedChartBundles.rubbing) : null;
+        chartBundles = {
+          percussion: bP || (resP ? { mode: 'percussion', result: resP, wave: null, waterfall: null, timestampStr: 'Archivio' } : null),
+          rubbing: bR || (resR ? { mode: 'rubbing', result: resR, wave: null, waterfall: null, timestampStr: 'Archivio' } : null)
+        };
+
+        activeChartSource = chartBundles.percussion ? 'percussion' : 'rubbing';
+        syncChartSourceButtonsUI();
+        updateWizardUI();
+        updateDashboardUI(activeRes);
+        updateAllChartComments(chartBundles[activeChartSource]?.result || activeRes);
+        redrawAllCharts();
+      } else {
+        // Legacy record reconstruction from stored spectrumPreview
+        const syntheticSpec = new Float32Array(4096).fill(-88);
+        const binW = 48000 / 8192;
+        if (Array.isArray(item.spectrumPreview)) {
+          item.spectrumPreview.forEach(pt => {
+            paintGaussianPeak(syntheticSpec, pt.hz, pt.db, binW, 1.3);
+          });
+        } else {
+          paintGaussianPeak(syntheticSpec, item.f0Hz, -8, binW, 1.3);
+          paintGaussianPeak(syntheticSpec, item.f1Hz, -16, binW, 1.5);
+        }
+        const reconstructed = {
+          mode: item.rubScore !== null && item.percScore === null ? 'rubbing' : 'percussion',
+          modeScore: item.combinedScore,
+          f0Hz: item.f0Hz,
+          f1Hz: item.f1Hz,
+          f1Ratio: item.f1Ratio,
+          teff_f0: item.teff_f0,
+          t20_f0: item.t20_f0 || item.teff_f0,
+          teff_f1: item.teff_f1 || item.teff_f0 / 2.5,
+          decayRateDbSec: 20 / Math.max(0.5, item.teff_f0),
+          qFactor: item.qFactor,
+          tailPurityRatio: item.tailPurityRatio,
+          sustainBreakdown: computeStrictSustainScore(item.f0Hz, item.teff_f0, item.qFactor, item.tailPurityRatio),
+          sustainScore: item.sustainScore,
+          stabilityScore: item.stabilityScore,
+          harmonicsScore: item.harmonicsScore,
+          depthScore: item.depthScore,
+          antiChatterScore: item.stabilityScore,
+          sigmaCents: item.sigmaCents,
+          r2: item.r2,
+          beatHz: item.beatHz,
+          beatDepthDb: 2.5,
+          dftSpectrum: [],
+          doubletData: computeModalDoubletZoom(syntheticSpec, item.f0Hz, 48000, 8192).points,
+          doubletMetrics: computeModalDoubletZoom(syntheticSpec, item.f0Hz, 48000, 8192).metrics,
+          centsSeries: [0, 0.1, -0.1, 0],
+          upperEnvF0: [{ t: 0, db: -6 }, { t: item.teff_f0, db: -26 }],
+          upperEnvF1: [{ t: 0, db: -14 }, { t: item.teff_f0 * 0.4, db: -34 }],
+          schroederCurve: [{ t: 0, db: -6 }, { t: item.teff_f0, db: -26 }],
+          isoF0: { peakDb: -6 },
+          f0DominanceDb: item.f0DominanceDb,
+          centroidRatio: item.centroidRatio,
+          snrDb: 48,
+          noiseFloorDb: -88,
+          peaks: (item.peaks || []).map(p => ({ freq: p.freq, db: p.db })),
+          avgSpectrum: syntheticSpec,
+          sampleRate: 48000,
+          fftSize: 8192
+        };
+
+        const mKey = reconstructed.mode;
+        currentMeasurement = {
+          percussion: mKey === 'percussion' ? reconstructed : null,
+          rubbing: mKey === 'rubbing' ? reconstructed : null,
+          activeResult: reconstructed,
+          combinedScore: computeCombinedEvaluation(
+            mKey === 'percussion' ? reconstructed : null,
+            mKey === 'rubbing' ? reconstructed : null
+          )
+        };
+        chartBundles = {
+          percussion: mKey === 'percussion' ? { mode: 'percussion', result: reconstructed, wave: null, waterfall: null, timestampStr: 'Archivio' } : null,
+          rubbing: mKey === 'rubbing' ? { mode: 'rubbing', result: reconstructed, wave: null, waterfall: null, timestampStr: 'Archivio' } : null
+        };
+        activeChartSource = mKey;
+        syncChartSourceButtonsUI();
+        updateDashboardUI(reconstructed);
+        updateAllChartComments(reconstructed);
+        redrawAllCharts();
+      }
+
+      const banner = document.getElementById('loaded-archive-banner');
+      document.getElementById('loaded-archive-text').textContent =
+        `Scheda caricata dall'Archivio: "${item.name}" (${item.f0Hz} Hz • ${item.noteFull}) — parametri e grafici ripristinati`;
+      banner.classList.remove('hidden');
+
+      activateTab('tab-charts');
+      showToast(`Grafici e parametri di "${item.name}" caricati!`, 'success');
+    };
 
     function renderArchiveGrid() {
       const grid = document.getElementById('archive-grid');
@@ -4019,93 +4234,189 @@
       const typeFilter = document.getElementById('arch-filter-type').value;
       const sortBy = document.getElementById('arch-sort').value;
 
-      let list = archiveItems.filter(it => {
-        if (typeFilter !== 'all' && it.type !== typeFilter) return false;
-        if (!query) return true;
-        return (
-          it.name.toLowerCase().includes(query) ||
-          it.noteFull.toLowerCase().includes(query) ||
-          String(it.f0Hz).includes(query) ||
-          (it.tierLabel || '').toLowerCase().includes(query)
+      let list = [...archiveItems];
+      if (typeFilter !== 'all') list = list.filter(x => x.type === typeFilter);
+      if (query) {
+        list = list.filter(x =>
+          x.name.toLowerCase().includes(query) ||
+          x.noteFull.toLowerCase().includes(query) ||
+          String(x.f0Hz).includes(query) ||
+          (x.executiveSummary && x.executiveSummary.toLowerCase().includes(query))
         );
-      });
+      }
 
-      if (sortBy === 'score') list.sort((a, b) => b.finalScore - a.finalScore);
+      if (sortBy === 'score') list.sort((a, b) => b.combinedScore - a.combinedScore);
       else if (sortBy === 'f0_asc') list.sort((a, b) => a.f0Hz - b.f0Hz);
       else if (sortBy === 'q_desc') list.sort((a, b) => b.qFactor - a.qFactor);
+      else list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nessuna campana trovata con i filtri correnti.</div>';
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nessuna campana trovata con i filtri selezionati.</div>';
         return;
       }
 
-      grid.innerHTML = list.map(it => `
-        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between tabular-nums">
-          <div class="space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-3">
-                ${it.photoDataUrl ? `<img src="${it.photoDataUrl}" alt="${escapeHtml(it.name)}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0" />` : ''}
-                <div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <h4 class="font-bold text-sm text-white">${escapeHtml(it.name)}</h4>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(it.type)}</span>
-                  </div>
-                  <p class="text-[11px] font-mono text-slate-400">${escapeHtml(it.dims)} • ${it.dateStr}</p>
-                </div>
+      grid.innerHTML = list.map(item => {
+        const hasBoth = item.percScore !== null && item.rubScore !== null;
+        const hasFullGraphs = Boolean(item.storedChartBundles && (item.storedChartBundles.percussion || item.storedChartBundles.rubbing));
+        return `
+        <article class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-start gap-3">
+            ${item.photoDataUrl
+              ? `<img src="${item.photoDataUrl}" alt="${escapeHtml(item.name)}" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />`
+              : `<div class="w-16 h-16 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shrink-0">${item.f0Hz}Hz</div>`
+            }
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-sm text-white truncate">${escapeHtml(item.name)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-extrabold text-xs shrink-0 tabular-nums">${item.combinedScore}/100</span>
               </div>
-              <div class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-right shrink-0">
-                <div class="text-[9px] font-bold uppercase text-amber-300">Voto</div>
-                <div class="text-base font-mono font-extrabold text-white">${it.finalScore}/100</div>
-              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.type)} • ${escapeHtml(item.dims)}</div>
+              <div class="text-xs font-mono text-amber-300 mt-1 tabular-nums">f0: ${item.f0Hz} Hz (${escapeHtml(item.noteFull)}) • Q ${item.qFactor}</div>
             </div>
-
-            <div class="grid grid-cols-4 gap-1.5 text-[11px] font-mono bg-slate-900/90 p-2 rounded-xl border border-slate-800/80">
-              <div><span class="text-slate-500 block text-[9px]">f0</span><strong class="text-amber-400">${it.f0Hz}Hz</strong></div>
-              <div><span class="text-slate-500 block text-[9px]">Nota</span><strong class="text-slate-200">${it.noteFull.split(' ')[0]}</strong></div>
-              <div><span class="text-slate-500 block text-[9px]">Q / Teff</span><strong class="text-emerald-400">${it.qFactor}</strong></div>
-              <div><span class="text-slate-500 block text-[9px]">Beat DFT</span><strong class="text-purple-400">${it.beatHz}Hz</strong></div>
-            </div>
-
-            <p class="text-[11.5px] text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(it.executiveSummary || it.vocation)}</p>
           </div>
 
-          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
-            <span class="font-mono text-slate-400">Sus:${it.sustainScore} • Sta:${it.stabilityScore} • Arm:${it.harmonicsScore}</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="editArchiveBell('${it.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">Modifica</button>
-              <button type="button" onclick="deleteArchiveBell('${it.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 font-semibold">Elimina</button>
-            </div>
+          <div class="flex flex-wrap gap-1.5 text-[10px] font-mono tabular-nums">
+            <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300">Perc: ${item.percScore !== null ? item.percScore + '/100' : '--'}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-cyan-300">Sfreg: ${item.rubScore !== null ? item.rubScore + '/100' : '--'}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300">Teff: ${item.teff_f0}s</span>
+            ${hasBoth ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Doppio Rilievo</span>' : ''}
+            ${hasFullGraphs ? '<span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">6 Grafici Salvati</span>' : ''}
           </div>
-        </div>
-      `).join('');
+
+          <p class="text-[11px] text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(item.executiveSummary || '')}</p>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="loadBellChartsAndData('${item.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/45 text-amber-200 font-bold text-[11px] transition">
+                Carica Grafici &amp; Dati
+              </button>
+              <button type="button" onclick="playArchivedBellTone('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold text-[11px]">♪ Ascolta</button>
+            </div>
+            <button type="button" onclick="confirmDeleteBell('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 text-[11px]">Elimina</button>
+          </div>
+        </article>
+      `}).join('');
     }
 
-    window.editArchiveBell = function(id) {
-      const it = archiveItems.find(x => x.id === id);
-      if (!it) return;
-      editingBellId = it.id;
-      document.getElementById('save-name').value = it.name;
-      document.getElementById('save-type').value = it.type;
-      document.getElementById('save-dims').value = it.dims === 'n.d.' ? '' : it.dims;
-      document.getElementById('save-vib').value = String(it.vibration || 4);
-      document.getElementById('save-notes').value = it.notes || '';
-      activateTab('tab-measure');
-      showToast(`Modifica "${it.name}" attiva.`, 'info');
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    window.playArchivedBellTone = async function(id) {
+      const item = archiveItems.find(x => x.id === id);
+      if (!item) return;
+      try {
+        await ensureAudioContext();
+        const now = audioCtx.currentTime;
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.exponentialRampToValueAtTime(0.2, now + 0.04);
+        master.gain.exponentialRampToValueAtTime(0.0005, now + 3.0);
+        master.connect(audioCtx.destination);
+        [item.f0Hz, item.f1Hz].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(idx === 0 ? 0.7 : 0.2, now);
+          osc.connect(g); g.connect(master);
+          osc.start(now); osc.stop(now + 3.05);
+        });
+      } catch (_) {}
     };
 
-    window.deleteArchiveBell = async function(id) {
-      archiveItems = archiveItems.filter(x => x.id !== id);
-      selectedSetIds.delete(id);
-      await persistArchiveItems();
+    window.confirmDeleteBell = async function(id) {
+      await deleteBellRecord(id);
       showToast('Campana rimossa dall’archivio.', 'info');
     };
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    // ==================== PDF / HTML CATALOG EXPORT ====================
+    function buildCatalogHtmlDocument() {
+      const dateStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+      const cardsHtml = archiveItems.map((b, idx) => `
+        <div class="bell-card">
+          <div class="bell-header">
+            <div>
+              <span class="badge-num">#${idx + 1} • ${escapeHtml(b.type)}</span>
+              <h2>${escapeHtml(b.name)}</h2>
+              <div class="sub">${escapeHtml(b.dims)} • Diapason La4 = ${b.a4 || 440} Hz • ${escapeHtml(b.tierLabel || 'Certificata')}</div>
+            </div>
+            <div class="score-box">
+              <div class="score-lbl">VOTO GLOBALE</div>
+              <div class="score-val">${b.combinedScore}<span>/100</span></div>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div><span>Fondamentale f0</span><strong>${b.f0Hz} Hz (${escapeHtml(b.noteFull)})</strong></div>
+            <div><span>1° Sovratono f1</span><strong>${b.f1Hz} Hz (${b.f1Ratio}×)</strong></div>
+            <div><span>Fattore Q / Teff</span><strong>Q ${b.qFactor} • ${b.teff_f0} s</strong></div>
+            <div><span>Battimento / Deriva</span><strong>${b.beatHz} Hz • σ ${b.sigmaCents}c</strong></div>
+            <div><span>Percussione / Sfreg.</span><strong>${b.percScore ?? '--'} / ${b.rubScore ?? '--'}</strong></div>
+            <div><span>Profondità / Armonici</span><strong>${b.depthScore}/100 • ${b.harmonicsScore}/100</strong></div>
+          </div>
+          <p class="judgment">${escapeHtml(b.executiveSummary || '')}</p>
+        </div>
+      `).join('');
+
+      return `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Catalogo Acustico Campane Tibetane 2.0 — Roberto Grasso</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 28px; background: #fff; }
+    .cover { border-bottom: 3px solid #d97706; padding-bottom: 18px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .cover h1 { margin: 0; font-size: 24px; color: #0f172a; }
+    .cover p { margin: 4px 0 0; font-size: 12px; color: #475569; }
+    .bell-card { border: 1px solid #cbd5e1; border-radius: 14px; padding: 16px; margin-bottom: 16px; page-break-inside: avoid; background: #f8fafc; }
+    .bell-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; }
+    .badge-num { font-size: 11px; font-weight: 700; color: #b45309; text-transform: uppercase; }
+    .bell-header h2 { margin: 2px 0; font-size: 17px; }
+    .sub { font-size: 12px; color: #475569; }
+    .score-box { background: #0f172a; color: #fbbf24; padding: 8px 14px; border-radius: 10px; text-align: center; }
+    .score-lbl { font-size: 9px; letter-spacing: 0.08em; color: #94a3b8; }
+    .score-val { font-size: 20px; font-weight: 800; }
+    .score-val span { font-size: 12px; color: #e2e8f0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .kpi-grid div { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 10px; }
+    .kpi-grid span { display: block; font-size: 10px; color: #64748b; }
+    .kpi-grid strong { font-size: 12px; color: #0f172a; }
+    .judgment { margin: 0; font-size: 12px; line-height: 1.55; color: #1e293b; }
+    .tribute { margin-top: 26px; padding: 16px; border-radius: 12px; background: #fffbeb; border: 1px solid #f59e0b; font-size: 12px; color: #78350f; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div>
+      <h1>Catalogo Acustico Certificato — Campane Tibetane 2.0</h1>
+      <p>Ideazione e analisi metrologica a cura di <strong>Roberto Grasso</strong> • Data: ${dateStr}</p>
+    </div>
+    <div style="font-size:12px;font-weight:700;">Totale Esemplari: ${archiveItems.length}</div>
+  </div>
+  ${cardsHtml || '<p>Nessuna campana presente in archivio.</p>'}
+  <div class="tribute">
+    <strong>Dedica al Maestro Thonla Sonam:</strong> Questo catalogo acustico è dedicato con profonda stima e riconoscenza al Maestro Thonla Sonam, custode e divulgatore della tradizione sonora himalayana, la cui sensibilità vibratoria ha ispirato la creazione di questo laboratorio.
+  </div>
+</body>
+</html>`;
+    }
+
+    function openCatalogPreviewModal() {
+      const html = buildCatalogHtmlDocument();
+      const iframe = document.getElementById('catalog-iframe');
+      iframe.srcdoc = html;
+      document.getElementById('catalog-modal').classList.remove('hidden');
+    }
+
+    function downloadCatalogHtmlFile() {
+      const html = buildCatalogHtmlDocument();
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Catalogo_Campane_Tibetane_2.0_${new Date().toISOString().slice(0, 10)}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function exportArchiveCSV() {
@@ -4113,46 +4424,44 @@
         showToast('Archivio vuoto.', 'warn');
         return;
       }
-      const headers = ['Nome', 'Tipologia', 'Dimensioni', 'f0_Hz', 'Nota', 'f1_Hz', 'Rapporto_f1_f0', 'Teff_EDI_s', 'Fattore_Q', 'Beat_DFT_Hz', 'Deriva_cents', 'R2', 'Voto_Sustain', 'Voto_Stabilita', 'Voto_Armonici', 'Voto_Profondita', 'Voto_Finale', 'Verdetto'];
-      const rows = archiveItems.map(it => [
-        `"${it.name.replace(/"/g, '""')}"`,
-        `"${it.type}"`,
-        `"${it.dims}"`,
-        it.f0Hz,
-        `"${it.noteFull}"`,
-        it.f1Hz,
-        it.f1Ratio,
-        it.teff_f0,
-        it.qFactor,
-        it.beatHz,
-        it.sigmaCents,
-        it.r2,
-        it.sustainScore,
-        it.stabilityScore,
-        it.harmonicsScore,
-        it.depthScore,
-        it.finalScore,
-        `"${(it.executiveSummary || '').replace(/"/g, '""')}"`
+      const headers = ['Nome', 'Tipologia', 'Dimensioni', 'f0_Hz', 'Nota', 'f1_Hz', 'Rapporto_f1', 'Teff_EDI_s', 'Fattore_Q', 'Beat_Hz', 'Deriva_Cents', 'Voto_Perc', 'Voto_Sfreg', 'Voto_Combinato'];
+      const rows = archiveItems.map(b => [
+        `"${b.name.replace(/"/g, '""')}"`, `"${b.type}"`, `"${b.dims}"`,
+        b.f0Hz, `"${b.noteFull}"`, b.f1Hz, b.f1Ratio, b.teff_f0, b.qFactor,
+        b.beatHz, b.sigmaCents, b.percScore ?? '', b.rubScore ?? '', b.combinedScore
       ].join(';'));
-      downloadBlob(new Blob(['\uFEFF' + [headers.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }), 'Campane_Tibetane_Lab_Pro_2_0.csv');
+      const blob = new Blob([headers.join(';') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Archivio_Campane_Tibetane_2.0.csv';
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function exportArchiveJSON() {
-      downloadBlob(new Blob([JSON.stringify(archiveItems, null, 2)], { type: 'application/json' }), 'Campane_Tibetane_Backup_2_0.json');
+      const blob = new Blob([JSON.stringify(archiveItems, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Backup_Campane_Tibetane_2.0.json';
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function importArchiveJSON(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = async ev => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed)) {
-            archiveItems = parsed;
-            await persistArchiveItems();
-            showToast(`Importate ${archiveItems.length} campane.`, 'success');
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported)) throw new Error('Formato non valido');
+          for (const rec of imported) {
+            if (rec && rec.id && rec.name) await persistBellRecord(rec);
           }
+          await initArchiveStorage();
+          showToast(`Importate ${imported.length} campane con successo!`, 'success');
         } catch (_) {
           showToast('File JSON non valido.', 'error');
         }
@@ -4160,142 +4469,48 @@
       reader.readAsText(file);
     }
 
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function buildCatalogDocumentHtml() {
-      const cardsHtml = archiveItems.map((it, idx) => `
-        <div class="bell-card">
-          <div class="card-head">
-            <div>
-              <span class="idx">#${idx + 1} • ${escapeHtml(it.type)}</span>
-              <h2>${escapeHtml(it.name)}</h2>
-              <p class="meta">${escapeHtml(it.dims)} • Rilievo: ${it.dateStr} (${escapeHtml(it.mallet || 'Feltro')}, La4=${it.a4 || 440}Hz)</p>
-            </div>
-            <div class="score-box">
-              <span>VOTO FINALE</span>
-              <strong>${it.finalScore}/100</strong>
-            </div>
-          </div>
-          <div class="kpi-row">
-            <div><small>Fondamentale f0</small><b>${it.f0Hz} Hz (${escapeHtml(it.noteFull)})</b></div>
-            <div><small>1° Sovratono f1</small><b>${it.f1Hz} Hz (${it.f1Ratio}×)</b></div>
-            <div><small>Fattore Q &amp; Teff EDI</small><b>Q ${it.qFactor} • ${it.teff_f0} s</b></div>
-            <div><small>Battimento DFT</small><b>${it.beatHz} Hz • σ=${it.sigmaCents}c</b></div>
-          </div>
-          <div class="charts-row">
-            ${it.fftChartUrl ? `<div><small>Spettro Modale FFT</small><img src="${it.fftChartUrl}" alt="FFT" /></div>` : ''}
-            ${it.decayChartUrl ? `<div><small>Decadimento Schroeder EDI</small><img src="${it.decayChartUrl}" alt="Decay" /></div>` : ''}
-            ${it.photoDataUrl ? `<div><small>Foto Esemplare</small><img src="${it.photoDataUrl}" alt="Foto" /></div>` : ''}
-          </div>
-          <p class="summary">${escapeHtml(it.executiveSummary || it.vocation)}</p>
-        </div>
-      `).join('');
-
-      return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Catalogo Campane Tibetane 2.0 — Roberto Grasso</title>
-        <style>
-          body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:24px;background:#fff}
-          .header{border-bottom:3px solid #d97706;padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end}
-          h1{margin:0;font-size:20px;color:#0f172a} .sub{font-size:12px;color:#475569;margin-top:4px}
-          .bell-card{border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin-bottom:18px;page-break-inside:avoid}
-          .card-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px}
-          .idx{font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase}
-          h2{margin:2px 0;font-size:16px} .meta{margin:0;font-size:11px;color:#64748b}
-          .score-box{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:6px 12px;text-align:center}
-          .score-box span{display:block;font-size:9px;font-weight:700;color:#92400e} .score-box strong{font-size:18px;color:#78350f}
-          .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;background:#f8fafc;padding:10px;border-radius:8px}
-          .kpi-row small{display:block;font-size:10px;color:#64748b} .kpi-row b{font-size:12px}
-          .charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
-          .charts-row small{display:block;font-size:10px;color:#475569;margin-bottom:4px;font-weight:700}
-          .charts-row img{width:100%;height:110px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1}
-          .summary{font-size:12px;line-height:1.55;color:#1e293b;margin:8px 0 0}
-          .footer{margin-top:26px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;text-align:center}
-        </style></head><body>
-        <div class="header">
-          <div>
-            <h1>Catalogo Acustico Certificato 2.0 — Campane Tibetane</h1>
-            <div class="sub">Ideato da <strong>Roberto Grasso</strong> • Dedicato al <strong>Maestro Thonla Sonam</strong></div>
-          </div>
-          <div class="sub">Totale esemplari: <strong>${archiveItems.length}</strong></div>
-        </div>
-        ${cardsHtml || '<p>Nessuna campana in archivio.</p>'}
-        <div class="footer">Certificazione Metrologica Schroeder EDI &amp; Fattore Q — Campane Tibetane Acoustic Lab Pro 2.0 • Roberto Grasso</div>
-      </body></html>`;
-    }
-
-    function openCatalogPreviewModal() {
-      if (archiveItems.length === 0) {
-        showToast('Salva almeno una campana in archivio per generare il catalogo.', 'warn');
-        return;
-      }
-      const iframe = document.getElementById('catalog-iframe');
-      iframe.srcdoc = buildCatalogDocumentHtml();
-      document.getElementById('catalog-modal').classList.remove('hidden');
-    }
-
-    function downloadCatalogHtmlFile() {
-      downloadBlob(new Blob([buildCatalogDocumentHtml()], { type: 'text/html;charset=utf-8' }), 'Catalogo_Campane_Tibetane_2_0.html');
-    }
-
-    // ==================== COMPARISON, OVERLAY & PLOMP-LEVELT MATRIX ====================
+    // ==================== COMPARE A vs B & SET COMPOSER ====================
     function refreshComparisonSelectors() {
       const selA = document.getElementById('cmp-select-a');
       const selB = document.getElementById('cmp-select-b');
-      const prevA = selA.value;
-      const prevB = selB.value;
+      if (!selA || !selB) return;
 
-      const options = archiveItems.map(it =>
-        `<option value="${it.id}">${escapeHtml(it.name)} (${it.f0Hz} Hz • ${it.finalScore}/100)</option>`
-      ).join('');
-
-      selA.innerHTML = options || '<option value="">Archivio vuoto</option>';
-      selB.innerHTML = options || '<option value="">Archivio vuoto</option>';
-
-      if (archiveItems.length >= 2) {
-        selA.value = archiveItems.some(x => x.id === prevA) ? prevA : archiveItems[0].id;
-        selB.value = archiveItems.some(x => x.id === prevB && x.id !== selA.value) ? prevB : archiveItems[1].id;
-      }
+      const options = archiveItems.map(b => `<option value="${b.id}">${escapeHtml(b.name)} (${b.f0Hz} Hz • ${b.combinedScore}/100)</option>`).join('');
+      selA.innerHTML = options || '<option value="">Nessuna campana</option>';
+      selB.innerHTML = options || '<option value="">Nessuna campana</option>';
+      if (archiveItems.length >= 2) selB.selectedIndex = 1;
       updateComparisonDetails();
     }
 
     function updateComparisonDetails() {
       const box = document.getElementById('cmp-details-box');
-      if (archiveItems.length < 2) {
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
+      if (!a || !b) {
         box.innerHTML = '<div class="text-slate-400">Salva almeno 2 campane in archivio per attivare il confronto dettagliato.</div>';
         return;
       }
-      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
-      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1];
-
       const deltaHz = Math.abs(a.f0Hz - b.f0Hz);
       const ratio = Math.max(a.f0Hz, b.f0Hz) / Math.max(1, Math.min(a.f0Hz, b.f0Hz));
-      const cents = Math.round(1200 * Math.log2(ratio));
-      const roughness = computePlompLeveltRoughness(a.f0Hz, b.f0Hz);
+      const semitones = 12 * Math.log2(ratio);
+      const isRough = deltaHz >= 14 && deltaHz <= 36;
 
       box.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
-          <div class="bg-slate-900 p-3 rounded-xl border border-amber-500/30">
-            <div class="text-[10px] font-bold text-amber-400 uppercase">Campana A</div>
-            <div class="font-bold text-white">${escapeHtml(a.name)}</div>
-            <div class="font-mono text-slate-300 mt-1">${a.f0Hz} Hz (${a.noteFull}) • Q ${a.qFactor} • Voto ${a.finalScore}/100</div>
+          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+            <span class="text-slate-400 block text-[11px]">Differenza Δf (Battimento Binaurale)</span>
+            <strong class="text-base font-mono text-amber-300">${deltaHz.toFixed(2)} Hz</strong>
+            <span class="block text-[11px] text-slate-300 mt-0.5">${deltaHz <= 12.5 ? classifyBrainwave(deltaHz) : (isRough ? 'Attenzione: Fascia di rugosità critica (14–36 Hz)' : 'Intervallo armonico distinto')}</span>
           </div>
-          <div class="bg-slate-900 p-3 rounded-xl border border-violet-500/30">
-            <div class="text-[10px] font-bold text-violet-300 uppercase">Interazione Acustica</div>
-            <div class="font-bold text-white">Δf = ${deltaHz.toFixed(2)} Hz (${cents} cents)</div>
-            <div class="font-mono text-slate-300 mt-1">${deltaHz <= 12.5 ? classifyBrainwave(deltaHz) : `Rapporto ${ratio.toFixed(2)}×`} • Rugosità: ${roughness.label}</div>
+          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+            <span class="text-slate-400 block text-[11px]">Rapporto Musicale</span>
+            <strong class="text-base font-mono text-cyan-300">${ratio.toFixed(3)}× (${semitones.toFixed(2)} semitoni)</strong>
+            <span class="block text-[11px] text-slate-300 mt-0.5">${identifyOrganologicalInterval(ratio)}</span>
           </div>
-          <div class="bg-slate-900 p-3 rounded-xl border border-cyan-500/30">
-            <div class="text-[10px] font-bold text-cyan-400 uppercase">Campana B</div>
-            <div class="font-bold text-white">${escapeHtml(b.name)}</div>
-            <div class="font-mono text-slate-300 mt-1">${b.f0Hz} Hz (${b.noteFull}) • Q ${b.qFactor} • Voto ${b.finalScore}/100</div>
+          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+            <span class="text-slate-400 block text-[11px]">Confronto Fattore Q &amp; Voto</span>
+            <strong class="text-base font-mono text-emerald-300">Q: ${a.qFactor} vs ${b.qFactor}</strong>
+            <span class="block text-[11px] text-slate-300 mt-0.5">Voto: ${a.combinedScore} vs ${b.combinedScore}</span>
           </div>
         </div>
       `;
@@ -4309,50 +4524,47 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      if (archiveItems.length < 1) return;
-      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
-      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1] || a;
-
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
       const cx = w / 2, cy = h / 2 + 6;
       const radius = Math.min(w, h) * 0.34;
-      const axes = ['Sustain EDI', 'Stabilità σ', 'Armonici', 'Profondità', 'Fattore Q', 'Voto Finale'];
+      const axes = ['Sustain', 'Stabilità', 'Armonici', 'Profondità', 'Percussione', 'Sfregamento'];
 
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
       for (let ring = 1; ring <= 4; ring++) {
         const r = (ring / 4) * radius;
-        ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
+        axes.forEach((_, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / axes.length;
           const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
+        });
         ctx.closePath(); ctx.stroke();
       }
 
       axes.forEach((lbl, i) => {
-        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
-        const x = cx + (radius + 22) * Math.cos(ang);
-        const y = cy + (radius + 22) * Math.sin(ang);
-        ctx.fillStyle = '#94a3b8';
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / axes.length;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + radius * Math.cos(ang), cy + radius * Math.sin(ang)); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1';
         ctx.font = 'bold 10px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText(lbl, x, y + 3);
+        ctx.fillText(lbl, cx + (radius + 22) * Math.cos(ang), cy + (radius + 16) * Math.sin(ang));
       });
 
-      const getVals = it => [
-        it.sustainScore || 50,
-        it.stabilityScore || 50,
-        it.harmonicsScore || 50,
-        it.depthScore || 50,
-        clamp(Math.round((it.qFactor / 5500) * 100), 15, 99),
-        it.finalScore || 50
-      ];
-
-      const drawPoly = (vals, stroke, fill) => {
+      const drawPoly = (item, stroke, fill) => {
+        if (!item) return;
+        const vals = [
+          item.sustainScore || 50,
+          item.stabilityScore || 50,
+          item.harmonicsScore || 50,
+          item.depthScore || 50,
+          item.percScore ?? item.combinedScore ?? 50,
+          item.rubScore ?? item.combinedScore ?? 50
+        ];
         ctx.beginPath();
         vals.forEach((v, i) => {
-          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
           const r = (clamp(v, 0, 100) / 100) * radius;
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / axes.length;
           const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         });
@@ -4361,10 +4573,8 @@
         ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
       };
 
-      drawPoly(getVals(a), '#f59e0b', 'rgba(245, 158, 11, 0.22)');
-      if (b && b.id !== a.id) {
-        drawPoly(getVals(b), '#22d3ee', 'rgba(34, 211, 238, 0.20)');
-      }
+      drawPoly(a, '#f59e0b', 'rgba(245, 158, 11, 0.22)');
+      drawPoly(b, '#22d3ee', 'rgba(34, 211, 238, 0.22)');
     }
 
     function drawOverlayFftChart() {
@@ -4375,85 +4585,81 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      if (archiveItems.length < 1) return;
-      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
-      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1] || a;
-
-      const padL = 42, padR = 16, padT = 24, padB = 26;
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
+      const padL = 38, padR = 14, padT = 22, padB = 22;
       const plotW = Math.max(40, w - padL - padR);
       const plotH = Math.max(40, h - padT - padB);
-      const maxHz = 1200;
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 10px Inter';
-      ctx.textAlign = 'left';
-      ctx.fillText('SOVRAPPOSIZIONE MODALE A (AMBRA) vs B (CIANO) — 40–1.200 Hz', padL, 14);
-
-      for (let hz = 100; hz <= maxHz; hz += 200) {
-        const x = padL + (hz / maxHz) * plotW;
-        ctx.strokeStyle = 'rgba(51,65,85,0.35)';
-        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-        ctx.fillStyle = '#64748b'; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
-        ctx.fillText(`${hz}Hz`, x, h - 8);
-      }
-
-      const drawBellPeaks = (bell, color) => {
-        const list = (bell.peaks && bell.peaks.length > 0)
-          ? bell.peaks
-          : [{ freq: bell.f0Hz, db: -6 }, { freq: bell.f1Hz, db: -14 }];
-        const maxDb = Math.max(...list.map(p => p.db));
-
-        list.forEach(p => {
-          if (p.freq > maxHz) return;
-          const x = padL + (p.freq / maxHz) * plotW;
-          const rel = clamp(1 - (maxDb - p.db) / 40, 0.12, 1);
-          const yTop = padT + plotH * (1 - rel);
-
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(x, padT + plotH); ctx.lineTo(x, yTop); ctx.stroke();
-
-          ctx.fillStyle = color;
-          ctx.font = 'bold 9px JetBrains Mono';
-          ctx.textAlign = 'center';
-          ctx.fillText(`${p.freq.toFixed(0)}Hz`, x, Math.max(padT + 8, yTop - 4));
+      const plotSpec = (item, color) => {
+        if (!item || !item.spectrumPreview || item.spectrumPreview.length === 0) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        item.spectrumPreview.forEach((pt, idx) => {
+          const x = padL + clamp((pt.hz - 40) / 1460, 0, 1) * plotW;
+          const y = padT + clamp((-pt.db) / 95, 0, 1) * plotH;
+          idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         });
+        ctx.stroke();
       };
 
-      drawBellPeaks(a, '#f59e0b');
-      if (b && b.id !== a.id) drawBellPeaks(b, '#22d3ee');
+      plotSpec(a, '#f59e0b');
+      plotSpec(b, '#22d3ee');
+
+      ctx.font = 'bold 10px Inter';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f59e0b'; ctx.fillText(`● Campana A: ${a ? a.name : '--'}`, padL, 14);
+      ctx.fillStyle = '#22d3ee'; ctx.fillText(`● Campana B: ${b ? b.name : '--'}`, padL + 200, 14);
     }
 
-    function computePlompLeveltRoughness(f1, f2) {
-      const df = Math.abs(f1 - f2);
-      const fMean = 0.5 * (f1 + f2);
-      const cbw = 24.7 * (4.37 * (fMean / 1000) + 1);
-      const s = df / cbw;
-      if (df <= 12.5) return { value: 0.12, label: 'Binaurale / Dolce (0–12 Hz)' };
-      if (s >= 0.18 && s <= 0.48) return { value: 0.88, label: 'Alta Rugosità Critica (Dissonanza)' };
-      return { value: 0.22, label: 'Consonante / Aperta' };
+    async function playBinauralComparison() {
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
+      if (!a || !b) {
+        showToast('Seleziona due campane valide.', 'warn');
+        return;
+      }
+      try {
+        await ensureAudioContext();
+        const now = audioCtx.currentTime;
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.exponentialRampToValueAtTime(0.22, now + 0.1);
+        master.gain.exponentialRampToValueAtTime(0.0005, now + 5.0);
+        master.connect(audioCtx.destination);
+
+        [a.f0Hz, b.f0Hz].forEach(freq => {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.connect(master);
+          osc.start(now);
+          osc.stop(now + 5.05);
+        });
+        showToast(`Riproduzione coppia: ${a.f0Hz} Hz + ${b.f0Hz} Hz (Δ = ${Math.abs(a.f0Hz - b.f0Hz).toFixed(2)} Hz)`, 'info');
+      } catch (_) {}
     }
 
     function renderSetComposerChecklist() {
-      const container = document.getElementById('set-checklist');
+      const box = document.getElementById('set-checklist');
+      if (!box) return;
       if (archiveItems.length === 0) {
-        container.innerHTML = '<div class="col-span-full text-slate-500">Salva almeno 2 campane in archivio per comporre un set.</div>';
+        box.innerHTML = '<div class="col-span-full text-slate-500">Nessuna campana in archivio.</div>';
         return;
       }
-      container.innerHTML = archiveItems.map(it => `
-        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-amber-500/40">
-          <span class="flex items-center gap-2 truncate">
-            <input type="checkbox" ${selectedSetIds.has(it.id) ? 'checked' : ''} class="set-bell-chk accent-amber-500" data-id="${it.id}" />
-            <span class="font-semibold text-slate-200 truncate">${escapeHtml(it.name)}</span>
-          </span>
-          <span class="font-mono text-amber-400 shrink-0">${it.f0Hz}Hz</span>
+      box.innerHTML = archiveItems.map(b => `
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-amber-500/40">
+          <input type="checkbox" value="${b.id}" ${selectedSetIds.has(b.id) ? 'checked' : ''} class="set-bell-chk accent-amber-500" />
+          <span class="truncate font-semibold text-slate-200">${escapeHtml(b.name)}</span>
+          <span class="ml-auto font-mono text-[11px] text-amber-300 shrink-0">${b.f0Hz}Hz</span>
         </label>
       `).join('');
 
-      container.querySelectorAll('.set-bell-chk').forEach(chk => {
+      box.querySelectorAll('.set-bell-chk').forEach(chk => {
         chk.addEventListener('change', e => {
-          if (e.target.checked) selectedSetIds.add(e.target.dataset.id);
-          else selectedSetIds.delete(e.target.dataset.id);
+          if (e.target.checked) selectedSetIds.add(e.target.value);
+          else selectedSetIds.delete(e.target.value);
           analyzeSelectedSet();
         });
       });
@@ -4462,85 +4668,80 @@
 
     function analyzeSelectedSet() {
       const out = document.getElementById('set-analysis-output');
-      const bells = archiveItems.filter(x => selectedSetIds.has(x.id)).sort((a, b) => a.f0Hz - b.f0Hz);
-      if (bells.length < 2) {
-        out.innerHTML = 'Seleziona almeno 2 campane per calcolare la matrice di consonanza Plomp-Levelt e le battute binaurali.';
+      const chosen = archiveItems.filter(b => selectedSetIds.has(b.id)).sort((a, b) => a.f0Hz - b.f0Hz);
+      if (chosen.length < 2) {
+        out.innerHTML = 'Seleziona almeno 2 campane per analizzare la matrice di consonanza e rugosità del set.';
         return;
       }
-      const rows = [];
-      for (let i = 0; i < bells.length; i++) {
-        for (let j = i + 1; j < bells.length; j++) {
-          const df = Math.abs(bells[j].f0Hz - bells[i].f0Hz);
-          const r = bells[j].f0Hz / Math.max(1, bells[i].f0Hz);
-          const rough = computePlompLeveltRoughness(bells[i].f0Hz, bells[j].f0Hz);
-          rows.push(`<p>• <strong>${escapeHtml(bells[i].name)}</strong> (${bells[i].f0Hz}Hz) + <strong>${escapeHtml(bells[j].name)}</strong> (${bells[j].f0Hz}Hz): Δf = <strong>${df.toFixed(2)} Hz</strong> (rapporto ${r.toFixed(2)}×) — <em>${rough.label}</em></p>`);
+
+      const pairsHtml = [];
+      for (let i = 0; i < chosen.length; i++) {
+        for (let j = i + 1; j < chosen.length; j++) {
+          const diff = Math.abs(chosen[j].f0Hz - chosen[i].f0Hz);
+          const ratio = chosen[j].f0Hz / chosen[i].f0Hz;
+          const rough = diff >= 14 && diff <= 36;
+          pairsHtml.push(`
+            <div class="p-2 rounded-lg bg-slate-900 border ${rough ? 'border-rose-500/40 text-rose-200' : 'border-slate-800 text-slate-200'}">
+              <strong>${escapeHtml(chosen[i].name)}</strong> (${chosen[i].f0Hz} Hz) + <strong>${escapeHtml(chosen[j].name)}</strong> (${chosen[j].f0Hz} Hz):
+              Δf = <span class="font-mono text-amber-300">${diff.toFixed(2)} Hz</span> • Rapporto <span class="font-mono text-cyan-300">${ratio.toFixed(2)}×</span>
+              ${rough ? ' — <strong>⚠ Rugosità critica (14–36 Hz)</strong>' : ' — <strong>✓ Consonante / Binaurale</strong>'}
+            </div>
+          `);
         }
       }
-      out.innerHTML = `<div class="space-y-1.5"><div class="font-bold text-amber-300">Matrice Interazioni del Set (${bells.length} campane):</div>${rows.join('')}</div>`;
-    }
-
-    async function playBinauralComparison() {
-      if (archiveItems.length < 2) return;
-      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
-      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1];
-      await playSimultaneousFrequencies([a.f0Hz, b.f0Hz], 5.0);
+      out.innerHTML = `<div class="space-y-2">${pairsHtml.join('')}</div>`;
     }
 
     async function playSetChord() {
-      const bells = archiveItems.filter(x => selectedSetIds.has(x.id));
-      if (bells.length < 2) {
+      const chosen = archiveItems.filter(b => selectedSetIds.has(b.id));
+      if (chosen.length < 2) {
         showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn');
         return;
       }
-      await playSimultaneousFrequencies(bells.map(b => b.f0Hz), 5.0);
-    }
-
-    async function playSetTherapeuticSequence() {
-      const bells = archiveItems.filter(x => selectedSetIds.has(x.id)).sort((a, b) => a.f0Hz - b.f0Hz);
-      if (bells.length < 2) {
-        showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn');
-        return;
-      }
-      try {
-        await ensureAudioContext();
-        const now = audioCtx.currentTime;
-        bells.forEach((b, idx) => {
-          const t0 = now + idx * 1.4;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(b.f0Hz, t0);
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.0005, t0 + 3.2);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(t0);
-          osc.stop(t0 + 3.25);
-        });
-        showToast('Riproduzione sequenza terapeutica dal grave all’acuto...', 'info');
-      } catch (_) {}
-    }
-
-    async function playSimultaneousFrequencies(freqs, durationSec) {
       try {
         await ensureAudioContext();
         const now = audioCtx.currentTime;
         const master = audioCtx.createGain();
-        const perVoice = 0.26 / Math.max(1, freqs.length);
         master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(perVoice, now + 0.06);
-        master.gain.exponentialRampToValueAtTime(0.0005, now + durationSec);
+        master.gain.exponentialRampToValueAtTime(0.24 / Math.sqrt(chosen.length), now + 0.12);
+        master.gain.exponentialRampToValueAtTime(0.0005, now + 5.0);
         master.connect(audioCtx.destination);
 
-        freqs.forEach(f => {
+        chosen.forEach(b => {
           const osc = audioCtx.createOscillator();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.setValueAtTime(b.f0Hz, now);
           osc.connect(master);
           osc.start(now);
-          osc.stop(now + durationSec + 0.05);
+          osc.stop(now + 5.05);
         });
+      } catch (_) {}
+    }
+
+    async function playSetTherapeuticSequence() {
+      const chosen = archiveItems.filter(b => selectedSetIds.has(b.id)).sort((a, b) => a.f0Hz - b.f0Hz);
+      if (chosen.length < 2) {
+        showToast('Seleziona almeno 2 campane per la sequenza.', 'warn');
+        return;
+      }
+      try {
+        await ensureAudioContext();
+        const now = audioCtx.currentTime;
+        chosen.forEach((b, idx) => {
+          const start = now + idx * 1.1;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(b.f0Hz, start);
+          g.gain.setValueAtTime(0.001, start);
+          g.gain.exponentialRampToValueAtTime(0.18, start + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0005, start + 2.8);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 2.85);
+        });
+        showToast('Sequenza terapeutica ascendente avviata.', 'info');
       } catch (_) {}
     }
   </script>
