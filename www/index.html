@@ -92,6 +92,11 @@
     .bottom-dock {
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
     }
+    .tab-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
@@ -178,16 +183,7 @@
     <!-- ====================================================================== -->
     <section id="tab-measure" class="tab-panel space-y-5">
 
-      <!-- Collapsible Calibration & DSP Settings -->
-      <details class="lab-card rounded-3xl overflow-hidden group">
-        <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-800/30 transition select-none">
-          <div class="flex items-center gap-2">
-            <span class="text-amber-400">⚙</span>
-            <span>Calibrazione DSP, Microfono &amp; Parametri d'Acquisizione</span>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-        </summary>
-        <div class="p-4 sm:p-5 pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <div class="p-4 sm:p-5 pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
           <div class="space-y-1">
             <label for="cfg-a4" class="block font-semibold text-slate-300">Scala Diapason La4</label>
             <select id="cfg-a4" class="w-full bg-obsidian-950 border border-slate-700/80 rounded-2xl px-3 py-2 text-slate-100 font-mono">
@@ -226,6 +222,15 @@
               <option value="1500">40 – 1.500 Hz (Gravi/Medie)</option>
               <option value="3000">40 – 3.000 Hz (Completo)</option>
               <option value="6000">40 – 6.000 Hz (Sovratoni alti)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="cfg-sustain-strictness" class="block font-semibold text-emerald-300">Taratura Severità Sustain</label>
+            <select id="cfg-sustain-strictness" class="w-full bg-obsidian-950 border border-emerald-500/40 rounded-2xl px-3 py-2 text-emerald-200 font-mono">
+              <option value="0.85">Standard / Pratica (0.85×)</option>
+              <option value="1">Professionale (1.00×)</option>
+              <option value="1.25" selected>Selettivo / Collezione (1.25×)</option>
+              <option value="1.5">Maestro / Museale (1.50×)</option>
             </select>
           </div>
         </div>
@@ -488,10 +493,18 @@
 
         <!-- 6 Weighted Evaluation Bars -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 lab-subcard rounded-2xl p-4 tabular-nums">
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="text-emerald-300">Sustain Professionale (Schroeder EDI + Q-Factor)</span>
-              <span id="bar-sustain-val" class="font-mono text-emerald-400">0/100</span>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
+              <span class="text-emerald-300">Sustain Professionale (Schroeder EDI + Q)</span>
+              <div class="flex items-center gap-1.5">
+                <select id="inline-sustain-strictness" title="Taratura Severità Sustain" class="bg-obsidian-950 border border-emerald-500/40 rounded-xl px-2 py-0.5 text-[10px] font-mono text-emerald-300">
+                  <option value="0.85">Taratura: 0.85× (Pratica)</option>
+                  <option value="1">Taratura: 1.00× (Pro)</option>
+                  <option value="1.25" selected>Taratura: 1.25× (Selettiva)</option>
+                  <option value="1.5">Taratura: 1.50× (Museale)</option>
+                </select>
+                <span id="bar-sustain-val" class="font-mono text-emerald-400">0/100</span>
+              </div>
             </div>
             <div class="h-2 rounded-full bg-slate-900 overflow-hidden">
               <div id="bar-sustain-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -1073,7 +1086,7 @@
         <div class="border-b border-slate-800 pb-4">
           <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">Manuale Scientifico &amp; Organologico 2.0</span>
           <h2 class="text-xl font-extrabold text-white mt-1">Architettura Acustica &amp; Protocolli di Misura — Evolution 2.0</h2>
-          <p class="text-xs text-slate-400 mt-1">Ideazione e sviluppo: <strong class="text-slate-200">Roberto Grasso</strong> — Opera dedicata al <strong class="text-amber-300">Maestro Thonla Sonam</strong>.</p>
+          <p class="text-xs text-slate-400 mt-1">Ideazione, ricerca acustica e sviluppo software: <strong class="text-slate-200">Roberto Grasso</strong>.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1092,9 +1105,9 @@
           </div>
 
           <div class="lab-subcard rounded-2xl p-4 space-y-1.5">
-            <h3 class="font-bold text-emerald-400">3. Sustain Schroeder EDI &amp; Fattore Q</h3>
+            <h3 class="font-bold text-emerald-400">3. Sustain Selettivo Schroeder EDI &amp; Fattore Q</h3>
             <p class="text-xs text-slate-300">
-              L'<strong>Integrazione Energetica Inversa di Schroeder (EDI)</strong> sull'inviluppo superiore di f0 nella regione ad alto SNR (<strong>-3 dB → -18 dB</strong>) ricava il <strong>Tempo di Tenuta Effettivo Teff</strong> e il <strong>Fattore di Qualità Q = 0.681 · f0 · Teff</strong> (ponderato <strong>50% Q/Q_rif + 30% Teff/T_rif + 20% Pulizia Coda</strong>).
+              L'<strong>Integrazione Energetica Inversa di Schroeder (EDI)</strong> sull'inviluppo superiore di f0 nella regione ad alto SNR (<strong>-3 dB → -18 dB</strong>) ricava il <strong>Tempo di Tenuta Effettivo Teff</strong> e il <strong>Fattore di Qualità Q = 0.681 · f0 · Teff</strong>, calibrato con curva selettiva (<strong>0.85× – 1.50×</strong>) per distinguere nettamente le campane a decadimento rapido dagli esemplari da collezione.
             </p>
           </div>
 
@@ -1103,6 +1116,23 @@
             <p class="text-xs text-slate-300">
               Nel Compositore Set la matrice evidenzia le coppie binaurali (<strong>Delta 0.5–4 Hz</strong>, <strong>Theta 4–8 Hz</strong>, <strong>Alpha 8–12 Hz</strong>), gli intervalli armonici e segnala le coppie nella banda di <strong>rugosità critica di Plomp-Levelt (14–36 Hz)</strong>. Ogni scheda PDF include foto, grafici FFT/Decadimento incorporati e firma di certificazione.
             </p>
+          </div>
+        </div>
+
+        <!-- Dedicated Final Tribute Box to Maestro Thonla Sonam -->
+        <div class="mt-4 rounded-3xl bg-gradient-to-br from-amber-500/12 via-obsidian-900 to-orange-500/10 border border-amber-500/40 p-5 sm:p-6 shadow-xl space-y-2.5">
+          <div class="flex items-center gap-2 text-amber-400 font-mono text-[11px] font-extrabold uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Dedica d’Onore &amp; Riconoscenza</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-amber-200">
+            Al Maestro Thonla Sonam
+          </h3>
+          <p class="text-xs sm:text-[13.5px] text-slate-200 leading-relaxed">
+            Questo laboratorio acustico è dedicato con profonda gratitudine al <strong class="text-amber-300">Maestro Thonla Sonam</strong>, custode autentico dell’arte e della tradizione delle campane tibetane himalayane. Il suo prezioso contributo, la sua straordinaria sensibilità d’ascolto e la sua profonda conoscenza delle leggi armoniche e vibrazionali del bronzo hanno ispirato ogni parametro di questa ricerca, unendo il rigore della fisica acustica alla sapienza millenaria del suono.
+          </p>
+          <div class="pt-1 text-[11px] font-mono text-amber-400/90 text-right">
+            — Con stima e riconoscenza, Roberto Grasso
           </div>
         </div>
       </div>
@@ -1114,44 +1144,44 @@
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-obsidian-950/94 backdrop-blur-2xl border-t border-slate-800/90 bottom-dock px-2 pt-2 shadow-[0_-10px_30px_rgba(0,0,0,0.75)]" aria-label="Postazioni di laboratorio">
     <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1.5">
       <button type="button" data-tab="tab-measure" class="tab-btn active flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-amber-500 text-slate-950 font-extrabold shadow-md shadow-amber-500/25 transition">
-        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg class="w-4 h-4 mb-0.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
           <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
           <line x1="12" y1="19" x2="12" y2="22" />
         </svg>
-        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full">1. Misura</span>
+        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full pointer-events-none">1. Misura</span>
       </button>
 
       <button type="button" data-tab="tab-charts" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-800 text-slate-300 border border-slate-800/80 font-semibold transition">
-        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg class="w-4 h-4 mb-0.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
         </svg>
-        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full">2. Grafici</span>
+        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full pointer-events-none">2. Grafici</span>
       </button>
 
       <button type="button" data-tab="tab-archive" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-800 text-slate-300 border border-slate-800/80 font-semibold transition">
-        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg class="w-4 h-4 mb-0.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <rect x="3" y="4" width="18" height="4" rx="1" />
           <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
           <line x1="10" y1="12" x2="14" y2="12" />
         </svg>
-        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full">3. Archivio</span>
+        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full pointer-events-none">3. Archivio</span>
       </button>
 
       <button type="button" data-tab="tab-compare" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-800 text-slate-300 border border-slate-800/80 font-semibold transition">
-        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg class="w-4 h-4 mb-0.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="9" cy="12" r="5" />
           <circle cx="15" cy="12" r="5" />
         </svg>
-        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full">4. Set &amp; A/B</span>
+        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full pointer-events-none">4. Confronto</span>
       </button>
 
       <button type="button" data-tab="tab-guide" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-obsidian-900/90 hover:bg-obsidian-800 text-slate-300 border border-slate-800/80 font-semibold transition">
-        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg class="w-4 h-4 mb-0.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
           <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
         </svg>
-        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full">5. Guida</span>
+        <span class="text-[10px] sm:text-xs leading-tight truncate max-w-full pointer-events-none">5. Guida</span>
       </button>
     </div>
   </nav>
@@ -1182,6 +1212,7 @@
       triggerDb: -42,
       fftRange: 1000,
       fftPeakCount: 6,
+      sustainStrictness: 1.25,
       duration: '20',
       autoStopMicOnTimerEnd: true,
       showFftPeakLabels: true,
@@ -1277,6 +1308,14 @@
       const peakCountEl = document.getElementById('fft-peak-count');
       if (peakCountEl) peakCountEl.value = peakCountStr;
 
+      const validStrictness = ['0.85', '1', '1.25', '1.5'];
+      const strictStr = validStrictness.includes(String(appSettings.sustainStrictness)) ? String(appSettings.sustainStrictness) : '1.25';
+      appSettings.sustainStrictness = Number(strictStr);
+      const cfgStrictEl = document.getElementById('cfg-sustain-strictness');
+      if (cfgStrictEl) cfgStrictEl.value = strictStr;
+      const inlineStrictEl = document.getElementById('inline-sustain-strictness');
+      if (inlineStrictEl) inlineStrictEl.value = strictStr;
+
       document.getElementById('cfg-duration').value = String(appSettings.duration);
       const autoStopChk = document.getElementById('cfg-auto-stop-mic');
       if (autoStopChk) autoStopChk.checked = appSettings.autoStopMicOnTimerEnd !== false;
@@ -1330,33 +1369,105 @@
     }
 
     // ==================== EVENT BINDINGS ====================
+    let lastTabSwitchTime = 0;
+    function activateTab(target) {
+      if (!target) return;
+      const now = performance.now();
+      if (now - lastTabSwitchTime < 90) return;
+      lastTabSwitchTime = now;
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isTarget = b.dataset.tab === target;
+        if (isTarget) {
+          b.classList.add('active', 'bg-amber-500', 'text-slate-950', 'shadow-md', 'shadow-amber-500/25', 'font-extrabold');
+          b.classList.remove('bg-obsidian-900/90', 'text-slate-300', 'border', 'border-slate-800/80', 'font-semibold');
+        } else {
+          b.classList.remove('active', 'bg-amber-500', 'text-slate-950', 'shadow-md', 'shadow-amber-500/25', 'font-extrabold');
+          b.classList.add('bg-obsidian-900/90', 'text-slate-300', 'border', 'border-slate-800/80', 'font-semibold');
+        }
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        if (p.id === target) {
+          p.classList.remove('hidden');
+        } else {
+          p.classList.add('hidden');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      if (target === 'tab-charts') {
+        redrawAllCharts();
+        requestAnimationFrame(() => redrawAllCharts());
+      } else if (target === 'tab-archive') {
+        renderArchiveGrid();
+      } else if (target === 'tab-compare') {
+        refreshComparisonSelectors();
+        drawRadarChart();
+        drawComparisonOverlayCharts();
+        requestAnimationFrame(() => {
+          drawRadarChart();
+          drawComparisonOverlayCharts();
+        });
+      }
+    }
+
+    function recalculateCurrentResultsWithNewSustain() {
+      const recalculateSingle = res => {
+        if (!res) return null;
+        const sb = computeRegisterCalibratedSustainScore(
+          res.f0Hz,
+          res.t20_f0,
+          res.qFactor,
+          res.tailPurityRatio,
+          res.isoF0 ? res.isoF0.audibleHoldSec : res.t20_f0 * 0.5
+        );
+        res.sustainBreakdown = sb;
+        res.sustainScore = sb.total;
+        const dynScore = Math.max(30, Math.min(100, 40 + res.snrDb * 1.1));
+        if (res.mode === 'percussion') {
+          res.modeScore = Math.round(
+            0.28 * res.sustainScore +
+            0.24 * res.stabilityScore +
+            0.20 * res.harmonicsScore +
+            0.18 * res.depthScore +
+            0.10 * dynScore
+          );
+        } else {
+          res.modeScore = Math.round(
+            0.30 * res.antiChatterScore +
+            0.25 * res.stabilityScore +
+            0.20 * res.depthScore +
+            0.25 * res.sustainScore
+          );
+        }
+        return res;
+      };
+
+      if (currentMeasurement.percussion) recalculateSingle(currentMeasurement.percussion);
+      if (currentMeasurement.rubbing) recalculateSingle(currentMeasurement.rubbing);
+      if (currentMeasurement.activeResult) {
+        recalculateSingle(currentMeasurement.activeResult);
+        currentMeasurement.combinedScore = computeCombinedEvaluation(
+          currentMeasurement.percussion,
+          currentMeasurement.rubbing
+        );
+        updateWizardUI();
+        updateDashboardUI(currentMeasurement.activeResult);
+      }
+    }
+
     function bindEvents() {
-      // Bottom Dock Navigation Tabs
+      // Bottom Dock Navigation Tabs (instant response on pointerdown + click)
       document.querySelectorAll('.tab-btn').forEach(btn => {
+        const target = btn.dataset.tab;
+        btn.addEventListener('pointerdown', e => {
+          if (e.button !== undefined && e.button !== 0) return;
+          activateTab(target);
+        });
         btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('active', 'bg-amber-500', 'text-slate-950', 'shadow-md', 'shadow-amber-500/25', 'font-extrabold');
-            b.classList.add('bg-obsidian-900/90', 'text-slate-300', 'border', 'border-slate-800/80', 'font-semibold');
-          });
-          btn.classList.add('active', 'bg-amber-500', 'text-slate-950', 'shadow-md', 'shadow-amber-500/25', 'font-extrabold');
-          btn.classList.remove('bg-obsidian-900/90', 'text-slate-300', 'border', 'border-slate-800/80', 'font-semibold');
-
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-          document.getElementById(target).classList.remove('hidden');
-
-          // Smooth reset scroll to top without horizontal jump
-          window.scrollTo({ top: 0, behavior: 'instant' });
-
-          if (target === 'tab-charts') {
-            setTimeout(redrawAllCharts, 30);
-          } else if (target === 'tab-compare') {
-            refreshComparisonSelectors();
-            setTimeout(() => {
-              drawRadarChart();
-              drawComparisonOverlayCharts();
-            }, 30);
-          }
+          activateTab(target);
         });
       });
 
@@ -1426,6 +1537,18 @@
           'info'
         );
       });
+      const handleStrictnessChange = val => {
+        appSettings.sustainStrictness = Number(val);
+        const cfgEl = document.getElementById('cfg-sustain-strictness');
+        const inlEl = document.getElementById('inline-sustain-strictness');
+        if (cfgEl) cfgEl.value = String(appSettings.sustainStrictness);
+        if (inlEl) inlEl.value = String(appSettings.sustainStrictness);
+        saveSettings();
+        recalculateCurrentResultsWithNewSustain();
+        showToast(`Taratura Sustain aggiornata a ${appSettings.sustainStrictness.toFixed(2)}×`, 'info');
+      };
+      document.getElementById('cfg-sustain-strictness').addEventListener('change', e => handleStrictnessChange(e.target.value));
+      document.getElementById('inline-sustain-strictness').addEventListener('change', e => handleStrictnessChange(e.target.value));
       document.getElementById('cfg-duration').addEventListener('change', e => {
         appSettings.duration = e.target.value;
         saveSettings();
@@ -2648,10 +2771,10 @@
       let modeScore = 0;
       if (mode === 'percussion') {
         modeScore = Math.round(
-          0.25 * sustainScore +
-          0.25 * stabilityScore +
+          0.28 * sustainScore +
+          0.24 * stabilityScore +
           0.20 * harmonicsScore +
-          0.20 * depthScore +
+          0.18 * depthScore +
           0.10 * dynScore
         );
       } else {
@@ -2887,7 +3010,9 @@
     }
 
     function getPhysicalReferenceParameters(f0Hz) {
-      const t20Ref = clamp(9.5 + 3900.0 / Math.max(40, f0Hz), 10.5, 48.0);
+      const strictness = clamp(Number(appSettings.sustainStrictness) || 1.25, 0.75, 1.75);
+      const baseT20 = clamp(11.5 + 4500.0 / Math.max(40, f0Hz), 12.5, 56.0);
+      const t20Ref = baseT20 * strictness;
       const qRef = 0.681 * f0Hz * t20Ref;
       let registerName = 'Medio (225–420 Hz)';
       if (f0Hz < 130) registerName = 'Sub-Basso (<130 Hz)';
@@ -2895,17 +3020,18 @@
       else if (f0Hz >= 720) registerName = 'Acuto (>720 Hz)';
       else if (f0Hz >= 420) registerName = 'Medio-Acuto (420–720 Hz)';
 
-      return { t20Ref, qRef, registerName };
+      return { t20Ref, qRef, registerName, strictness };
     }
 
     function mapRatioToContinuousScore(ratio) {
       if (ratio <= 0) return 0;
+      // Selective non-linear curve: short-decay bowls drop steeply below 75/100
       if (ratio < 1.0) {
-        return clamp(80.0 * Math.pow(ratio, 0.88), 12, 80);
+        return clamp(75.0 * Math.pow(ratio, 1.45), 6, 75);
       }
       const excess = ratio - 1.0;
-      const bonus = 20.0 * (1.0 - Math.exp(-excess / 0.28));
-      return clamp(80.0 + bonus, 80, 100);
+      const bonus = 25.0 * (1.0 - Math.exp(-excess / 0.24));
+      return clamp(75.0 + bonus, 75, 100);
     }
 
     function computeRegisterCalibratedSustainScore(f0Hz, tEffF0, qFactor, tailPurityRatio, audibleHoldSec) {
@@ -2917,18 +3043,18 @@
       const tEffRatio = tEffF0 / Math.max(0.5, ref.t20Ref);
       const t20Score = mapRatioToContinuousScore(tEffRatio);
 
-      const tailRatioNorm = tailPurityRatio / 2.35;
+      const tailRatioNorm = tailPurityRatio / 2.65;
       const tailScore = mapRatioToContinuousScore(tailRatioNorm);
 
       const total = Math.round(
-        clamp(0.50 * qScore + 0.30 * t20Score + 0.20 * tailScore, 0, 100)
+        clamp(0.50 * qScore + 0.35 * t20Score + 0.15 * tailScore, 0, 100)
       );
 
       let sustainClass = 'Coda Breve / Smorzata';
-      if (total >= 94) sustainClass = 'Sustain Museale / Raro';
-      else if (total >= 84) sustainClass = 'Sustain Eccellente';
-      else if (total >= 72) sustainClass = 'Sustain Professionale';
-      else if (total >= 55) sustainClass = 'Sustain Discreto / Standard';
+      if (total >= 92) sustainClass = 'Sustain Museale / Raro';
+      else if (total >= 80) sustainClass = 'Sustain Eccellente';
+      else if (total >= 68) sustainClass = 'Sustain Professionale';
+      else if (total >= 50) sustainClass = 'Sustain Discreto / Standard';
 
       return {
         total,
@@ -2940,7 +3066,7 @@
         t20Ref: Number(ref.t20Ref.toFixed(1)),
         audibleHoldSec: Number((audibleHoldSec || 0).toFixed(1)),
         register: ref.registerName,
-        formulaSummary: `Q:${Math.round(qScore)}×50% + EDI:${Math.round(t20Score)}×30% + Coda:${Math.round(tailScore)}×20% | Rif: ${ref.t20Ref.toFixed(1)}s · Q ${Math.round(ref.qRef)}`
+        formulaSummary: `Q:${Math.round(qScore)}×50% + EDI:${Math.round(t20Score)}×35% + Coda:${Math.round(tailScore)}×15% | Rif(${ref.strictness}×): ${ref.t20Ref.toFixed(1)}s · Q ${Math.round(ref.qRef)}`
       };
     }
 
