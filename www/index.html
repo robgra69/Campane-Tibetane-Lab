@@ -312,6 +312,19 @@
             <div class="h-2.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
               <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-100" style="width: 0%"></div>
             </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer select-none text-[11px] text-slate-300">
+              <input id="cfg-auto-stop-mic" type="checkbox" checked class="accent-amber-500 rounded" />
+              <span>Disattiva microfono automaticamente e conferma dati a fine timer</span>
+            </label>
+          </div>
+
+          <!-- Confirmation Banner when timer completes -->
+          <div id="capture-confirmed-banner" class="hidden rounded-xl bg-emerald-950/90 border border-emerald-500/50 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-emerald-200 font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="capture-confirmed-text">Dati acquisiti e confermati • Microfono disattivato</span>
+            </div>
+            <span class="font-mono text-[10px] text-emerald-300 uppercase font-bold">OK</span>
           </div>
 
           <!-- DSP Real Simulator Bar -->
@@ -662,8 +675,20 @@
     <!-- ====================================================================== -->
     <section id="tab-charts" class="tab-panel hidden space-y-5">
 
-      <!-- Chart Order & Visibility Manager -->
+      <!-- Global Freeze / Inspection Bar + Chart Order & Visibility Manager -->
       <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-freeze-all-charts" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-2">
+              <span>⏸ Blocca Grafici (Analisi)</span>
+            </button>
+            <span id="charts-freeze-badge" class="hidden px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50 animate-pulse">
+              GRAFICI BLOCCATI — MODALITÀ ISPEZIONE
+            </span>
+          </div>
+          <span class="text-[11px] text-slate-400">Puoi modificare Scala Hz, N° Picchi o Base Tempi anche a grafici bloccati.</span>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-white">Ordine &amp; Visibilità Grafici (Trascina o usa ↑ / ↓)</h2>
@@ -693,6 +718,17 @@
                   <option value="1500">40 – 1.500 Hz</option>
                   <option value="3000">40 – 3.000 Hz</option>
                   <option value="6000">40 – 6.000 Hz</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-300 font-semibold">
+                <span>Picchi:</span>
+                <select id="fft-peak-count" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 font-mono text-cyan-300 text-[11px]">
+                  <option value="3">3 picchi</option>
+                  <option value="5">5 picchi</option>
+                  <option value="6" selected>6 picchi</option>
+                  <option value="8">8 picchi</option>
+                  <option value="10">10 picchi</option>
+                  <option value="12">Tutti (12)</option>
                 </select>
               </label>
               <button id="btn-toggle-fft-labels" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-mono text-[11px] font-semibold transition">
@@ -958,7 +994,9 @@
       minF0: 65,
       triggerDb: -42,
       fftRange: 1000,
+      fftPeakCount: 6,
       duration: '20',
+      autoStopMicOnTimerEnd: true,
       showFftPeakLabels: true,
       chartLayout: JSON.parse(JSON.stringify(DEFAULT_CHART_LAYOUT))
     };
@@ -980,6 +1018,8 @@
     let wakeLockSentinel = null;
     let oscFrozen = false;
     let frozenWaveSnapshot = null;
+    let chartsFrozen = false;
+    let frozenChartSnapshot = null;
 
     let currentMode = 'percussion';
     let currentMeasurement = {
@@ -1041,7 +1081,16 @@
       const chartScaleEl = document.getElementById('fft-chart-scale');
       if (chartScaleEl) chartScaleEl.value = rangeStr;
 
+      const validPeakCounts = ['3', '5', '6', '8', '10', '12'];
+      const peakCountStr = validPeakCounts.includes(String(appSettings.fftPeakCount)) ? String(appSettings.fftPeakCount) : '6';
+      appSettings.fftPeakCount = Number(peakCountStr);
+      const peakCountEl = document.getElementById('fft-peak-count');
+      if (peakCountEl) peakCountEl.value = peakCountStr;
+
       document.getElementById('cfg-duration').value = String(appSettings.duration);
+      const autoStopChk = document.getElementById('cfg-auto-stop-mic');
+      if (autoStopChk) autoStopChk.checked = appSettings.autoStopMicOnTimerEnd !== false;
+
       updateFftLabelsButtonUI();
       updateTimerIdleLabel();
     }
@@ -1162,21 +1211,47 @@
         redrawAllCharts();
         showToast(`Scala Spettro FFT impostata: 40 – ${appSettings.fftRange} Hz`, 'info');
       });
+      document.getElementById('fft-peak-count').addEventListener('change', e => {
+        appSettings.fftPeakCount = Number(e.target.value);
+        saveSettings();
+        drawFftSpectrumChart();
+        showToast(`Picchi evidenziati nello Spettro FFT: ${appSettings.fftPeakCount}`, 'info');
+      });
       document.getElementById('cfg-duration').addEventListener('change', e => {
         appSettings.duration = e.target.value;
         saveSettings();
         updateTimerIdleLabel();
         showToast(`Durata test memorizzata: ${appSettings.duration === 'auto' ? 'Auto-Suono' : appSettings.duration + 's'}`, 'info');
       });
+      document.getElementById('cfg-auto-stop-mic').addEventListener('change', e => {
+        appSettings.autoStopMicOnTimerEnd = e.target.checked;
+        saveSettings();
+        showToast(
+          appSettings.autoStopMicOnTimerEnd
+            ? 'Disattivazione automatica microfono a fine timer: ATTIVA'
+            : 'Microfono resterà attivo a fine timer',
+          'info'
+        );
+      });
+
+      // Global Freeze All Charts button
+      document.getElementById('btn-freeze-all-charts').addEventListener('click', toggleGlobalChartsFreeze);
 
       // Oscilloscope interactive controls
-      document.getElementById('osc-scale-v').addEventListener('change', drawOscilloscopeChart);
-      document.getElementById('osc-scale-h').addEventListener('change', drawOscilloscopeChart);
+      document.getElementById('osc-scale-v').addEventListener('change', () => drawOscilloscopeChart());
+      document.getElementById('osc-scale-h').addEventListener('change', () => drawOscilloscopeChart());
       document.getElementById('btn-osc-freeze').addEventListener('click', () => {
         oscFrozen = !oscFrozen;
         const btn = document.getElementById('btn-osc-freeze');
-        btn.textContent = oscFrozen ? '▶ Riprendi Onda' : '⏸ Congela Onda';
-        btn.classList.toggle('bg-amber-500/20', oscFrozen);
+        if (oscFrozen) {
+          frozenWaveSnapshot = captureWaveTail ? Float32Array.from(captureWaveTail) : null;
+          btn.textContent = '▶ Riprendi Onda';
+          btn.classList.add('bg-amber-500/20', 'border', 'border-amber-500/40');
+        } else {
+          frozenWaveSnapshot = null;
+          btn.textContent = '⏸ Congela Onda';
+          btn.classList.remove('bg-amber-500/20', 'border', 'border-amber-500/40');
+        }
         drawOscilloscopeChart();
       });
 
@@ -1379,18 +1454,21 @@
         btn.textContent = 'Disattiva Microfono';
         btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
         btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
-        document.getElementById('capture-status-pill').textContent = 'MIC ATTIVO • IN ASCOLTO TRIGGER';
-        document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
 
-        showToast('Microfono attivo. Colpisci o sfrega la campana per avviare la misura.', 'success');
+        const banner = document.getElementById('capture-confirmed-banner');
+        if (banner) banner.classList.add('hidden');
+
+        document.getElementById('capture-status-pill').textContent = 'IN ASCOLTO (ATTESA SUONO)';
+        document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+
         startLiveMonitoringLoop();
+        showToast('Microfono attivo senza AGC/filtri vocali.', 'success');
       } catch (err) {
-        console.error('Errore microfono:', err);
-        showToast('Accesso microfono bloccato o assente: usa il Simulatore DSP Reale per testare.', 'warn');
+        showToast(`Errore microfono: ${err.message}. Puoi usare il Simulatore DSP.`, 'error');
       }
     }
 
-    function stopMicrophone() {
+    function stopMicrophone(preserveCompletedStatus = false) {
       if (liveRafId) {
         cancelAnimationFrame(liveRafId);
         liveRafId = null;
@@ -1409,9 +1487,14 @@
       btn.textContent = 'Attiva Microfono';
       btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
       btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
-      document.getElementById('capture-status-pill').textContent = 'IN ATTESA';
-      document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700';
-      updateTimerIdleLabel();
+      document.getElementById('live-db-bar').style.width = '2%';
+      document.getElementById('live-db-label').textContent = '-90.0 dBFS';
+
+      if (!preserveCompletedStatus) {
+        document.getElementById('capture-status-pill').textContent = 'IN ATTESA';
+        document.getElementById('capture-status-pill').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+        updateTimerIdleLabel();
+      }
     }
 
     function resetCaptureSession() {
@@ -1421,7 +1504,12 @@
       waterfallHistory = [];
       oscFrozen = false;
       frozenWaveSnapshot = null;
+      chartsFrozen = false;
+      frozenChartSnapshot = null;
+      updateGlobalFreezeUI();
       document.getElementById('btn-osc-freeze').textContent = '⏸ Congela Onda';
+      const banner = document.getElementById('capture-confirmed-banner');
+      if (banner) banner.classList.add('hidden');
       currentMeasurement = {
         percussion: null,
         rubbing: null,
@@ -1441,6 +1529,9 @@
       captureWaveTail = [];
       waterfallHistory = [];
       captureDurationTarget = appSettings.duration === 'auto' ? Infinity : Number(appSettings.duration);
+
+      const banner = document.getElementById('capture-confirmed-banner');
+      if (banner) banner.classList.add('hidden');
 
       const pill = document.getElementById('capture-status-pill');
       pill.textContent = 'ACQUISIZIONE IN CORSO...';
@@ -1506,7 +1597,7 @@
             waterfallHistory.push(frame.spectrumSlice);
             if (waterfallHistory.length > 140) waterfallHistory.shift();
 
-            if (!document.getElementById('tab-charts').classList.contains('hidden')) {
+            if (!chartsFrozen && !document.getElementById('tab-charts').classList.contains('hidden')) {
               drawFftSpectrumChart(frame);
               drawOscilloscopeChart();
               drawWaterfallChart();
@@ -1537,11 +1628,14 @@
 
     function finalizeAcquisitionWindow() {
       isCapturing = false;
-      const pill = document.getElementById('capture-status-pill');
-      pill.textContent = 'ANALISI COMPLETATA';
-      pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      const elapsedFinal = captureFrames.length > 0
+        ? captureFrames[captureFrames.length - 1].t
+        : 0;
 
       if (captureFrames.length < 12) {
+        const pill = document.getElementById('capture-status-pill');
+        pill.textContent = 'ACQUISIZIONE TROPPO BREVE';
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
         showToast('Durata troppo breve per una regressione energetica affidabile.', 'warn');
         return;
       }
@@ -1550,6 +1644,37 @@
         const effectiveMode = getEffectiveCaptureMode();
         const result = analyzeCapturedFrames(captureFrames, effectiveMode);
         applyMeasurementResult(result);
+
+        const autoStop = appSettings.autoStopMicOnTimerEnd !== false;
+        if (autoStop && isMicActive) {
+          stopMicrophone(true);
+        }
+
+        const pill = document.getElementById('capture-status-pill');
+        pill.textContent = autoStop
+          ? 'DATI CONFERMATI • MIC DISATTIVATO'
+          : 'DATI ACQUISITI E CONFERMATI';
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+        document.getElementById('timer-display').textContent = `${elapsedFinal.toFixed(1)} s`;
+        document.getElementById('timer-sublabel').textContent = autoStop
+          ? 'Acquisizione confermata • Microfono spento'
+          : 'Acquisizione confermata • Microfono ancora attivo';
+        document.getElementById('timer-progress-bar').style.width = '100%';
+        document.getElementById('timer-pct-label').textContent = '100%';
+
+        const banner = document.getElementById('capture-confirmed-banner');
+        const bannerText = document.getElementById('capture-confirmed-text');
+        if (banner && bannerText) {
+          bannerText.textContent = autoStop
+            ? `Dati acquisiti e confermati (${elapsedFinal.toFixed(1)}s) • Microfono disattivato`
+            : `Dati acquisiti e confermati (${elapsedFinal.toFixed(1)}s)`;
+          banner.classList.remove('hidden');
+        }
+
+        if (autoStop) {
+          showToast(`Timer completato (${elapsedFinal.toFixed(1)}s): dati confermati e microfono disattivato.`, 'success');
+        }
       } catch (err) {
         console.error('Errore elaborazione DSP:', err);
         showToast(`Errore analisi: ${err.message}`, 'error');
@@ -1928,7 +2053,7 @@
       }
 
       candidates.sort((a, b) => b.db - a.db);
-      const topPeaks = candidates.slice(0, 10).sort((a, b) => a.freq - b.freq);
+      const topPeaks = candidates.slice(0, 12).sort((a, b) => a.freq - b.freq);
       return { peaks: topPeaks, noiseFloorDb };
     }
 
@@ -2841,17 +2966,64 @@
     }
 
     function applyChartLayoutOrderAndVisibility() {
-      const parent = document.getElementById('charts-container');
+      const wrapper = document.getElementById('charts-container');
       appSettings.chartLayout.forEach(item => {
-        const card = document.getElementById(`chart-card-${item.id}`);
-        if (card) {
-          card.classList.toggle('hidden', !item.enabled);
-          parent.appendChild(card);
+        const el = document.getElementById(`chart-card-${item.id}`);
+        if (el) {
+          el.style.display = item.enabled ? 'block' : 'none';
+          wrapper.appendChild(el);
         }
       });
     }
 
-    // ==================== CANVAS DRAWING SUITE ====================
+    // ==================== GLOBAL CHART FREEZE & CANVAS DRAWING SUITE ====================
+    function toggleGlobalChartsFreeze() {
+      chartsFrozen = !chartsFrozen;
+      if (chartsFrozen) {
+        frozenChartSnapshot = {
+          activeResult: currentMeasurement.activeResult,
+          captureWaveTail: captureWaveTail ? Float32Array.from(captureWaveTail) : null,
+          waterfallHistory: waterfallHistory.map(sl => Float32Array.from(sl))
+        };
+        showToast('Grafici bloccati per analisi: i dati correnti sono congelati.', 'info');
+      } else {
+        frozenChartSnapshot = null;
+        showToast('Grafici sbloccati: aggiornamento live ripristinato.', 'info');
+      }
+      updateGlobalFreezeUI();
+      redrawAllCharts();
+    }
+
+    function updateGlobalFreezeUI() {
+      const btn = document.getElementById('btn-freeze-all-charts');
+      const badge = document.getElementById('charts-freeze-badge');
+      if (!btn || !badge) return;
+      if (chartsFrozen) {
+        btn.innerHTML = '<span>▶ Riprendi Grafici Live</span>';
+        btn.className = 'px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition flex items-center gap-2';
+        badge.classList.remove('hidden');
+      } else {
+        btn.innerHTML = '<span>⏸ Blocca Grafici (Analisi)</span>';
+        btn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-2';
+        badge.classList.add('hidden');
+      }
+    }
+
+    function getChartDataSource() {
+      if (chartsFrozen && frozenChartSnapshot) {
+        return {
+          res: frozenChartSnapshot.activeResult,
+          wave: frozenChartSnapshot.captureWaveTail,
+          waterfall: frozenChartSnapshot.waterfallHistory
+        };
+      }
+      return {
+        res: currentMeasurement.activeResult,
+        wave: captureWaveTail,
+        waterfall: waterfallHistory
+      };
+    }
+
     function setupHiDpiCanvas(canvas) {
       if (!canvas) return null;
       const rect = canvas.getBoundingClientRect();
@@ -2872,7 +3044,7 @@
       drawStabilityAndDftBeatCharts();
     }
 
-    // 1. FFT Spectrum Chart (40 Hz to configurable maxHz, default 1000 Hz, with collision-avoided peak callout badges)
+    // 1. FFT Spectrum Chart (40 Hz to configurable maxHz, default 1000 Hz, configurable peak count)
     function drawFftSpectrumChart(liveFrame = null) {
       const canvas = document.getElementById('canvas-fft');
       const setup = setupHiDpiCanvas(canvas);
@@ -2881,12 +3053,14 @@
       ctx.fillStyle = '#070a10';
       ctx.fillRect(0, 0, w, h);
 
-      const res = currentMeasurement.activeResult;
-      const spectrum = liveFrame ? liveFrame.spectrum : (res ? res.avgSpectrum : null);
-      const sampleRate = liveFrame ? liveFrame.sampleRate : (res ? res.sampleRate : 48000);
-      const fftSize = liveFrame ? liveFrame.fftSize : (res ? res.fftSize : 8192);
+      const { res } = getChartDataSource();
+      const effectiveLiveFrame = chartsFrozen ? null : liveFrame;
+      const spectrum = effectiveLiveFrame ? effectiveLiveFrame.spectrum : (res ? res.avgSpectrum : null);
+      const sampleRate = effectiveLiveFrame ? effectiveLiveFrame.sampleRate : (res ? res.sampleRate : 48000);
+      const fftSize = effectiveLiveFrame ? effectiveLiveFrame.fftSize : (res ? res.fftSize : 8192);
       const minHz = 40;
       const maxHz = Math.max(200, appSettings.fftRange || 1000);
+      const maxPeaksToShow = Math.max(1, Math.min(12, appSettings.fftPeakCount || 6));
 
       const padL = 44, padR = 16, padT = 36, padB = 26;
       const plotW = Math.max(40, w - padL - padR);
@@ -2972,12 +3146,15 @@
 
       // Render Detected Peaks Callout Badges with Collision Avoidance
       if (res && res.peaks && res.peaks.length > 0 && appSettings.showFftPeakLabels !== false) {
-        const visiblePeaks = res.peaks
-          .filter(p => p.freq >= minHz && p.freq <= maxHz)
-          .slice(0, 8);
+        const inRangePeaks = res.peaks.filter(p => p.freq >= minHz && p.freq <= maxHz);
+        // Select the top N most prominent/loudest peaks in range, then sort left-to-right by frequency
+        const visiblePeaks = [...inRangePeaks]
+          .sort((a, b) => b.db - a.db)
+          .slice(0, maxPeaksToShow)
+          .sort((a, b) => a.freq - b.freq);
 
         document.getElementById('chart-fft-summary').textContent =
-          `${visiblePeaks.length} picchi in ${minHz}–${maxHz} Hz (f0=${res.f0Hz.toFixed(1)} Hz, f1=${res.f1Hz.toFixed(1)} Hz)`;
+          `${visiblePeaks.length}/${inRangePeaks.length} picchi in ${minHz}–${maxHz} Hz (f0=${res.f0Hz.toFixed(1)} Hz)`;
 
         const placedBoxes = [];
         let overtoneCounter = 2;
@@ -3087,8 +3264,9 @@
       ctx.fillStyle = '#070a10';
       ctx.fillRect(0, 0, w, h);
 
-      const wave = oscFrozen && frozenWaveSnapshot ? frozenWaveSnapshot : captureWaveTail;
-      if (!oscFrozen && captureWaveTail && captureWaveTail.length > 0) {
+      const { res, wave: sourceWave } = getChartDataSource();
+      const wave = oscFrozen && frozenWaveSnapshot ? frozenWaveSnapshot : sourceWave;
+      if (!oscFrozen && !chartsFrozen && captureWaveTail && captureWaveTail.length > 0) {
         frozenWaveSnapshot = Float32Array.from(captureWaveTail);
       }
 
@@ -3109,8 +3287,8 @@
         return;
       }
 
-      const sampleRate = currentMeasurement.activeResult ? currentMeasurement.activeResult.sampleRate : 48000;
-      const f0Hz = currentMeasurement.activeResult ? currentMeasurement.activeResult.f0Hz : 200;
+      const sampleRate = res ? res.sampleRate : 48000;
+      const f0Hz = res ? res.f0Hz : 200;
 
       const hMode = document.getElementById('osc-scale-h').value;
       let targetMs = 20;
@@ -3174,7 +3352,7 @@
       ctx.fillStyle = '#070a10';
       ctx.fillRect(0, 0, w, h);
 
-      const res = currentMeasurement.activeResult;
+      const { res } = getChartDataSource();
       const padL = 46, padR = 18, padT = 22, padB = 26;
       const plotW = Math.max(40, w - padL - padR);
       const plotH = Math.max(40, h - padT - padB);
@@ -3281,7 +3459,8 @@
       ctx.fillStyle = '#070a10';
       ctx.fillRect(0, 0, w, h);
 
-      if (!waterfallHistory || waterfallHistory.length === 0) {
+      const { waterfall } = getChartDataSource();
+      if (!waterfall || waterfall.length === 0) {
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
@@ -3289,13 +3468,13 @@
         return;
       }
 
-      const rows = waterfallHistory.length;
-      const cols = waterfallHistory[0].length;
+      const rows = waterfall.length;
+      const cols = waterfall[0].length;
       const cellW = w / cols;
       const cellH = h / rows;
 
       for (let r = 0; r < rows; r++) {
-        const row = waterfallHistory[r];
+        const row = waterfall[r];
         for (let c = 0; c < cols; c++) {
           const norm = clamp((row[c] + 90) / 85, 0, 1);
           const hue = 250 - norm * 215;
@@ -3315,7 +3494,7 @@
       ctx.fillStyle = '#070a10';
       ctx.fillRect(0, 0, w, h);
 
-      const res = currentMeasurement.activeResult;
+      const { res } = getChartDataSource();
       document.getElementById('chart-stab-summary').textContent = res
         ? `σ=${res.sigmaCents.toFixed(2)}c • R²=${res.r2.toFixed(3)} • DFT Beat: ${res.beatHz.toFixed(2)} Hz (${res.beatDepthDb.toFixed(1)} dB)`
         : 'DFT Beat: -- Hz (0.05 Hz step)';
@@ -4007,16 +4186,15 @@
 
       const cx = w / 2, cy = h / 2;
       const maxR = Math.min(w, h) * 0.34;
-      const labels = ['Sustain Q', 'Stabilità', 'Armonici', 'Profondità', 'Percussione', 'Sfregamento'];
+      const labels = ['Sustain EDI', 'Stabilità', 'Armonici', 'Profondità', 'Fattore Q', 'Voto Finale'];
       const n = labels.length;
 
-      ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
-      ctx.lineWidth = 1;
       for (let ring = 1; ring <= 4; ring++) {
         const r = (ring / 4) * maxR;
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
-          const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
           const x = cx + r * Math.cos(ang);
           const y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
@@ -4025,51 +4203,49 @@
         ctx.stroke();
       }
 
-      ctx.font = 'bold 10px Inter';
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px Inter';
       for (let i = 0; i < n; i++) {
-        const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
         const x = cx + maxR * Math.cos(ang);
         const y = cy + maxR * Math.sin(ang);
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
 
-        const lx = cx + (maxR + 24) * Math.cos(ang);
-        const ly = cy + (maxR + 16) * Math.sin(ang);
-        ctx.textAlign = 'center';
-        ctx.fillText(labels[i], lx, ly + 3);
+        const lx = cx + (maxR + 18) * Math.cos(ang);
+        const ly = cy + (maxR + 14) * Math.sin(ang);
+        ctx.textAlign = Math.cos(ang) > 0.2 ? 'left' : (Math.cos(ang) < -0.2 ? 'right' : 'center');
+        ctx.fillText(labels[i], lx, ly);
       }
 
       const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
       const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
 
-      const drawPoly = (item, strokeCol, fillCol) => {
-        if (!item) return;
-        const vals = [
-          item.sustainScore || 0,
-          item.stabilityScore || 0,
-          item.harmonicsScore || 0,
-          item.depthScore || 0,
-          item.scorePerc ?? item.scoreComb ?? 0,
-          item.scoreRub ?? item.scoreComb ?? 0
-        ];
+      const getVals = item => {
+        if (!item) return null;
+        const qNorm = clamp((item.qFactor / 6000) * 100, 15, 100);
+        return [item.sustainScore, item.stabilityScore, item.harmonicsScore, item.depthScore, qNorm, item.scoreComb];
+      };
+
+      const plotPoly = (vals, stroke, fill) => {
+        if (!vals) return;
         ctx.beginPath();
         vals.forEach((v, i) => {
           const r = (clamp(v, 0, 100) / 100) * maxR;
-          const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
           const x = cx + r * Math.cos(ang);
           const y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         });
         ctx.closePath();
-        ctx.fillStyle = fillCol;
+        ctx.fillStyle = fill;
         ctx.fill();
-        ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
         ctx.stroke();
       };
 
-      drawPoly(a, '#f59e0b', 'rgba(245, 158, 11, 0.22)');
-      drawPoly(b, '#22d3ee', 'rgba(34, 211, 238, 0.20)');
+      plotPoly(getVals(a), '#f59e0b', 'rgba(245, 158, 11, 0.22)');
+      plotPoly(getVals(b), '#22d3ee', 'rgba(34, 211, 238, 0.22)');
     }
 
     async function playBinauralComparison() {
@@ -4079,85 +4255,119 @@
         showToast('Seleziona due campane valide per l’ascolto binaurale.', 'warn');
         return;
       }
-      await playMultiFrequencies([a.f0Hz, b.f0Hz], 5.0);
-      showToast(`Ascolto binaurale: ${a.f0Hz} Hz + ${b.f0Hz} Hz (Δf = ${Math.abs(a.f0Hz - b.f0Hz).toFixed(2)} Hz)`, 'info');
+      try {
+        await ensureAudioContext();
+        const now = audioCtx.currentTime;
+        [a.f0Hz, b.f0Hz].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 4.8);
+          osc.connect(gain);
+          if (pan) {
+            pan.pan.setValueAtTime(idx === 0 ? -0.65 : 0.65, now);
+            gain.connect(pan);
+            pan.connect(audioCtx.destination);
+          } else {
+            gain.connect(audioCtx.destination);
+          }
+          osc.start(now);
+          osc.stop(now + 4.85);
+        });
+        showToast(`Ascolto binaurale: ${a.f0Hz} Hz (Sx) + ${b.f0Hz} Hz (Dx) — Δf = ${Math.abs(a.f0Hz - b.f0Hz).toFixed(2)} Hz`, 'success');
+      } catch (e) {
+        showToast('Audio non disponibile.', 'warn');
+      }
     }
 
     function renderSetComposerChecklist() {
       const box = document.getElementById('set-checklist');
       if (archiveItems.length === 0) {
-        box.innerHTML = '<div class="text-slate-500 col-span-full">Nessuna campana in archivio.</div>';
+        box.innerHTML = '<div class="col-span-full text-slate-500">Salva campane in archivio per comporre un set.</div>';
         return;
       }
-      box.innerHTML = archiveItems.map(it => `
-        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/40 cursor-pointer">
-          <input type="checkbox" value="${it.id}" ${selectedSetIds.has(it.id) ? 'checked' : ''} class="set-bell-chk accent-emerald-500" />
-          <span class="font-semibold text-slate-200 truncate">${it.name}</span>
-          <span class="ml-auto font-mono text-[11px] text-amber-300">${it.f0Hz}Hz</span>
-        </label>
-      `).join('');
+      box.innerHTML = archiveItems.map(it => {
+        const checked = selectedSetIds.has(it.id) ? 'checked' : '';
+        return `
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+            <input type="checkbox" ${checked} class="set-bell-chk accent-amber-500 rounded" data-id="${it.id}" />
+            <div class="truncate">
+              <div class="font-bold text-slate-200 truncate">${it.name}</div>
+              <div class="font-mono text-[10px] text-slate-400">${it.f0Hz} Hz (${it.f0Note.split(' ')[0]}) • Q ${it.qFactor}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
 
       box.querySelectorAll('.set-bell-chk').forEach(chk => {
         chk.addEventListener('change', e => {
-          if (e.target.checked) selectedSetIds.add(e.target.value);
-          else selectedSetIds.delete(e.target.value);
-          analyzeSelectedSet();
+          const id = e.target.dataset.id;
+          if (e.target.checked) selectedSetIds.add(id);
+          else selectedSetIds.delete(id);
+          analyzeSoundBathSet();
         });
       });
-      analyzeSelectedSet();
+      analyzeSoundBathSet();
     }
 
-    function analyzeSelectedSet() {
+    function analyzeSoundBathSet() {
       const out = document.getElementById('set-analysis-output');
       const selected = archiveItems.filter(x => selectedSetIds.has(x.id)).sort((a, b) => a.f0Hz - b.f0Hz);
       if (selected.length < 2) {
-        out.textContent = 'Seleziona almeno 2 campane per analizzare le sinergie binaurali e armoniche del set.';
+        out.innerHTML = 'Seleziona almeno 2 campane per analizzare le sinergie binaurali e armoniche del set.';
         return;
       }
+
       const pairs = [];
       for (let i = 0; i < selected.length; i++) {
         for (let j = i + 1; j < selected.length; j++) {
           const diff = Math.abs(selected[j].f0Hz - selected[i].f0Hz);
           const ratio = selected[j].f0Hz / Math.max(1, selected[i].f0Hz);
-          pairs.push(`• <strong>${selected[i].name}</strong> (${selected[i].f0Hz} Hz) + <strong>${selected[j].name}</strong> (${selected[j].f0Hz} Hz): Δf = <strong>${diff.toFixed(2)} Hz</strong> (${classifyBrainwave(diff)}), rapporto <strong>${ratio.toFixed(2)}×</strong>`);
+          if (diff >= 0.4 && diff <= 12.5) {
+            pairs.push(`• <strong>${selected[i].name} + ${selected[j].name}:</strong> Δf = <span class="font-mono text-amber-300">${diff.toFixed(2)} Hz</span> → ${classifyBrainwave(diff)}`);
+          } else if (Math.abs(ratio - 1.5) < 0.05 || Math.abs(ratio - 2.0) < 0.06 || Math.abs(ratio - 2.78) < 0.08) {
+            pairs.push(`• <strong>${selected[i].name} + ${selected[j].name}:</strong> rapporto armonico <span class="font-mono text-emerald-300">${ratio.toFixed(2)}×</span> (consonanza strutturale)`);
+          }
         }
       }
+
       out.innerHTML = `
-        <div class="font-bold text-emerald-400 mb-1.5">Analisi Set (${selected.length} campane da ${selected[0].f0Hz} Hz a ${selected[selected.length - 1].f0Hz} Hz):</div>
-        <div class="space-y-1">${pairs.join('<br/>')}</div>
+        <div class="font-bold text-white mb-1.5">Set Attivo (${selected.length} campane: ${selected.map(s => `${s.f0Hz}Hz`).join(' → ')})</div>
+        ${pairs.length > 0 ? pairs.join('<br/>') : 'Nessuna coppia binaurale stretta (<12 Hz) rilevata; ottima estensione timbrica multi-registro.'}
       `;
     }
 
     async function playSetChord() {
       const selected = archiveItems.filter(x => selectedSetIds.has(x.id));
       if (selected.length === 0) {
-        showToast('Spunta almeno una campana nel Compositore Set.', 'warn');
+        showToast('Seleziona almeno una campana nel Compositore Set.', 'warn');
         return;
       }
-      await playMultiFrequencies(selected.map(x => x.f0Hz), 5.0);
-      showToast(`Riproduzione accordo set (${selected.length} campane).`, 'info');
-    }
-
-    async function playMultiFrequencies(freqs, durSec) {
       try {
         await ensureAudioContext();
         const now = audioCtx.currentTime;
-        const master = audioCtx.createGain();
-        const perVoice = 0.25 / Math.max(1, Math.sqrt(freqs.length));
-        master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(perVoice, now + 0.08);
-        master.gain.exponentialRampToValueAtTime(0.0005, now + durSec);
-        master.connect(audioCtx.destination);
-
-        freqs.forEach(f => {
+        const gainPerVoice = Math.min(0.22, 0.55 / selected.length);
+        selected.forEach((b, idx) => {
           const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now);
-          osc.connect(master);
-          osc.start(now);
-          osc.stop(now + durSec + 0.05);
+          osc.frequency.setValueAtTime(b.f0Hz, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(gainPerVoice, now + idx * 0.18 + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 5.0);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + 5.05);
         });
-      } catch (_) {}
+        showToast(`Riproduzione accordo del set (${selected.length} campane)...`, 'success');
+      } catch (e) {
+        showToast('Audio non disponibile.', 'warn');
+      }
     }
   </script>
 </body>
