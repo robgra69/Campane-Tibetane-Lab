@@ -113,7 +113,7 @@
       </div>
     </div>
     <div class="flex-1 overflow-auto p-3 sm:p-6 bg-slate-950">
-      <iframe id="catalog-iframe" title="Anteprima Catalogo Campae Tibetane 2.0" class="w-full h-full min-h-[75vh] bg-white rounded-2xl border border-slate-800 shadow-2xl"></iframe>
+      <iframe id="catalog-iframe" title="Anteprima Catalogo Campane Tibetane 2.0" class="w-full h-full min-h-[75vh] bg-white rounded-2xl border border-slate-800 shadow-2xl"></iframe>
     </div>
   </div>
 
@@ -1107,7 +1107,7 @@
           </div>
           <h3 class="text-lg sm:text-xl font-extrabold text-white">Dedicato al Maestro Thonla Sonam</h3>
           <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            Questo laboratorio acustico è dedicato con profonda stima e gratitudine al <strong class="text-amber-300">Maestro Thonla Sonam</strong>, Per il suo insegnamento, animato da profonda compassione e da una sincera attenzione verso il benessere dell'essere umano affinchè il suono possa diventare non soltanto espressione di armonia, ma anche veicolo di consapevolezza, pace interiore e connessione profonda con sé stessi e con gli altri. Il suo prezioso contributo ha permesso di coniugare l’antica sapienza del suono con la precisione dell’analisi acustica moderna, nel rispetto di una tradizione che riconosce nell'amore, nella compassione e nell'armonia valori universali.
+            Questo laboratorio acustico è dedicato con profonda stima e gratitudine al <strong class="text-amber-300">Maestro Thonla Sonam</strong>, per il suo insegnamento, animato da profonda compassione e da una sincera attenzione verso il benessere dell'essere umano affinché il suono possa diventare non soltanto espressione di armonia, ma anche veicolo di consapevolezza, pace interiore e connessione profonda con sé stessi e con gli altri. Il suo prezioso contributo ha permesso di coniugare l’antica sapienza del suono con la precisione dell’analisi acustica moderna, nel rispetto di una tradizione che riconosce nell'amore, nella compassione e nell'armonia valori universali.
           </p>
           <div class="pt-2 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-amber-300/80">
             <span>Campane Tibetane Acoustic Lab Pro 2.0</span>
@@ -3882,11 +3882,14 @@
 
         if (res.beatHz > 0) {
           const bx = mapBeatX(res.beatHz);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(bx, botTop); ctx.lineTo(bx, botBottom); ctx.stroke();
+          ctx.setLineDash([]);
           ctx.fillStyle = '#fbbf24';
-          ctx.beginPath(); ctx.arc(bx, botTop + 20, 4.5, 0, Math.PI * 2); ctx.fill();
           ctx.font = 'bold 10px JetBrains Mono';
-          ctx.textAlign = res.beatHz > 8.5 ? 'right' : 'left';
-          ctx.fillText(`Picco DFT: ${res.beatHz.toFixed(2)} Hz`, res.beatHz > 8.5 ? bx - 8 : bx + 8, botTop + 24);
+          ctx.textAlign = bx > w - 120 ? 'right' : 'left';
+          ctx.fillText(`Picco: ${res.beatHz.toFixed(2)} Hz`, bx + (bx > w - 120 ? -6 : 6), botTop + 26);
         }
       }
 
@@ -3898,97 +3901,15 @@
       });
     }
 
-    // ==================== INDEXEDDB + LOCALSTORAGE ARCHIVE (COMPLETE RECORD) ====================
-    function openDatabase() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) { reject(new Error('IndexedDB non supportato')); return; }
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) {
-            db.createObjectStore(DB_STORE, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function initArchiveStorage() {
-      try {
-        const db = await openDatabase();
-        const tx = db.transaction(DB_STORE, 'readonly');
-        const store = tx.objectStore(DB_STORE);
-        const allReq = store.getAll();
-        allReq.onsuccess = () => {
-          archiveItems = allReq.result || [];
-          syncArchiveToLocalStorageFallback();
-          updateArchiveCounters();
-          renderArchiveGrid();
-        };
-      } catch (_) {
-        try {
-          const raw = localStorage.getItem(ARCHIVE_LS_KEY);
-          archiveItems = raw ? JSON.parse(raw) : [];
-        } catch (e) {
-          archiveItems = [];
-        }
-        updateArchiveCounters();
-        renderArchiveGrid();
-      }
-    }
-
-    function syncArchiveToLocalStorageFallback() {
-      try {
-        const lightweight = archiveItems.map(item => ({
-          ...item,
-          photoDataUrl: null,
-          savedBundles: null
-        }));
-        localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(lightweight));
-      } catch (_) {}
-    }
-
-    async function putArchiveItem(item) {
-      const idx = archiveItems.findIndex(x => x.id === item.id);
-      if (idx >= 0) archiveItems[idx] = item;
-      else archiveItems.unshift(item);
-      syncArchiveToLocalStorageFallback();
-      updateArchiveCounters();
-      try {
-        const db = await openDatabase();
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put(item);
-      } catch (_) {}
-    }
-
-    async function deleteArchiveItemById(id) {
-      archiveItems = archiveItems.filter(x => x.id !== id);
-      selectedSetIds.delete(id);
-      syncArchiveToLocalStorageFallback();
-      updateArchiveCounters();
-      renderArchiveGrid();
-      try {
-        const db = await openDatabase();
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).delete(id);
-      } catch (_) {}
-    }
-
-    function updateArchiveCounters() {
-      document.getElementById('header-archive-count').textContent = String(archiveItems.length);
-    }
-
-    function serializeBundleForStorage(bundle) {
+    // ==================== ARCHIVE SERIALIZATION (SAVES BOTH PERCUSSION & RUBBING + CHARTS) ====================
+    function serializeResultBundle(bundle) {
       if (!bundle || !bundle.result) return null;
       const r = bundle.result;
       return {
         mode: bundle.mode,
-        timestampStr: bundle.timestampStr,
-        wave: bundle.wave ? Array.from(bundle.wave.slice(0, 4096)) : null,
-        waterfall: Array.isArray(bundle.waterfall)
-          ? bundle.waterfall.slice(-90).map(row => Array.from(row))
-          : [],
+        timestampStr: bundle.timestampStr || '',
+        wave: bundle.wave ? Array.from(bundle.wave).slice(0, 2048) : [],
+        waterfall: Array.isArray(bundle.waterfall) ? bundle.waterfall.slice(-80).map(row => Array.from(row)) : [],
         result: {
           mode: r.mode,
           modeScore: r.modeScore,
@@ -4011,69 +3932,142 @@
           r2: r.r2,
           beatHz: r.beatHz,
           beatDepthDb: r.beatDepthDb,
-          dftSpectrum: r.dftSpectrum || [],
-          doubletData: r.doubletData || [],
-          doubletMetrics: r.doubletMetrics || null,
-          centsSeries: r.centsSeries || [],
-          upperEnvF0: r.upperEnvF0 || [],
-          upperEnvF1: r.upperEnvF1 || [],
-          schroederCurve: r.schroederCurve || [],
-          isoF0: {
-            teff: r.isoF0.teff,
-            t20: r.isoF0.t20,
-            slope: r.isoF0.slope,
-            intercept: r.isoF0.intercept,
-            r2: r.isoF0.r2,
-            peakDb: r.isoF0.peakDb
-          },
+          dftSpectrum: r.dftSpectrum,
+          doubletData: r.doubletData,
+          doubletMetrics: r.doubletMetrics,
+          centsSeries: r.centsSeries,
+          upperEnvF0: r.upperEnvF0,
+          upperEnvF1: r.upperEnvF1,
+          schroederCurve: r.schroederCurve,
+          isoF0: r.isoF0,
           f0DominanceDb: r.f0DominanceDb,
           centroidRatio: r.centroidRatio,
           snrDb: r.snrDb,
           noiseFloorDb: r.noiseFloorDb,
-          releaseTime: r.releaseTime,
-          peaks: r.peaks || [],
+          peaks: r.peaks,
           avgSpectrum: r.avgSpectrum ? Array.from(r.avgSpectrum) : [],
-          sampleRate: r.sampleRate || 48000,
-          fftSize: r.fftSize || 16384
+          sampleRate: r.sampleRate,
+          fftSize: r.fftSize
         }
       };
     }
 
-    function hydrateBundleFromStorage(savedBundle) {
-      if (!savedBundle || !savedBundle.result) return null;
-      const r = savedBundle.result;
+    function hydrateResultBundle(serialized) {
+      if (!serialized || !serialized.result) return null;
+      const r = serialized.result;
       return {
-        mode: savedBundle.mode,
-        timestampStr: savedBundle.timestampStr || 'Archivio',
+        mode: serialized.mode,
+        timestampStr: serialized.timestampStr || 'Archivio',
+        wave: Array.isArray(serialized.wave) && serialized.wave.length > 0 ? Float32Array.from(serialized.wave) : null,
+        waterfall: Array.isArray(serialized.waterfall) ? serialized.waterfall.map(row => Float32Array.from(row)) : [],
         frames: [],
-        wave: Array.isArray(savedBundle.wave) ? new Float32Array(savedBundle.wave) : null,
-        waterfall: Array.isArray(savedBundle.waterfall)
-          ? savedBundle.waterfall.map(row => new Float32Array(row))
-          : [],
         result: {
           ...r,
-          avgSpectrum: Array.isArray(r.avgSpectrum) ? new Float32Array(r.avgSpectrum) : new Float32Array(1024),
-          schroederCurve: r.schroederCurve || [],
-          isoF0: { ...(r.isoF0 || {}), curve: r.schroederCurve || [] }
+          avgSpectrum: Array.isArray(r.avgSpectrum) && r.avgSpectrum.length > 0 ? Float32Array.from(r.avgSpectrum) : null
         }
       };
     }
 
-    function compressPhotoToDataUrl(file) {
-      return new Promise((resolve) => {
-        if (!file) { resolve(null); return; }
+    function openIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB non supportato'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    async function initArchiveStorage() {
+      try {
+        const db = await openIndexedDB();
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const store = tx.objectStore(DB_STORE);
+        const items = await new Promise((resolve, reject) => {
+          const r = store.getAll();
+          r.onsuccess = () => resolve(r.result || []);
+          r.onerror = () => reject(r.error);
+        });
+        archiveItems = items;
+      } catch (_) {
+        try {
+          const raw = localStorage.getItem(ARCHIVE_LS_KEY);
+          archiveItems = raw ? JSON.parse(raw) : [];
+        } catch (__) {
+          archiveItems = [];
+        }
+      }
+      updateArchiveCountBadge();
+      renderArchiveGrid();
+      refreshComparisonSelectors();
+      renderSetComposerChecklist();
+    }
+
+    async function persistArchiveItem(item) {
+      const idx = archiveItems.findIndex(x => x.id === item.id);
+      if (idx >= 0) archiveItems[idx] = item;
+      else archiveItems.unshift(item);
+
+      try {
+        const db = await openIndexedDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(item);
+      } catch (_) {}
+
+      try {
+        localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(archiveItems));
+      } catch (__) {}
+
+      updateArchiveCountBadge();
+      renderArchiveGrid();
+      refreshComparisonSelectors();
+      renderSetComposerChecklist();
+    }
+
+    async function deleteArchiveItem(id) {
+      archiveItems = archiveItems.filter(x => x.id !== id);
+      selectedSetIds.delete(id);
+      try {
+        const db = await openIndexedDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(id);
+      } catch (_) {}
+      try {
+        localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(archiveItems));
+      } catch (__) {}
+      updateArchiveCountBadge();
+      renderArchiveGrid();
+      refreshComparisonSelectors();
+      renderSetComposerChecklist();
+      showToast('Scheda eliminata dall’archivio.', 'info');
+    }
+
+    function updateArchiveCountBadge() {
+      document.getElementById('header-archive-count').textContent = String(archiveItems.length);
+    }
+
+    async function compressPhotoToDataURL(file) {
+      return new Promise(resolve => {
+        if (!file) return resolve(null);
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = ev => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 420;
-            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const c = document.createElement('canvas');
-            c.width = Math.round(img.width * scale);
-            c.height = Math.round(img.height * scale);
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, c.width, c.height);
-            resolve(c.toDataURL('image/jpeg', 0.78));
+            const canvas = document.createElement('canvas');
+            const maxDim = 560;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.80));
           };
           img.onerror = () => resolve(null);
           img.src = ev.target.result;
@@ -4086,272 +4080,238 @@
     async function handleSaveBellToArchive() {
       const res = currentMeasurement.activeResult;
       if (!res) {
-        showToast('Esegui prima una misura acustica prima di salvare.', 'warn');
+        showToast('Esegui prima una misura o un test DSP prima di salvare.', 'warn');
         return;
       }
       const nameInput = document.getElementById('save-name');
-      const name = nameInput.value.trim();
-      if (!name) {
-        showToast('Inserisci il Nome / Sigla della campana.', 'warn');
-        nameInput.focus();
-        return;
-      }
-
-      const fileInput = document.getElementById('save-photo');
-      const newPhotoDataUrl = await compressPhotoToDataUrl(fileInput.files && fileInput.files[0]);
+      const name = nameInput.value.trim() || `${document.getElementById('save-type').value} ${Math.round(res.f0Hz)} Hz`;
+      const comb = currentMeasurement.combinedScore || computeCombinedEvaluation(currentMeasurement.percussion, currentMeasurement.rubbing);
+      const noteInfo = freqToNoteInfo(res.f0Hz);
+      const structured = buildStructuredProfessionalJudgment(res, comb);
+      const photoFile = document.getElementById('save-photo').files[0];
       const existing = editingBellId ? archiveItems.find(x => x.id === editingBellId) : null;
-      const comb = currentMeasurement.combinedScore || computeCombinedEvaluation(
-        currentMeasurement.percussion,
-        currentMeasurement.rubbing
-      );
-      const judgment = buildStructuredProfessionalJudgment(res, comb);
-
-      const savedBundles = {
-        percussion: serializeBundleForStorage(chartBundles.percussion),
-        rubbing: serializeBundleForStorage(chartBundles.rubbing)
-      };
+      const photoData = photoFile ? await compressPhotoToDataURL(photoFile) : (existing ? existing.photoData : null);
 
       const item = {
         id: editingBellId || `bell_${Date.now()}`,
         createdAt: existing ? existing.createdAt : new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
         name,
         type: document.getElementById('save-type').value,
-        dims: document.getElementById('save-dims').value.trim(),
-        somaticVib: Number(document.getElementById('save-vib').value),
+        dims: document.getElementById('save-dims').value.trim() || 'N/D',
+        vib: Number(document.getElementById('save-vib').value),
         notes: document.getElementById('save-notes').value.trim(),
-        photoDataUrl: newPhotoDataUrl || (existing ? existing.photoDataUrl : null),
+        photoData,
         a4Ref: appSettings.a4,
-        malletUsed: appSettings.mallet,
-        micDistance: appSettings.distance,
+        mallet: appSettings.mallet,
+        distance: appSettings.distance,
         sustainStrictness: appSettings.sustainStrictness,
         f0Hz: Number(res.f0Hz.toFixed(2)),
-        noteFull: freqToNoteInfo(res.f0Hz).full,
+        noteFull: noteInfo.full,
         f1Hz: Number(res.f1Hz.toFixed(1)),
         f1Ratio: Number(res.f1Ratio.toFixed(2)),
         teff_f0: Number(res.teff_f0.toFixed(1)),
-        t20_f0: Number(res.t20_f0.toFixed(1)),
-        teff_f1: Number(res.teff_f1.toFixed(1)),
         qFactor: res.qFactor,
-        tailPurityRatio: Number(res.tailPurityRatio.toFixed(2)),
         beatHz: Number(res.beatHz.toFixed(2)),
         sigmaCents: Number(res.sigmaCents.toFixed(2)),
         r2: Number(res.r2.toFixed(3)),
-        f0DominanceDb: Number(res.f0DominanceDb.toFixed(1)),
         sustainScore: res.sustainScore,
         stabilityScore: res.stabilityScore,
         harmonicsScore: res.harmonicsScore,
         depthScore: res.depthScore,
-        percScore: comb.vPerc,
-        rubScore: comb.vRub,
-        combinedScore: comb.finalScore,
-        dominanceBonus: Number(comb.dominanceBonus.toFixed(1)),
-        tierLabel: judgment.tierLabel,
-        executiveSummary: judgment.executivePlain,
-        peaks: res.peaks.slice(0, 8).map(p => ({ freq: Number(p.freq.toFixed(2)), db: Number(p.db.toFixed(1)) })),
-        savedBundles
+        vPerc: comb.vPerc,
+        vRub: comb.vRub,
+        finalScore: comb.finalScore,
+        vocation: comb.vocation,
+        tierLabel: structured.tierLabel,
+        executiveSummary: structured.executivePlain,
+        peaks: res.peaks.slice(0, 8),
+        // Full serialized bundles for both modes & all 6 charts
+        savedBundles: {
+          percussion: serializeResultBundle(chartBundles.percussion),
+          rubbing: serializeResultBundle(chartBundles.rubbing)
+        }
       };
 
-      await putArchiveItem(item);
+      await persistArchiveItem(item);
       editingBellId = null;
       nameInput.value = '';
-      document.getElementById('save-dims').value = '';
       document.getElementById('save-notes').value = '';
-      fileInput.value = '';
-      document.getElementById('loaded-archive-banner').classList.add('hidden');
-      renderArchiveGrid();
-      showToast(`"${item.name}" salvata in Archivio completo (parametri + grafici)!`, 'success');
+      document.getElementById('save-photo').value = '';
+      showToast(`"${item.name}" salvata con successo (Percussione + Sfregamento + 6 Grafici)!`, 'success');
     }
 
     function renderArchiveGrid() {
       const grid = document.getElementById('archive-grid');
       const query = document.getElementById('arch-search').value.trim().toLowerCase();
       const typeFilter = document.getElementById('arch-filter-type').value;
-      const sortMode = document.getElementById('arch-sort').value;
+      const sortBy = document.getElementById('arch-sort').value;
 
-      let list = [...archiveItems];
-      if (typeFilter !== 'all') list = list.filter(b => b.type === typeFilter);
-      if (query) {
-        list = list.filter(b =>
-          b.name.toLowerCase().includes(query) ||
-          b.noteFull.toLowerCase().includes(query) ||
-          String(b.f0Hz).includes(query) ||
-          (b.tierLabel && b.tierLabel.toLowerCase().includes(query))
-        );
-      }
+      let list = archiveItems.filter(item => {
+        if (typeFilter !== 'all' && item.type !== typeFilter) return false;
+        if (query) {
+          const hay = `${item.name} ${item.noteFull} ${item.f0Hz} ${item.tierLabel || ''} ${item.notes || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
 
-      if (sortMode === 'score') list.sort((a, b) => b.combinedScore - a.combinedScore);
-      else if (sortMode === 'f0_asc') list.sort((a, b) => a.f0Hz - b.f0Hz);
-      else if (sortMode === 'q_desc') list.sort((a, b) => b.qFactor - a.qFactor);
-      else list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      list.sort((a, b) => {
+        if (sortBy === 'score') return (b.finalScore || 0) - (a.finalScore || 0);
+        if (sortBy === 'f0_asc') return (a.f0Hz || 0) - (b.f0Hz || 0);
+        if (sortBy === 'q_desc') return (b.qFactor || 0) - (a.qFactor || 0);
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nessuna campana trovata.</div>';
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nessuna campana trovata con i filtri selezionati.</div>';
         return;
       }
 
-      grid.innerHTML = list.map(b => {
-        const hasBundles = Boolean(b.savedBundles && (b.savedBundles.percussion || b.savedBundles.rubbing));
+      grid.innerHTML = list.map(item => {
+        const hasPerc = item.vPerc !== null && item.vPerc !== undefined;
+        const hasRub = item.vRub !== null && item.vRub !== undefined;
         return `
-        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 transition">
-          <div class="flex gap-3">
-            ${b.photoDataUrl
-              ? `<img src="${b.photoDataUrl}" alt="${escapeHtml(b.name)}" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />`
-              : `<div class="w-16 h-16 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shrink-0">${b.f0Hz}Hz</div>`
-            }
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start justify-between gap-2">
-                <h4 class="font-bold text-sm text-white truncate">${escapeHtml(b.name)}</h4>
-                <span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/35 font-mono font-extrabold text-xs shrink-0">${b.combinedScore}/100</span>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${item.photoData
+                  ? `<img src="${item.photoData}" alt="${escapeHtml(item.name)}" class="w-14 h-14 rounded-xl object-cover border border-slate-700 shrink-0" />`
+                  : `<div class="w-14 h-14 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shrink-0">${Math.round(item.f0Hz)}Hz</div>`}
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="font-bold text-white text-sm">${escapeHtml(item.name)}</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(item.type)}</span>
+                  </div>
+                  <div class="text-xs font-mono text-slate-300 mt-0.5">${item.f0Hz} Hz • ${escapeHtml(item.noteFull)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(item.dims)} • ${item.tierLabel || 'Certificata'}</div>
+                </div>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(b.type)} ${b.dims ? '• ' + escapeHtml(b.dims) : ''}</div>
-              <div class="flex flex-wrap gap-1.5 mt-1.5 font-mono text-[11px]">
-                <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300">f0 ${b.f0Hz}Hz (${b.noteFull})</span>
-                <span class="px-2 py-0.5 rounded bg-slate-900 text-emerald-300">Q ${b.qFactor} • Teff ${b.teff_f0}s</span>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-mono font-extrabold text-amber-400 tabular-nums">${item.finalScore}/100</div>
+                <div class="text-[10px] font-mono text-slate-400">
+                  P:${hasPerc ? item.vPerc : '--'} | S:${hasRub ? item.vRub : '--'}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="text-[11px] text-slate-300 bg-slate-900/70 rounded-xl p-2.5 border border-slate-800/80 line-clamp-2">
-            ${escapeHtml(b.executiveSummary || b.tierLabel || '')}
-          </div>
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] font-mono text-center bg-slate-900/90 rounded-xl p-2 tabular-nums">
+              <div><span class="text-slate-500 block">Q / Teff</span><strong class="text-emerald-300">Q${item.qFactor} (${item.teff_f0}s)</strong></div>
+              <div><span class="text-slate-500 block">Stabilità</span><strong class="text-cyan-300">${item.stabilityScore}/100</strong></div>
+              <div><span class="text-slate-500 block">Armonici</span><strong class="text-indigo-300">${item.harmonicsScore}/100</strong></div>
+              <div><span class="text-slate-500 block">Profondità</span><strong class="text-orange-300">${item.depthScore}/100</strong></div>
+            </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-xs">
-            <span class="text-[10px] font-mono ${hasBundles ? 'text-emerald-400' : 'text-slate-500'}">
-              ${hasBundles ? '❄ 6 Grafici + Dati Completi' : 'Dati Metrologici'}
-            </span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="loadBellIntoLab('${b.id}', 'tab-measure')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 font-bold text-[11px] transition">Riapri Scheda</button>
-              <button type="button" onclick="loadBellIntoLab('${b.id}', 'tab-charts')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-[11px] transition">Vedi Grafici</button>
-              <button type="button" onclick="deleteArchiveItemById('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[11px] transition">Elimina</button>
+            ${item.executiveSummary ? `<p class="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">${escapeHtml(item.executiveSummary)}</p>` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="loadArchivedBellIntoLab('${item.id}', 'tab-measure')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-bold text-[11px]">
+                  Ricarica Scheda
+                </button>
+                <button type="button" onclick="loadArchivedBellIntoLab('${item.id}', 'tab-charts')" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-bold text-[11px]">
+                  Vedi Grafici
+                </button>
+              </div>
+              <button type="button" onclick="deleteArchiveItem('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-[11px]">
+                Elimina
+              </button>
             </div>
           </div>
-        </div>
-      `;
+        `;
       }).join('');
     }
 
-    window.deleteArchiveItemById = deleteArchiveItemById;
+    window.loadArchivedBellIntoLab = function(id, targetTab = 'tab-measure') {
+      const item = archiveItems.find(x => x.id === id);
+      if (!item) return;
 
-    window.loadBellIntoLab = function(id, targetTab = 'tab-measure') {
-      const b = archiveItems.find(x => x.id === id);
-      if (!b) return;
-      editingBellId = b.id;
-      document.getElementById('save-name').value = b.name;
-      document.getElementById('save-type').value = b.type;
-      document.getElementById('save-dims').value = b.dims || '';
-      document.getElementById('save-vib').value = String(b.somaticVib || 4);
-      document.getElementById('save-notes').value = b.notes || '';
+      editingBellId = item.id;
+      document.getElementById('save-name').value = item.name;
+      document.getElementById('save-type').value = item.type;
+      document.getElementById('save-dims').value = item.dims === 'N/D' ? '' : item.dims;
+      document.getElementById('save-vib').value = String(item.vib || 4);
+      document.getElementById('save-notes').value = item.notes || '';
 
       const banner = document.getElementById('loaded-archive-banner');
-      const bannerTxt = document.getElementById('loaded-archive-text');
-      bannerTxt.textContent = `Scheda caricata dall'Archivio: "${b.name}" (${b.f0Hz} Hz • Voto ${b.combinedScore}/100)`;
+      document.getElementById('loaded-archive-text').textContent =
+        `Scheda caricata dall'Archivio: "${item.name}" (${item.f0Hz} Hz • Voto ${item.finalScore}/100) — Puoi aggiungere o sovrascrivere Percussione o Sfregamento e salvare.`;
       banner.classList.remove('hidden');
 
-      if (b.savedBundles && (b.savedBundles.percussion || b.savedBundles.rubbing)) {
-        const bPerc = hydrateBundleFromStorage(b.savedBundles.percussion);
-        const bRub = hydrateBundleFromStorage(b.savedBundles.rubbing);
+      const bPerc = item.savedBundles && item.savedBundles.percussion ? hydrateResultBundle(item.savedBundles.percussion) : null;
+      const bRub = item.savedBundles && item.savedBundles.rubbing ? hydrateResultBundle(item.savedBundles.rubbing) : null;
 
-        chartBundles = { percussion: bPerc, rubbing: bRub };
-        currentMeasurement.percussion = bPerc ? bPerc.result : null;
-        currentMeasurement.rubbing = bRub ? bRub.result : null;
-        const primary = bPerc || bRub;
-        currentMeasurement.activeResult = primary.result;
+      chartBundles.percussion = bPerc;
+      chartBundles.rubbing = bRub;
+
+      currentMeasurement.percussion = bPerc ? bPerc.result : null;
+      currentMeasurement.rubbing = bRub ? bRub.result : null;
+
+      const primaryBundle = bPerc || bRub;
+      if (primaryBundle && primaryBundle.result) {
+        currentMeasurement.activeResult = primaryBundle.result;
         currentMeasurement.combinedScore = computeCombinedEvaluation(
           currentMeasurement.percussion,
           currentMeasurement.rubbing
         );
-        activeChartSource = bPerc ? 'percussion' : 'rubbing';
+        activeChartSource = primaryBundle.mode;
         syncChartSourceButtonsUI();
         updateWizardUI();
-        updateDashboardUI(primary.result);
-        updateAllChartComments(primary.result);
+        updateDashboardUI(primaryBundle.result);
+        updateAllChartComments(primaryBundle.result);
         redrawAllCharts();
-      } else {
-        // Fallback synthesis if imported from an older lightweight JSON backup
-        const synthWave = new Float32Array(4096);
-        for (let i = 0; i < synthWave.length; i++) {
-          const t = i / 48000;
-          synthWave[i] = 0.65 * Math.sin(2 * Math.PI * b.f0Hz * t) + 0.16 * Math.sin(2 * Math.PI * b.f1Hz * t);
-        }
-        const synthResult = {
-          mode: 'percussion',
-          modeScore: b.percScore || b.combinedScore,
-          f0Hz: b.f0Hz,
-          f1Hz: b.f1Hz,
-          f1Ratio: b.f1Ratio,
-          teff_f0: b.teff_f0,
-          t20_f0: b.t20_f0 || b.teff_f0,
-          teff_f1: b.teff_f1,
-          decayRateDbSec: 20 / Math.max(0.5, b.teff_f0),
-          qFactor: b.qFactor,
-          tailPurityRatio: b.tailPurityRatio,
-          sustainBreakdown: computeStrictSustainScore(b.f0Hz, b.teff_f0, b.qFactor, b.tailPurityRatio),
-          sustainScore: b.sustainScore,
-          stabilityScore: b.stabilityScore,
-          harmonicsScore: b.harmonicsScore,
-          depthScore: b.depthScore,
-          antiChatterScore: 84,
-          sigmaCents: b.sigmaCents,
-          r2: b.r2,
-          beatHz: b.beatHz,
-          beatDepthDb: 2.2,
-          dftSpectrum: [],
-          doubletData: [],
-          doubletMetrics: { hasDoublet: false, deltaF: 0, ampDiffDb: 99 },
-          centsSeries: [0, 0.1, -0.1, 0],
-          upperEnvF0: [{ t: 0, db: -6 }, { t: b.teff_f0, db: -26 }],
-          upperEnvF1: [{ t: 0, db: -14 }, { t: b.teff_f1, db: -34 }],
-          schroederCurve: [{ t: 0, db: -6 }, { t: b.teff_f0, db: -26 }],
-          isoF0: { teff: b.teff_f0, t20: b.teff_f0, slope: -20 / b.teff_f0, intercept: -6, r2: b.r2, peakDb: -6, curve: [] },
-          f0DominanceDb: b.f0DominanceDb,
-          centroidRatio: 1.25,
-          snrDb: 45,
-          noiseFloorDb: -85,
-          releaseTime: 0,
-          peaks: b.peaks || [{ freq: b.f0Hz, db: -6 }, { freq: b.f1Hz, db: -14 }],
-          avgSpectrum: new Float32Array(2048).fill(-85),
-          sampleRate: 48000,
-          fftSize: 16384
-        };
-        applyMeasurementResult(synthResult, synthWave, [], []);
       }
 
       activateTab(targetTab);
-      showToast(`Scheda "${b.name}" caricata con tutti i parametri e grafici.`, 'info');
+      showToast(`"${item.name}" caricata con tutti i parametri e grafici salvati.`, 'success');
     };
+
+    window.deleteArchiveItem = deleteArchiveItem;
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function exportArchiveCSV() {
-      if (archiveItems.length === 0) { showToast('Archivio vuoto.', 'warn'); return; }
-      const headers = ['Nome', 'Tipologia', 'Dimensioni', 'La4_Hz', 'f0_Hz', 'Nota', 'f1_Hz', 'f1_f0', 'Teff_EDI_s', 'Q_Factor', 'Beat_Hz', 'Sigma_Cents', 'R2', 'Voto_Sustain', 'Voto_Stabilita', 'Voto_Armonici', 'Voto_Profondita', 'Voto_Percussione', 'Voto_Sfregamento', 'Voto_Combinato', 'Classe'];
-      const rows = archiveItems.map(b => [
-        `"${b.name.replace(/"/g, '""')}"`, `"${b.type}"`, `"${(b.dims || '').replace(/"/g, '""')}"`,
-        b.a4Ref, b.f0Hz, `"${b.noteFull}"`, b.f1Hz, b.f1Ratio, b.teff_f0, b.qFactor, b.beatHz, b.sigmaCents, b.r2,
-        b.sustainScore, b.stabilityScore, b.harmonicsScore, b.depthScore, b.percScore ?? '', b.rubScore ?? '', b.combinedScore, `"${b.tierLabel}"`
+      if (archiveItems.length === 0) {
+        showToast('Archivio vuoto.', 'warn');
+        return;
+      }
+      const headers = ['Nome', 'Tipologia', 'Dimensioni', 'f0_Hz', 'Nota', 'f1_Hz', 'f1_f0', 'Teff_s', 'Q', 'Beat_Hz', 'Sigma_cents', 'Sustain', 'Stabilita', 'Armonici', 'Profondita', 'Percussione', 'Sfregamento', 'Voto_Finale', 'Classe'];
+      const rows = archiveItems.map(i => [
+        `"${(i.name || '').replace(/"/g, '""')}"`,
+        `"${i.type}"`,
+        `"${(i.dims || '').replace(/"/g, '""')}"`,
+        i.f0Hz, `"${i.noteFull}"`, i.f1Hz, i.f1Ratio, i.teff_f0, i.qFactor, i.beatHz, i.sigmaCents,
+        i.sustainScore, i.stabilityScore, i.harmonicsScore, i.depthScore,
+        i.vPerc ?? '', i.vRub ?? '', i.finalScore, `"${i.tierLabel || ''}"`
       ].join(';'));
-      triggerBlobDownload('﻿' + [headers.join(';'), ...rows].join('
-'), 'Catalogo_Campane_Tibetane_2_0.csv', 'text/csv;charset=utf-8');
+
+      const blob = new Blob(['﻿' + [headers.join(';'), ...rows].join('
+')], { type: 'text/csv;charset=utf-8;' });
+      triggerFileDownload(blob, `Archivio_Campane_Tibetane_2_0_${new Date().toISOString().slice(0, 10)}.csv`);
     }
 
     function exportArchiveJSON() {
-      triggerBlobDownload(JSON.stringify(archiveItems, null, 2), 'Backup_Campane_Tibetane_2_0.json', 'application/json');
+      if (archiveItems.length === 0) {
+        showToast('Archivio vuoto.', 'warn');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(archiveItems, null, 2)], { type: 'application/json' });
+      triggerFileDownload(blob, `Backup_Campane_Tibetane_2_0_${new Date().toISOString().slice(0, 10)}.json`);
     }
 
     function importArchiveJSON(e) {
-      const file = e.target.files && e.target.files[0];
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async (ev) => {
+      reader.onload = async ev => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Formato non valido');
-          for (const item of parsed) { if (item && item.id && item.name) await putArchiveItem(item); }
-          renderArchiveGrid();
-          showToast(`Importate ${parsed.length} campane nel database.`, 'success');
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported)) throw new Error('Formato non valido');
+          for (const item of imported) {
+            if (item && item.id && item.f0Hz) await persistArchiveItem(item);
+          }
+          showToast(`Importate ${imported.length} schede campane.`, 'success');
         } catch (_) {
           showToast('File JSON non valido.', 'error');
         }
@@ -4359,159 +4319,160 @@
       reader.readAsText(file);
     }
 
-    function triggerBlobDownload(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
+    function triggerFileDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+        a.remove();
+      }, 200);
     }
 
-    // ==================== CATALOG GENERATOR WITH TRIBUTE FOOTER ====================
+    // ==================== PDF / PRINT CATALOG ====================
     function buildCatalogDocumentHTML() {
-      const dateStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
-      const cardsHtml = archiveItems.map((b, idx) => `
-        <div class="bell-card">
+      const today = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+      const cardsHtml = archiveItems.map((item, idx) => `
+        <article class="bell-card">
           <div class="bell-header">
             <div>
-              <div class="bell-index">SCHEDA CERTIFICATA #${idx + 1} • ${escapeHtml(b.type)}</div>
-              <h2>${escapeHtml(b.name)}</h2>
-              <div class="bell-sub">${escapeHtml(b.dims || 'Dimensioni N/D')} • Rilievo: ${escapeHtml(b.malletUsed || 'Feltro Medio')} (${escapeHtml(b.micDistance || '20 cm')}) • Diapason La4=${b.a4Ref || 440}Hz</div>
+              <span class="badge">${escapeHtml(item.type)} • #${idx + 1}</span>
+              <h2>${escapeHtml(item.name)}</h2>
+              <p class="sub">${escapeHtml(item.dims)} • Batacchio: ${escapeHtml(item.mallet || 'Feltro Medio')} • La4 = ${item.a4Ref || 440} Hz</p>
             </div>
             <div class="score-box">
-              <div class="score-num">${b.combinedScore}<span>/100</span></div>
-              <div class="score-tier">${escapeHtml(b.tierLabel || '')}</div>
+              <div class="score-main">${item.finalScore}<span>/100</span></div>
+              <div class="score-sub">Perc: ${item.vPerc ?? '--'} | Sfreg: ${item.vRub ?? '--'}</div>
             </div>
           </div>
           <div class="kpi-grid">
-            <div><span>Fondamentale f0</span><strong>${b.f0Hz} Hz (${escapeHtml(b.noteFull)})</strong></div>
-            <div><span>1° Sovratono f1</span><strong>${b.f1Hz} Hz (${b.f1Ratio}×)</strong></div>
-            <div><span>Fattore Q &amp; Teff EDI</span><strong>Q ${b.qFactor} • ${b.teff_f0} s</strong></div>
-            <div><span>Battimento &amp; σ</span><strong>${b.beatHz} Hz • σ=${b.sigmaCents}c</strong></div>
-            <div><span>Sustain / Stabilità</span><strong>${b.sustainScore}/100 • ${b.stabilityScore}/100</strong></div>
-            <div><span>Armonici / Profondità</span><strong>${b.harmonicsScore}/100 • ${b.depthScore}/100</strong></div>
+            <div class="kpi"><span>Fondamentale f0</span><strong>${item.f0Hz} Hz (${escapeHtml(item.noteFull)})</strong></div>
+            <div class="kpi"><span>1° Sovratono f1</span><strong>${item.f1Hz} Hz (${item.f1Ratio}×)</strong></div>
+            <div class="kpi"><span>Fattore Q &amp; Teff EDI</span><strong>Q ${item.qFactor} (${item.teff_f0} s)</strong></div>
+            <div class="kpi"><span>Doppietto / Deriva</span><strong>${item.beatHz} Hz • σ ${item.sigmaCents}c</strong></div>
           </div>
-          <p class="exec-text">${escapeHtml(b.executiveSummary || '')}</p>
-        </div>
+          <div class="bars-row">
+            <span>Sustain: <strong>${item.sustainScore}/100</strong></span>
+            <span>Stabilità: <strong>${item.stabilityScore}/100</strong></span>
+            <span>Armonici: <strong>${item.harmonicsScore}/100</strong></span>
+            <span>Profondità: <strong>${item.depthScore}/100</strong></span>
+          </div>
+          <p class="judgment">${escapeHtml(item.executiveSummary || '')}</p>
+        </article>
       `).join('');
 
       return `<!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <title>Catalogo Acustico Certificato 2.0 — Roberto Grasso</title>
-  <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 28px; line-height: 1.5; }
-    .cover { border-bottom: 3px solid #d97706; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
-    .cover h1 { margin: 0; font-size: 22px; color: #0f172a; }
-    .cover p { margin: 4px 0 0; font-size: 12px; color: #475569; }
-    .bell-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 18px; page-break-inside: avoid; background: #ffffff; }
-    .bell-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; }
-    .bell-index { font-size: 10px; font-weight: 700; color: #b45309; letter-spacing: 0.06em; }
-    .bell-header h2 { margin: 2px 0; font-size: 17px; }
-    .bell-sub { font-size: 11px; color: #64748b; }
-    .score-box { text-align: right; background: #fffbeb; border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 10px; }
-    .score-num { font-size: 20px; font-weight: 800; color: #b45309; }
-    .score-num span { font-size: 12px; }
-    .score-tier { font-size: 10px; font-weight: 700; color: #78350f; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .kpi-grid div { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; }
-    .kpi-grid span { display: block; font-size: 10px; color: #64748b; }
-    .kpi-grid strong { font-size: 12px; color: #0f172a; }
-    .exec-text { font-size: 12px; color: #334155; margin: 0; background: #f8fafc; padding: 10px; border-radius: 8px; }
-    .tribute { margin-top: 28px; padding: 18px; border-radius: 12px; background: #fffbeb; border: 1px solid #f59e0b; page-break-inside: avoid; }
-    .tribute h3 { margin: 0 0 6px; font-size: 15px; color: #92400e; }
-    .tribute p { margin: 0; font-size: 12px; color: #451a03; }
-  </style>
+<meta charset="UTF-8" />
+<title>Catalogo Acustico Campane Tibetane 2.0 — Roberto Grasso</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 24px; background: #fff; }
+  header { border-bottom: 3px solid #d97706; padding-bottom: 14px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: flex-end; }
+  h1 { margin: 0; font-size: 22px; color: #0f172a; }
+  .meta { font-size: 12px; color: #475569; margin-top: 4px; }
+  .bell-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 16px; page-break-inside: avoid; background: #f8fafc; }
+  .bell-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+  .badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  h2 { margin: 4px 0; font-size: 17px; }
+  .sub { margin: 0; font-size: 12px; color: #64748b; }
+  .score-box { text-align: right; background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 10px; }
+  .score-main { font-size: 22px; font-weight: 800; color: #fbbf24; }
+  .score-main span { font-size: 12px; color: #cbd5e1; }
+  .score-sub { font-size: 10px; color: #94a3b8; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; }
+  .kpi span { display: block; font-size: 10px; color: #64748b; }
+  .kpi strong { font-size: 12px; color: #0f172a; }
+  .bars-row { display: flex; justify-content: space-between; background: #e2e8f0; padding: 6px 12px; border-radius: 8px; font-size: 11px; margin-bottom: 10px; }
+  .judgment { font-size: 12px; line-height: 1.5; color: #1e293b; margin: 0; }
+</style>
 </head>
 <body>
-  <div class="cover">
+  <header>
     <div>
-      <h1>Catalogo Acustico Certificato — Campane Tibetane 2.0</h1>
-      <p>Analisi Metrologica Selettiva Schroeder EDI &amp; Fattore Q • Ideato da <strong>Roberto Grasso</strong></p>
+      <h1>Catalogo Acustico Certificato 2.0 — Campane Tibetane</h1>
+      <div class="meta">Campane Tibetane Acoustic Lab Pro 2.0 • Ideato da Roberto Grasso • Data: ${today}</div>
     </div>
-    <div style="text-align:right;font-size:11px;color:#475569;">
-      Data: <strong>${dateStr}</strong><br/>Campane catalogate: <strong>${archiveItems.length}</strong>
-    </div>
-  </div>
-  ${cardsHtml || '<p>Nessuna campana in archivio.</p>'}
-  <div class="tribute">
-    <h3>Dedicato al Maestro Thonla Sonam</h3>
-    <p>Questo laboratorio acustico è dedicato con profonda stima e gratitudine al <strong>Maestro Thonla Sonam</strong>, Per il suo insegnamento, animato da profonda compassione e da una sincera attenzione verso il benessere dell'essere umano affinchè il suono possa diventare non soltanto espressione di armonia, ma anche veicolo di consapevolezza, pace interiore e connessione profonda con sé stessi e con gli altri. Il suo prezioso contributo ha permesso di coniugare l’antica sapienza del suono con la precisione dell’analisi acustica moderna, nel rispetto di una tradizione che riconosce nell'amore, nella compassione e nell'armonia valori universali.</p>
-  </div>
+    <div class="meta"><strong>${archiveItems.length}</strong> strumenti certificati</div>
+  </header>
+  ${cardsHtml || '<p>Nessuna campana presente in archivio.</p>'}
 </body>
 </html>`;
     }
 
     function openCatalogPreviewModal() {
       if (archiveItems.length === 0) {
-        showToast('Salva almeno una campana in Archivio prima di generare il catalogo.', 'warn');
+        showToast('Salva almeno una campana in archivio prima di generare il catalogo.', 'warn');
         return;
       }
       const html = buildCatalogDocumentHTML();
-      document.getElementById('catalog-iframe').srcdoc = html;
+      const iframe = document.getElementById('catalog-iframe');
+      iframe.srcdoc = html;
       document.getElementById('catalog-modal').classList.remove('hidden');
     }
 
     function downloadCatalogHtmlFile() {
       const html = buildCatalogDocumentHTML();
-      triggerBlobDownload(html, 'Catalogo_Campane_Tibetane_2_0.html', 'text/html;charset=utf-8');
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      triggerFileDownload(blob, `Catalogo_Campane_Tibetane_2_0_${new Date().toISOString().slice(0, 10)}.html`);
     }
 
-    // ==================== COMPARISON A VS B & SET COMPOSER ====================
+    // ==================== COMPARE A vs B & SET COMPOSER ====================
     function refreshComparisonSelectors() {
       const selA = document.getElementById('cmp-select-a');
       const selB = document.getElementById('cmp-select-b');
+      if (!selA || !selB) return;
+
       if (archiveItems.length === 0) {
         selA.innerHTML = '<option value="">Archivio vuoto</option>';
         selB.innerHTML = '<option value="">Archivio vuoto</option>';
         return;
       }
-      const opts = archiveItems.map(b => `<option value="${b.id}">${escapeHtml(b.name)} (${b.f0Hz} Hz • ${b.combinedScore}/100)</option>`).join('');
+
+      const opts = archiveItems.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${i.f0Hz} Hz • ${i.finalScore}/100)</option>`).join('');
       const prevA = selA.value;
       const prevB = selB.value;
       selA.innerHTML = opts;
       selB.innerHTML = opts;
-      if (prevA && archiveItems.some(x => x.id === prevA)) selA.value = prevA;
-      if (prevB && archiveItems.some(x => x.id === prevB)) selB.value = prevB;
-      else if (archiveItems.length > 1) selB.selectedIndex = 1;
-      updateComparisonDetails();
-    }
 
-    function getSelectedComparisonPair() {
-      const idA = document.getElementById('cmp-select-a').value;
-      const idB = document.getElementById('cmp-select-b').value;
-      return { a: archiveItems.find(x => x.id === idA) || null, b: archiveItems.find(x => x.id === idB) || null };
+      if (archiveItems.some(x => x.id === prevA)) selA.value = prevA;
+      if (archiveItems.some(x => x.id === prevB)) selB.value = prevB;
+      else if (archiveItems.length > 1) selB.selectedIndex = 1;
+
+      updateComparisonDetails();
     }
 
     function updateComparisonDetails() {
       const box = document.getElementById('cmp-details-box');
-      const { a, b } = getSelectedComparisonPair();
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
       if (!a || !b) {
-        box.innerHTML = '<div class="text-slate-400">Salva almeno 2 campane in archivio per attivare il confronto dettagliato.</div>';
+        box.innerHTML = '<div class="text-slate-400">Salva almeno 2 campane in archivio per confrontarle.</div>';
         return;
       }
-      const deltaHz = Math.abs(a.f0Hz - b.f0Hz);
+
+      const diffHz = Math.abs(a.f0Hz - b.f0Hz);
       const ratio = Math.max(a.f0Hz, b.f0Hz) / Math.max(1, Math.min(a.f0Hz, b.f0Hz));
       const cents = Math.round(1200 * Math.log2(ratio));
-      let relation = `Intervallo di ${cents} cents (${ratio.toFixed(3)}×)`;
-      if (deltaHz <= 12) relation = `Coppia Binaurale: Δf = ${deltaHz.toFixed(2)} Hz (${classifyBrainwave(deltaHz)})`;
+      let relationDesc = '';
+      if (diffHz <= 12.5) {
+        relationDesc = `Battimento Binaurale diretto Δf = <strong>${diffHz.toFixed(2)} Hz</strong> (${classifyBrainwave(diffHz)}).`;
+      } else if (diffHz >= 14 && diffHz <= 36) {
+        relationDesc = `<span class="text-rose-400 font-bold">Attenzione Rugosità Critica Plomp-Levelt (Δf = ${diffHz.toFixed(1)} Hz):</span> possibile attrito acustico se percosse simultaneamente.`;
+      } else {
+        relationDesc = `Intervallo armonico di <strong>${cents} cents</strong> (rapporto ${ratio.toFixed(3)}×).`;
+      }
 
       box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-          <span class="font-bold text-white">${escapeHtml(a.name)} vs ${escapeHtml(b.name)}</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/40 font-mono font-bold">${relation}</span>
+        <div class="flex flex-wrap justify-between gap-2 pb-2 border-b border-slate-800">
+          <span><strong class="text-amber-400">A:</strong> ${escapeHtml(a.name)} (${a.f0Hz} Hz, Q=${a.qFactor}, Voto ${a.finalScore})</span>
+          <span><strong class="text-cyan-400">B:</strong> ${escapeHtml(b.name)} (${b.f0Hz} Hz, Q=${b.qFactor}, Voto ${b.finalScore})</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-[11px]">
-          <div><span class="text-slate-400 block">Fondamentale f0</span><span class="text-amber-400">${a.f0Hz} Hz</span> vs <span class="text-cyan-400">${b.f0Hz} Hz</span></div>
-          <div><span class="text-slate-400 block">Fattore Q / Teff</span><span class="text-amber-400">Q ${a.qFactor} (${a.teff_f0}s)</span> vs <span class="text-cyan-400">Q ${b.qFactor} (${b.teff_f0}s)</span></div>
-          <div><span class="text-slate-400 block">Sustain / Stabilità</span><span class="text-amber-400">${a.sustainScore} / ${a.stabilityScore}</span> vs <span class="text-cyan-400">${b.sustainScore} / ${b.stabilityScore}</span></div>
-          <div><span class="text-slate-400 block">Voto Globale</span><span class="text-amber-400 font-bold">${a.combinedScore}/100</span> vs <span class="text-cyan-400 font-bold">${b.combinedScore}/100</span></div>
-        </div>
+        <p class="text-slate-200">${relationDesc}</p>
       `;
     }
 
@@ -4523,47 +4484,56 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const { a, b } = getSelectedComparisonPair();
-      const cx = w / 2, cy = h / 2 + 6, maxR = Math.min(w, h) * 0.34;
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
+      if (!a || !b) return;
+
+      const cx = w / 2, cy = h / 2 + 6;
+      const radius = Math.min(w, h) * 0.34;
       const axes = ['Sustain', 'Stabilità', 'Armonici', 'Profondità', 'Percussione', 'Sfregamento'];
 
-      ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+      ctx.strokeStyle = '#334155';
       for (let ring = 1; ring <= 4; ring++) {
-        const r = (ring / 4) * maxR;
+        const r = (ring / 4) * radius;
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
           const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
           const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         }
-        ctx.closePath(); ctx.stroke();
+        ctx.closePath();
+        ctx.stroke();
       }
 
-      ctx.font = 'bold 10px Inter';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.textAlign = 'center';
       axes.forEach((lbl, i) => {
         const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
-        ctx.fillText(lbl, cx + (maxR + 22) * Math.cos(ang), cy + (maxR + 16) * Math.sin(ang));
+        const x = cx + radius * Math.cos(ang), y = cy + radius * Math.sin(ang);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 10px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, cx + (radius + 22) * Math.cos(ang), cy + (radius + 16) * Math.sin(ang));
       });
 
-      const plotPoly = (bell, stroke, fill) => {
-        if (!bell) return;
-        const vals = [bell.sustainScore || 50, bell.stabilityScore || 50, bell.harmonicsScore || 50, bell.depthScore || 50, bell.percScore || bell.combinedScore || 50, bell.rubScore || bell.combinedScore || 50];
+      const plotPoly = (item, stroke, fill) => {
+        const vals = [item.sustainScore, item.stabilityScore, item.harmonicsScore, item.depthScore, item.vPerc ?? item.finalScore, item.vRub ?? item.finalScore];
         ctx.beginPath();
         vals.forEach((v, i) => {
-          const r = (clamp(v, 0, 100) / 100) * maxR;
+          const r = (clamp(v, 0, 100) / 100) * radius;
           const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
           const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         });
         ctx.closePath();
-        ctx.fillStyle = fill; ctx.fill();
-        ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
       };
 
-      plotPoly(a, '#f59e0b', 'rgba(245, 158, 11, 0.22)');
-      plotPoly(b, '#22d3ee', 'rgba(34, 211, 238, 0.22)');
+      plotPoly(a, '#f59e0b', 'rgba(245, 158, 11, 0.18)');
+      plotPoly(b, '#22d3ee', 'rgba(34, 211, 238, 0.18)');
     }
 
     function drawOverlayFftChart() {
@@ -4574,76 +4544,73 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const { a, b } = getSelectedComparisonPair();
-      const padL = 40, padR = 16, padT = 24, padB = 24;
-      const plotW = Math.max(40, w - padL - padR), plotH = Math.max(40, h - padT - padB);
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
+      if (!a || !b) return;
 
-      const drawBellCurve = (bell, color) => {
-        if (!bell) return;
-        const maxT = Math.max(25, (a ? a.teff_f0 : 15) * 1.15, (b ? b.teff_f0 : 15) * 1.15);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        for (let i = 0; i <= 60; i++) {
-          const t = (i / 60) * maxT;
-          const db = -6 - (20 / Math.max(1, bell.teff_f0)) * t;
-          const x = padL + (t / maxT) * plotW;
-          const y = padT + clamp((-6 - db) / 40, 0, 1) * plotH;
-          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.stroke();
+      const padL = 38, padR = 16, padT = 22, padB = 24;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxHz = Math.max(1200, a.f1Hz * 1.2, b.f1Hz * 1.2);
+
+      const drawPeaks = (item, color) => {
+        (item.peaks || []).forEach(p => {
+          const x = padL + clamp(p.freq / maxHz, 0, 1) * plotW;
+          const norm = clamp((p.db + 85) / 85, 0.1, 1);
+          const y = padT + (1 - norm) * plotH;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x, padT + plotH); ctx.lineTo(x, y); ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.font = '9px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${Math.round(p.freq)}Hz`, x, y - 4);
+        });
       };
 
-      drawBellCurve(a, '#f59e0b');
-      drawBellCurve(b, '#22d3ee');
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 10px Inter';
-      ctx.textAlign = 'left';
-      ctx.fillText('CONFRONTO CURVE DI TENUTA ENERGETICA SCHROEDER EDI (dB vs Tempo)', padL, 14);
+      drawPeaks(a, '#f59e0b');
+      drawPeaks(b, '#22d3ee');
     }
 
     async function playBinauralComparison() {
-      const { a, b } = getSelectedComparisonPair();
-      if (!a || !b) { showToast('Seleziona 2 campane per l’ascolto binaurale.', 'warn'); return; }
-      try {
-        await ensureAudioContext();
-        const now = audioCtx.currentTime;
-        const merger = audioCtx.createChannelMerger(2);
-        const master = audioCtx.createGain();
-        master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(0.20, now + 0.08);
-        master.gain.exponentialRampToValueAtTime(0.0008, now + 5.0);
-        merger.connect(master); master.connect(audioCtx.destination);
-
-        [a.f0Hz, b.f0Hz].forEach((freq, ch) => {
-          const osc = audioCtx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          osc.connect(merger, 0, ch);
-          osc.start(now); osc.stop(now + 5.05);
-        });
-        showToast(`Binaurale: ${a.f0Hz} Hz (SX) + ${b.f0Hz} Hz (DX) • Δf = ${Math.abs(a.f0Hz - b.f0Hz).toFixed(2)} Hz`, 'info');
-      } catch (_) {}
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
+      if (!a || !b) {
+        showToast('Seleziona due campane salvate.', 'warn');
+        return;
+      }
+      await ensureAudioContext();
+      const now = audioCtx.currentTime;
+      [a.f0Hz, b.f0Hz].forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 5.0);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 5.05);
+      });
+      showToast(`Ascolto simultaneo: ${a.f0Hz} Hz + ${b.f0Hz} Hz (Δf = ${Math.abs(a.f0Hz - b.f0Hz).toFixed(2)} Hz)`, 'info');
     }
 
     function renderSetComposerChecklist() {
       const box = document.getElementById('set-checklist');
       if (archiveItems.length === 0) {
-        box.innerHTML = '<div class="text-slate-500 col-span-full">Archivio vuoto.</div>';
+        box.innerHTML = '<div class="col-span-full text-slate-500">Salva alcune campane in archivio per comporre un set.</div>';
         return;
       }
-      box.innerHTML = archiveItems.map(b => `
-        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-amber-500/40 transition">
-          <input type="checkbox" value="${b.id}" ${selectedSetIds.has(b.id) ? 'checked' : ''} class="set-bell-chk accent-amber-500 rounded" />
-          <div class="min-w-0 flex-1">
-            <div class="font-bold text-slate-100 truncate">${escapeHtml(b.name)}</div>
-            <div class="text-[11px] font-mono text-amber-400">${b.f0Hz} Hz • ${b.noteFull} • Q ${b.qFactor}</div>
-          </div>
+      box.innerHTML = archiveItems.map(item => `
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700">
+          <input type="checkbox" class="set-chk accent-amber-500" value="${item.id}" ${selectedSetIds.has(item.id) ? 'checked' : ''} />
+          <span class="font-semibold text-slate-200 truncate">${escapeHtml(item.name)}</span>
+          <span class="ml-auto font-mono text-amber-400">${item.f0Hz}Hz</span>
         </label>
       `).join('');
 
-      box.querySelectorAll('.set-bell-chk').forEach(chk => {
+      box.querySelectorAll('.set-chk').forEach(chk => {
         chk.addEventListener('change', e => {
           if (e.target.checked) selectedSetIds.add(e.target.value);
           else selectedSetIds.delete(e.target.value);
@@ -4655,7 +4622,7 @@
 
     function analyzeSelectedSet() {
       const out = document.getElementById('set-analysis-output');
-      const selected = archiveItems.filter(b => selectedSetIds.has(b.id)).sort((a, b) => a.f0Hz - b.f0Hz);
+      const selected = archiveItems.filter(x => selectedSetIds.has(x.id)).sort((a, b) => a.f0Hz - b.f0Hz);
       if (selected.length < 2) {
         out.innerHTML = 'Seleziona almeno 2 campane per analizzare la matrice di consonanza e rugosità del set.';
         return;
@@ -4663,56 +4630,64 @@
       const pairs = [];
       for (let i = 0; i < selected.length; i++) {
         for (let j = i + 1; j < selected.length; j++) {
-          const b1 = selected[i], b2 = selected[j];
-          const df = Math.abs(b2.f0Hz - b1.f0Hz);
-          let tag = 'Intervallo armonico';
-          if (df <= 12) tag = `Binaurale (${df.toFixed(2)} Hz — ${classifyBrainwave(df)})`;
-          else if (df > 12 && df <= 36) tag = `⚠ Rugosità critica (${df.toFixed(1)} Hz)`;
-          pairs.push(`• <strong>${escapeHtml(b1.name)}</strong> (${b1.f0Hz} Hz) + <strong>${escapeHtml(b2.name)}</strong> (${b2.f0Hz} Hz): ${tag}`);
+          const df = Math.abs(selected[j].f0Hz - selected[i].f0Hz);
+          const ratio = selected[j].f0Hz / selected[i].f0Hz;
+          let status = `<span class="text-emerald-400">Consonante (${ratio.toFixed(2)}×)</span>`;
+          if (df <= 12) status = `<span class="text-cyan-400">Binaurale (${df.toFixed(2)} Hz)</span>`;
+          else if (df >= 14 && df <= 36) status = `<span class="text-rose-400">Rugosità Plomp-Levelt (${df.toFixed(1)} Hz)</span>`;
+          pairs.push(`• <strong>${escapeHtml(selected[i].name)}</strong> (${selected[i].f0Hz}Hz) + <strong>${escapeHtml(selected[j].name)}</strong> (${selected[j].f0Hz}Hz): ${status}`);
         }
       }
-      out.innerHTML = `<div class="space-y-1">${pairs.join('<br/>')}</div>`;
+      out.innerHTML = pairs.join('<br/>');
     }
 
     async function playSetChord() {
-      const selected = archiveItems.filter(b => selectedSetIds.has(b.id));
-      if (selected.length < 2) { showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn'); return; }
-      try {
-        await ensureAudioContext();
-        const now = audioCtx.currentTime;
-        const master = audioCtx.createGain();
-        master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(0.24 / Math.sqrt(selected.length), now + 0.08);
-        master.gain.exponentialRampToValueAtTime(0.0005, now + 5.0);
-        master.connect(audioCtx.destination);
-        selected.forEach(b => {
-          const osc = audioCtx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(b.f0Hz, now);
-          osc.connect(master); osc.start(now); osc.stop(now + 5.05);
-        });
-      } catch (_) {}
+      const selected = archiveItems.filter(x => selectedSetIds.has(x.id));
+      if (selected.length === 0) {
+        showToast('Seleziona almeno una campana nel set.', 'warn');
+        return;
+      }
+      await ensureAudioContext();
+      const now = audioCtx.currentTime;
+      const gainPerVoice = 0.28 / Math.sqrt(selected.length);
+      selected.forEach(item => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(item.f0Hz, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(gainPerVoice, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 5.0);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 5.05);
+      });
     }
 
     async function playSetTherapeuticSequence() {
-      const selected = archiveItems.filter(b => selectedSetIds.has(b.id)).sort((a, b) => a.f0Hz - b.f0Hz);
-      if (selected.length < 2) { showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn'); return; }
-      try {
-        await ensureAudioContext();
-        const now = audioCtx.currentTime;
-        selected.forEach((b, idx) => {
-          const t0 = now + idx * 1.4;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(b.f0Hz, t0);
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.exponentialRampToValueAtTime(0.20, t0 + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.0005, t0 + 2.8);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(t0); osc.stop(t0 + 2.85);
-        });
-      } catch (_) {}
+      const selected = archiveItems.filter(x => selectedSetIds.has(x.id)).sort((a, b) => a.f0Hz - b.f0Hz);
+      if (selected.length === 0) {
+        showToast('Seleziona almeno una campana nel set.', 'warn');
+        return;
+      }
+      await ensureAudioContext();
+      const now = audioCtx.currentTime;
+      selected.forEach((item, idx) => {
+        const start = now + idx * 1.45;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(item.f0Hz, start);
+        g.gain.setValueAtTime(0.001, start);
+        g.gain.exponentialRampToValueAtTime(0.22, start + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0005, start + 3.2);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 3.25);
+      });
+      showToast(`Sequenza terapeutica avviata (${selected.length} campane dal grave all’acuto).`, 'info');
     }
   </script>
 </body>
