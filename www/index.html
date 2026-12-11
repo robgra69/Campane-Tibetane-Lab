@@ -99,7 +99,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Campane Tibetane Acoustic Lab Pro</h1>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">ISO 3382 • Q-ENGINE</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">SCHROEDER EDI • Q-ENGINE</span>
             </div>
             <p class="text-[11px] text-slate-400">
               Ideato da <span class="text-slate-200 font-semibold">Roberto Grasso</span> • Dedicato al <span class="text-amber-300/90 font-medium">Maestro Thonla Sonam</span>
@@ -197,8 +197,10 @@
           <div class="space-y-1">
             <label for="cfg-fft-range" class="block font-semibold text-slate-300">Range Spettro FFT</label>
             <select id="cfg-fft-range" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+              <option value="600">40 – 600 Hz (Sub/Bassi)</option>
+              <option value="1000" selected>40 – 1.000 Hz (Predefinito)</option>
               <option value="1500">40 – 1.500 Hz (Gravi/Medie)</option>
-              <option value="3000" selected>40 – 3.000 Hz (Completo)</option>
+              <option value="3000">40 – 3.000 Hz (Completo)</option>
               <option value="6000">40 – 6.000 Hz (Sovratoni alti)</option>
             </select>
           </div>
@@ -304,7 +306,7 @@
 
           <div class="space-y-1.5">
             <div class="flex justify-between text-[11px] font-mono text-slate-400">
-              <span>Avanzamento Finestra ISO</span>
+              <span>Avanzamento Finestra Energetica</span>
               <span id="timer-pct-label">0%</span>
             </div>
             <div class="h-2.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
@@ -367,7 +369,7 @@
           </div>
         </div>
 
-        <!-- Compact KPI Grid -->
+        <!-- Compact 6-Card KPI Grid (Unique IDs) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
             <div class="text-[11px] text-slate-400 font-semibold">Fondamentale f0</div>
@@ -380,9 +382,9 @@
             <div id="snap-f1-ratio" class="text-[11px] font-mono text-slate-300">Rapporto: --x</div>
           </div>
           <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[11px] text-slate-400 font-semibold">Fattore Q &amp; T20 ISO</div>
+            <div class="text-[11px] text-slate-400 font-semibold">Fattore Q &amp; Tenuta EDI</div>
             <div id="snap-q-factor" class="text-base sm:text-lg font-mono font-extrabold text-emerald-400 mt-0.5">Q --</div>
-            <div id="snap-t20-rate" class="text-[11px] font-mono text-slate-300">T20: --s | Rif: --s</div>
+            <div id="snap-t20-rate" class="text-[11px] font-mono text-slate-300">Teff: --s | Rif: --s</div>
           </div>
           <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
             <div class="text-[11px] text-slate-400 font-semibold">Stabilità &amp; Wah-Wah</div>
@@ -405,7 +407,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4">
           <div class="space-y-1">
             <div class="flex justify-between text-xs font-bold">
-              <span class="text-emerald-300">Sustain Professionale (ISO T20 + Q-Factor)</span>
+              <span class="text-emerald-300">Sustain Professionale (Schroeder EDI + Q-Factor)</span>
               <span id="bar-sustain-val" class="font-mono text-emerald-400">0/100</span>
             </div>
             <div class="h-2 rounded-full bg-slate-900 overflow-hidden">
@@ -463,6 +465,49 @@
               <span class="text-sky-300">Valutazione Sfregamento Ponderata</span>
               <span id="bar-rub-val" class="font-mono text-sky-400">0/100</span>
             </div>
+            <div class="h-2 rounded-full bg-slate-900 overflow-hidden">
+              <div id="bar-rub-fill" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="bar-rub-desc" class="text-[11px] font-mono text-slate-400">Esegui un rilievo in Sfregamento.</div>
+          </div>
+        </div>
+
+        <!-- 8-Parameter Acoustic Telemetry Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 bg-slate-950/75 border border-slate-800/80 rounded-2xl p-3 text-xs font-mono">
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Tenuta EDI Teff / T30</span>
+            <strong id="det-t20-f0" class="text-emerald-300">--s / --s</strong>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Tenuta Sovratono f1</span>
+            <strong id="det-t20-f1" class="text-sky-300">-- s</strong>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Pulizia Coda f0/f1</span>
+            <strong id="det-tail-ratio" class="text-amber-300">--×</strong>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Tasso Decadimento</span>
+            <strong id="det-decay-rate" class="text-slate-200">-- dB/s</strong>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Deriva Intonativa σ</span>
+            <strong id="det-drift" class="text-cyan-300">-- cents</strong>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Linearità Energia R²</span>
+            <strong id="det-r2" class="text-indigo-300">--</strong>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Dominanza f0</span>
+            <strong id="det-f0-dom" class="text-orange-300">-- dB</strong>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/70">
+            <span class="text-[10px] text-slate-400 block font-sans">Centroide / SNR</span>
+            <strong id="det-centroid" class="text-slate-200">--× / --dB</strong>
+          </div>
+        </div>
+
         <!-- Structured 5-Section Professional Evaluation + Executive Verdict -->
         <div id="structured-judgment-card" class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-4 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-3.5">
@@ -487,10 +532,10 @@
                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                 Sintesi Esecutiva &amp; Verdetto Finale
               </span>
-              <span id="judg-exec-meta" class="text-[11px] font-mono text-slate-400">Target ISO &amp; Q-Factor calibrati sul registro</span>
+              <span id="judg-exec-meta" class="text-[11px] font-mono text-slate-400">Target Schroeder EDI &amp; Q-Factor calibrati sul registro</span>
             </div>
             <div id="judg-executive-summary" class="text-slate-100 text-[13.5px] sm:text-[14px] leading-[1.68] space-y-2.5 font-normal">
-              <p>Avvia una misura dal microfono o un preset dal Simulatore DSP per ottenere il verdetto completo sulla qualità del bronzo, la tenuta ISO T20, la stabilità del battimento wah-wah e l’impiego terapeutico ideale.</p>
+              <p>Avvia una misura dal microfono o un preset dal Simulatore DSP per ottenere il verdetto completo sulla qualità del bronzo, la tenuta energetica Schroeder EDI, la stabilità del battimento wah-wah e l’impiego terapeutico ideale.</p>
             </div>
           </div>
 
@@ -505,7 +550,7 @@
             <div class="bg-slate-900/80 border border-emerald-500/25 rounded-xl p-4 space-y-1.5">
               <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">2. Punti di Forza Acustici</div>
               <div id="judg-strengths" class="text-slate-200 leading-[1.65] text-[13px] space-y-1">
-                I punti di forza misurati (Fattore Q, tenuta ISO T20, pulizia della coda f0/f1, battimento artigianale o purezza di sfregamento) appariranno qui.
+                I punti di forza misurati (Fattore Q, tenuta Schroeder EDI, pulizia della coda f0/f1, battimento artigianale o purezza di sfregamento) appariranno qui.
               </div>
             </div>
 
@@ -638,8 +683,18 @@
         <div id="chart-card-fft" data-chart-id="fft" class="glass-panel rounded-2xl p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Spettro FFT Ad Alta Risoluzione</span>
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
               <span id="chart-fft-summary" class="text-[11px] font-mono text-slate-400">Picchi modali f0, f1, f2</span>
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-300 font-semibold">
+                <span>Scala Hz:</span>
+                <select id="fft-chart-scale" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 font-mono text-amber-300 text-[11px]">
+                  <option value="600">40 – 600 Hz</option>
+                  <option value="1000" selected>40 – 1.000 Hz</option>
+                  <option value="1500">40 – 1.500 Hz</option>
+                  <option value="3000">40 – 3.000 Hz</option>
+                  <option value="6000">40 – 6.000 Hz</option>
+                </select>
+              </label>
               <button id="btn-toggle-fft-labels" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-mono text-[11px] font-semibold transition">
                 Etichette Picchi: ON
               </button>
@@ -692,7 +747,7 @@
         <!-- Chart 3: decay -->
         <div id="chart-card-decay" data-chart-id="decay" class="glass-panel rounded-2xl p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">3. Curva di Decadimento ISO 3382 (-5 dB → -25 dB)</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">3. Curva di Decadimento Energetico Schroeder EDI (-3 dB → -18 dB)</span>
             <span id="chart-decay-summary" class="text-[11px] font-mono text-slate-400">Inviluppo f0 (ambra) vs f1 (azzurro)</span>
           </div>
           <div class="h-[260px] sm:h-[300px] w-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
@@ -841,15 +896,15 @@
       <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5 text-xs sm:text-sm leading-relaxed text-slate-200">
         <div class="border-b border-slate-800 pb-4">
           <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">Manuale Scientifico &amp; Organologico</span>
-          <h2 class="text-xl font-extrabold text-white mt-1">Guida ai Parametri Acustici &amp; Calibrazione ISO 3382</h2>
+          <h2 class="text-xl font-extrabold text-white mt-1">Guida ai Parametri Acustici &amp; Integrazione Energetica Schroeder EDI</h2>
           <p class="text-xs text-slate-400 mt-1">Ideazione e sviluppo: <strong class="text-slate-200">Roberto Grasso</strong> — Opera dedicata al <strong class="text-amber-300">Maestro Thonla Sonam</strong>.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-            <h3 class="font-bold text-emerald-400">1. Sustain Professionale, Finestra ISO T20 &amp; Fattore Q</h3>
+            <h3 class="font-bold text-emerald-400">1. Sustain Professionale: Integrazione Energetica Schroeder EDI &amp; Fattore Q</h3>
             <p class="text-xs text-slate-300">
-              Il decadimento viene misurato sull'<strong>inviluppo superiore della sola fondamentale f0</strong> (escludendo i primi 140 ms di impatto e il silenzio finale) nella finestra ISO <strong>-5 dB → -25 dB</strong>. Il <strong>Fattore di Qualità Modale Q = 0.681 · f0 · T20</strong> misura l'efficienza elastica intrinseca del bronzo indipendentemente dalla nota. La calibrazione ad alta soglia confronta T20 e Q con il benchmark professionale <span class="font-mono text-amber-300">T20_ref(f0) = clamp(9.5 + 3900/f0, 10.5, 48.0)</span> (~48s a 96 Hz, ~32s a 174 Hz, ~25s a 256 Hz, ~17s a 528 Hz): raggiungere il 100% del riferimento assegna <strong>80/100</strong>, il 125%+ porta a <strong>90–94/100</strong> e solo strumenti museali (&ge;145% del target) toccano <strong>97–100/100</strong> (pesando 50% Q, 35% T20 e 15% pulizia coda T20_f0/T20_f1).
+              Superando i limiti della semplice estrapolazione T20 (sensibile al rumore di fondo e ai battimenti profondi), il motore calcola l'<strong>Integrazione Energetica Inversa di Schroeder (EDI)</strong> sull'inviluppo superiore della fondamentale f0 nella regione ad alto rapporto segnale/rumore (<strong>-3 dB → -18 dB</strong>), ricavando il <strong>Tempo di Tenuta Effettivo Teff</strong> e il <strong>Fattore di Qualità Modale Q = 0.681 · f0 · Teff</strong>. La valutazione pondera <strong>50% Efficienza Q/Q_rif + 30% Tenuta Teff/T_rif + 20% Pulizia Coda (Teff_f0/Teff_f1)</strong> rispetto alla curva fisica di riferimento <span class="font-mono text-amber-300">T_rif(f0) = clamp(9.5 + 3900/f0, 10.5, 48.0)</span>.
             </p>
           </div>
 
@@ -884,8 +939,8 @@
     'use strict';
 
     // ==================== STORAGE KEYS & DEFAULT SETTINGS ====================
-    const SETTINGS_KEY = 'ct_lab_pro_settings_v5';
-    const ARCHIVE_LS_KEY = 'ct_lab_pro_archive_v5';
+    const SETTINGS_KEY = 'ct_lab_pro_settings_v6';
+    const ARCHIVE_LS_KEY = 'ct_lab_pro_archive_v6';
     const DB_NAME = 'CampaneTibetaneLabDB';
     const DB_STORE = 'bells';
 
@@ -902,7 +957,7 @@
       micProfile: 'mems',
       minF0: 65,
       triggerDb: -42,
-      fftRange: 3000,
+      fftRange: 1000,
       duration: '20',
       showFftPeakLabels: true,
       chartLayout: JSON.parse(JSON.stringify(DEFAULT_CHART_LAYOUT))
@@ -917,7 +972,7 @@
     let isMicActive = false;
     let isCapturing = false;
     let captureStartTime = 0;
-    let captureDurationTarget = 20; // numeric seconds or Infinity for 'auto'
+    let captureDurationTarget = 20;
     let captureFrames = [];
     let captureWaveTail = [];
     let waterfallHistory = [];
@@ -926,7 +981,7 @@
     let oscFrozen = false;
     let frozenWaveSnapshot = null;
 
-    let currentMode = 'percussion'; // 'percussion' | 'rubbing' | 'combined'
+    let currentMode = 'percussion';
     let currentMeasurement = {
       percussion: null,
       rubbing: null,
@@ -978,7 +1033,14 @@
       document.getElementById('cfg-mic-profile').value = appSettings.micProfile;
       document.getElementById('cfg-min-f0').value = String(appSettings.minF0);
       document.getElementById('cfg-trigger-db').value = String(appSettings.triggerDb);
-      document.getElementById('cfg-fft-range').value = String(appSettings.fftRange);
+
+      const validRanges = ['600', '1000', '1500', '3000', '6000'];
+      const rangeStr = validRanges.includes(String(appSettings.fftRange)) ? String(appSettings.fftRange) : '1000';
+      appSettings.fftRange = Number(rangeStr);
+      document.getElementById('cfg-fft-range').value = rangeStr;
+      const chartScaleEl = document.getElementById('fft-chart-scale');
+      if (chartScaleEl) chartScaleEl.value = rangeStr;
+
       document.getElementById('cfg-duration').value = String(appSettings.duration);
       updateFftLabelsButtonUI();
       updateTimerIdleLabel();
@@ -1088,14 +1150,34 @@
       });
       document.getElementById('cfg-fft-range').addEventListener('change', e => {
         appSettings.fftRange = Number(e.target.value);
+        const chartScaleEl = document.getElementById('fft-chart-scale');
+        if (chartScaleEl) chartScaleEl.value = String(appSettings.fftRange);
         saveSettings();
         redrawAllCharts();
+      });
+      document.getElementById('fft-chart-scale').addEventListener('change', e => {
+        appSettings.fftRange = Number(e.target.value);
+        document.getElementById('cfg-fft-range').value = String(appSettings.fftRange);
+        saveSettings();
+        redrawAllCharts();
+        showToast(`Scala Spettro FFT impostata: 40 – ${appSettings.fftRange} Hz`, 'info');
       });
       document.getElementById('cfg-duration').addEventListener('change', e => {
         appSettings.duration = e.target.value;
         saveSettings();
         updateTimerIdleLabel();
         showToast(`Durata test memorizzata: ${appSettings.duration === 'auto' ? 'Auto-Suono' : appSettings.duration + 's'}`, 'info');
+      });
+
+      // Oscilloscope interactive controls
+      document.getElementById('osc-scale-v').addEventListener('change', drawOscilloscopeChart);
+      document.getElementById('osc-scale-h').addEventListener('change', drawOscilloscopeChart);
+      document.getElementById('btn-osc-freeze').addEventListener('click', () => {
+        oscFrozen = !oscFrozen;
+        const btn = document.getElementById('btn-osc-freeze');
+        btn.textContent = oscFrozen ? '▶ Riprendi Onda' : '⏸ Congela Onda';
+        btn.classList.toggle('bg-amber-500/20', oscFrozen);
+        drawOscilloscopeChart();
       });
 
       // Mode buttons
@@ -1251,7 +1333,6 @@
 
       try {
         await ensureAudioContext();
-        // Progressive constraint fallback for cross-browser / mobile compatibility
         const constraintsList = [
           {
             audio: {
@@ -1381,7 +1462,6 @@
         analyserNode.getFloatTimeDomainData(timeDomain);
         analyserNode.getFloatFrequencyData(freqDomain);
 
-        // Compute RMS dBFS
         let sumSq = 0;
         for (let i = 0; i < timeDomain.length; i++) {
           sumSq += timeDomain[i] * timeDomain[i];
@@ -1389,7 +1469,6 @@
         const rms = Math.sqrt(sumSq / timeDomain.length);
         const rmsDb = 20 * Math.log10(Math.max(rms, 1e-6));
 
-        // Update live level meter
         const pct = Math.max(2, Math.min(100, ((rmsDb + 85) / 85) * 100));
         document.getElementById('live-db-bar').style.width = `${pct.toFixed(1)}%`;
         document.getElementById('live-db-label').textContent = `${rmsDb.toFixed(1)} dBFS`;
@@ -1398,7 +1477,6 @@
           captureWaveTail = Float32Array.from(timeDomain);
         }
 
-        // Trigger check
         if (!isCapturing && rmsDb > appSettings.triggerDb) {
           startAcquisitionWindow();
           lastFramePushTime = 0;
@@ -1421,7 +1499,6 @@
             document.getElementById('timer-pct-label').textContent = 'AUTO';
           }
 
-          // Sample spectral frames every ~40 ms (25 Hz frame rate)
           if (now - lastFramePushTime >= 38) {
             lastFramePushTime = now;
             const frame = extractSpectralFrame(freqDomain, sampleRate, fftSize, elapsedSec, rmsDb);
@@ -1435,7 +1512,6 @@
               drawWaterfallChart();
             }
 
-            // Auto-stop logic if duration === 'auto'
             if (!Number.isFinite(captureDurationTarget) && elapsedSec > 2.2) {
               if (rmsDb < appSettings.triggerDb - 14) {
                 silenceFrames++;
@@ -1448,7 +1524,6 @@
             }
           }
 
-          // Fixed timer completion
           if (Number.isFinite(captureDurationTarget) && elapsedSec >= captureDurationTarget) {
             finalizeAcquisitionWindow();
           }
@@ -1467,13 +1542,18 @@
       pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
 
       if (captureFrames.length < 12) {
-        showToast('Durata troppo breve per una regressione ISO affidabile.', 'warn');
+        showToast('Durata troppo breve per una regressione energetica affidabile.', 'warn');
         return;
       }
 
-      const effectiveMode = getEffectiveCaptureMode();
-      const result = analyzeCapturedFrames(captureFrames, effectiveMode);
-      applyMeasurementResult(result);
+      try {
+        const effectiveMode = getEffectiveCaptureMode();
+        const result = analyzeCapturedFrames(captureFrames, effectiveMode);
+        applyMeasurementResult(result);
+      } catch (err) {
+        console.error('Errore elaborazione DSP:', err);
+        showToast(`Errore analisi: ${err.message}`, 'error');
+      }
     }
 
     function getEffectiveCaptureMode() {
@@ -1532,188 +1612,188 @@
 
     // ==================== REAL SPLIT-MODE DSP ACOUSTIC SIMULATOR ====================
     async function runDspSimulation() {
-      const presetKey = document.getElementById('sim-preset').value;
-      const presets = {
-        jambati96: {
-          name: 'Jambati Madre Sub 96 Hz (Master Sustain)',
-          mode: 'percussion',
-          f0: 96.4,
-          beatHz: 1.15,
-          f1Ratio: 2.78,
-          f2Ratio: 5.26,
-          t20_f0: 56.0,
-          t20_f1: 14.5,
-          snr: 54
-        },
-        jambati174: {
-          name: 'Jambati Cuore 174 Hz (Professionale)',
-          mode: 'percussion',
-          f0: 174.2,
-          beatHz: 1.65,
-          f1Ratio: 2.76,
-          f2Ratio: 5.18,
-          t20_f0: 31.5,
-          t20_f1: 9.8,
-          snr: 52
-        },
-        thadobati256: {
-          name: 'Thadobati 256 Hz (Standard Artigianale)',
-          mode: 'percussion',
-          f0: 256.0,
-          beatHz: 1.95,
-          f1Ratio: 2.78,
-          f2Ratio: 5.31,
-          t20_f0: 17.8,
-          t20_f1: 6.4,
-          snr: 50
-        },
-        manipuri528: {
-          name: 'Manipuri 528 Hz (Coda Rapida / Ritmica)',
-          mode: 'percussion',
-          f0: 528.0,
-          beatHz: 2.25,
-          f1Ratio: 2.00,
-          f2Ratio: 4.02,
-          t20_f0: 8.4,
-          t20_f1: 3.6,
-          snr: 49
-        },
-        rubbing220: {
-          name: 'Sfregamento + Rilascio 220 Hz (Canto continuo)',
-          mode: 'rubbing',
-          f0: 220.0,
-          beatHz: 0.95,
-          f1Ratio: 2.77,
-          f2Ratio: 5.22,
-          t20_f0: 24.5,
-          t20_f1: 7.5,
-          snr: 51
-        }
-      };
-
-      const p = presets[presetKey] || presets.jambati174;
-      const simDurationSec = appSettings.duration === 'auto'
-        ? Math.min(24, Math.max(10, Math.round(p.t20_f0 * 0.65)))
-        : Math.min(120, Math.max(8, Number(appSettings.duration)));
-
-      // Play audible split-mode preview through speakers
       try {
-        await ensureAudioContext();
-        const now = audioCtx.currentTime;
-        const master = audioCtx.createGain();
-        master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(0.18, now + 0.04);
-        master.gain.exponentialRampToValueAtTime(0.0008, now + 3.2);
-        master.connect(audioCtx.destination);
+        const presetKey = document.getElementById('sim-preset').value;
+        const presets = {
+          jambati96: {
+            name: 'Jambati Madre Sub 96 Hz (Master Sustain)',
+            mode: 'percussion',
+            f0: 96.4,
+            beatHz: 1.15,
+            f1Ratio: 2.78,
+            f2Ratio: 5.26,
+            t20_f0: 56.0,
+            t20_f1: 14.5,
+            snr: 54
+          },
+          jambati174: {
+            name: 'Jambati Cuore 174 Hz (Professionale)',
+            mode: 'percussion',
+            f0: 174.2,
+            beatHz: 1.65,
+            f1Ratio: 2.76,
+            f2Ratio: 5.18,
+            t20_f0: 31.5,
+            t20_f1: 9.8,
+            snr: 52
+          },
+          thadobati256: {
+            name: 'Thadobati 256 Hz (Standard Artigianale)',
+            mode: 'percussion',
+            f0: 256.0,
+            beatHz: 1.95,
+            f1Ratio: 2.78,
+            f2Ratio: 5.31,
+            t20_f0: 17.8,
+            t20_f1: 6.4,
+            snr: 50
+          },
+          manipuri528: {
+            name: 'Manipuri 528 Hz (Coda Rapida / Ritmica)',
+            mode: 'percussion',
+            f0: 528.0,
+            beatHz: 2.25,
+            f1Ratio: 2.00,
+            f2Ratio: 4.02,
+            t20_f0: 8.4,
+            t20_f1: 3.6,
+            snr: 49
+          },
+          rubbing220: {
+            name: 'Sfregamento + Rilascio 220 Hz (Canto continuo)',
+            mode: 'rubbing',
+            f0: 220.0,
+            beatHz: 0.95,
+            f1Ratio: 2.77,
+            f2Ratio: 5.22,
+            t20_f0: 24.5,
+            t20_f1: 7.5,
+            snr: 51
+          }
+        };
 
-        const freqs = [p.f0 - p.beatHz / 2, p.f0 + p.beatHz / 2, p.f0 * p.f1Ratio];
-        freqs.forEach((f, idx) => {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now);
-          g.gain.setValueAtTime(idx < 2 ? 0.45 : 0.16, now);
-          if (idx === 2) g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
-          osc.connect(g);
-          g.connect(master);
-          osc.start(now);
-          osc.stop(now + 3.25);
-        });
-      } catch (_) {}
+        const p = presets[presetKey] || presets.jambati174;
+        const simDurationSec = appSettings.duration === 'auto'
+          ? Math.min(24, Math.max(10, Math.round(p.t20_f0 * 0.65)))
+          : Math.min(120, Math.max(8, Number(appSettings.duration)));
 
-      // Synthesize exact spectral frames & waveform buffer for full DSP verification
-      const sampleRate = 48000;
-      const fftSize = 8192;
-      const binWidth = sampleRate / fftSize;
-      const numBins = fftSize / 2;
-      const dt = 0.04; // 25 fps
-      const totalFrames = Math.floor(simDurationSec / dt);
-      const frames = [];
-      waterfallHistory = [];
+        // Audible preview through speakers
+        try {
+          await ensureAudioContext();
+          const now = audioCtx.currentTime;
+          const master = audioCtx.createGain();
+          master.gain.setValueAtTime(0.001, now);
+          master.gain.exponentialRampToValueAtTime(0.18, now + 0.04);
+          master.gain.exponentialRampToValueAtTime(0.0008, now + 3.2);
+          master.connect(audioCtx.destination);
 
-      const f1 = p.f0 * p.f1Ratio;
-      const f2 = p.f0 * p.f2Ratio;
-      const decayRateF0 = 20 / p.t20_f0;
-      const decayRateF1 = 20 / p.t20_f1;
-      const releaseTime = p.mode === 'rubbing' ? simDurationSec * 0.42 : 0;
+          const freqs = [p.f0 - p.beatHz / 2, p.f0 + p.beatHz / 2, p.f0 * p.f1Ratio];
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(idx < 2 ? 0.45 : 0.16, now);
+            if (idx === 2) g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(now);
+            osc.stop(now + 3.25);
+          });
+        } catch (_) {}
 
-      for (let i = 0; i < totalFrames; i++) {
-        const t = i * dt;
-        const spec = new Float32Array(numBins).fill(-92);
+        const sampleRate = 48000;
+        const fftSize = 8192;
+        const binWidth = sampleRate / fftSize;
+        const numBins = fftSize / 2;
+        const dt = 0.04;
+        const totalFrames = Math.floor(simDurationSec / dt);
+        const frames = [];
+        waterfallHistory = [];
 
-        // Compute envelope dB for f0 & f1
-        let envF0Db = -4;
-        let envF1Db = -12;
-        if (p.mode === 'rubbing' && t < releaseTime) {
-          const buildup = 1 - Math.exp(-t / 0.45);
-          envF0Db = -16 + 12 * buildup + 0.6 * Math.sin(2 * Math.PI * 0.4 * t);
-          envF1Db = -26 + 10 * buildup;
-        } else {
-          const tDecay = p.mode === 'rubbing' ? (t - releaseTime) : t;
-          // Wah-wah amplitude modulation from split modes f0a/f0b
-          const modLinear = 0.78 + 0.22 * Math.cos(2 * Math.PI * p.beatHz * tDecay);
-          const modDb = 20 * Math.log10(Math.max(0.15, modLinear));
-          envF0Db = -4 - decayRateF0 * tDecay + modDb;
-          envF1Db = -10 - decayRateF1 * tDecay + 0.5 * modDb;
+        const f1 = p.f0 * p.f1Ratio;
+        const f2 = p.f0 * p.f2Ratio;
+        const decayRateF0 = 20 / p.t20_f0;
+        const decayRateF1 = 20 / p.t20_f1;
+        const releaseTime = p.mode === 'rubbing' ? simDurationSec * 0.42 : 0;
+
+        for (let i = 0; i < totalFrames; i++) {
+          const t = i * dt;
+          const spec = new Float32Array(numBins).fill(-92);
+
+          let envF0Db = -4;
+          let envF1Db = -12;
+          if (p.mode === 'rubbing' && t < releaseTime) {
+            const buildup = 1 - Math.exp(-t / 0.45);
+            envF0Db = -16 + 12 * buildup + 0.6 * Math.sin(2 * Math.PI * 0.4 * t);
+            envF1Db = -26 + 10 * buildup;
+          } else {
+            const tDecay = p.mode === 'rubbing' ? (t - releaseTime) : t;
+            const modLinear = 0.78 + 0.22 * Math.cos(2 * Math.PI * p.beatHz * tDecay);
+            const modDb = 20 * Math.log10(Math.max(0.15, modLinear));
+            envF0Db = -4 - decayRateF0 * tDecay + modDb;
+            envF1Db = -10 - decayRateF1 * tDecay + 0.5 * modDb;
+          }
+
+          const instF0 = p.f0 * (1 + 0.00035 * Math.exp(-t / 0.35) * Math.cos(2 * Math.PI * 0.8 * t));
+          paintGaussianPeak(spec, instF0, envF0Db, binWidth, 1.35);
+          paintGaussianPeak(spec, f1, envF1Db, binWidth, 1.5);
+          paintGaussianPeak(spec, f2, envF1Db - 11 - 1.4 * t, binWidth, 1.7);
+
+          for (let b = 0; b < numBins; b++) {
+            spec[b] += (Math.random() - 0.5) * 1.4;
+          }
+
+          const slice = buildDownsampledSpectrumSlice(spec, sampleRate, fftSize);
+          waterfallHistory.push(slice);
+          if (waterfallHistory.length > 140) waterfallHistory.shift();
+
+          frames.push({
+            t,
+            rmsDb: Math.max(-88, envF0Db - 3),
+            spectrum: spec,
+            spectrumSlice: slice,
+            sampleRate,
+            fftSize,
+            f0BinDb: envF0Db,
+            f1BinDb: envF1Db,
+            instF0Hz: instF0
+          });
         }
 
-        // Slight natural pitch micro-settle (< 0.8 cents)
-        const instF0 = p.f0 * (1 + 0.00035 * Math.exp(-t / 0.35) * Math.cos(2 * Math.PI * 0.8 * t));
-        const instF1 = f1;
-        const instF2 = f2;
-
-        paintGaussianPeak(spec, instF0, envF0Db, binWidth, 1.35);
-        paintGaussianPeak(spec, instF1, envF1Db, binWidth, 1.5);
-        paintGaussianPeak(spec, instF2, envF1Db - 11 - 1.4 * t, binWidth, 1.7);
-
-        // Add subtle noise floor
-        for (let b = 0; b < numBins; b++) {
-          spec[b] += (Math.random() - 0.5) * 1.4;
+        const waveLen = 8192;
+        const wave = new Float32Array(waveLen);
+        for (let n = 0; n < waveLen; n++) {
+          const tn = n / sampleRate;
+          const beatEnv = 0.82 + 0.18 * Math.cos(2 * Math.PI * p.beatHz * tn);
+          wave[n] = beatEnv * (
+            0.62 * Math.sin(2 * Math.PI * p.f0 * tn) +
+            0.18 * Math.sin(2 * Math.PI * f1 * tn + 0.4) +
+            0.06 * Math.sin(2 * Math.PI * f2 * tn + 1.1)
+          );
         }
+        captureWaveTail = wave;
+        captureFrames = frames;
 
-        const slice = buildDownsampledSpectrumSlice(spec, sampleRate, fftSize);
-        waterfallHistory.push(slice);
-        if (waterfallHistory.length > 140) waterfallHistory.shift();
+        document.getElementById('timer-display').textContent = `${simDurationSec.toFixed(1)} s`;
+        document.getElementById('timer-sublabel').textContent = `Simulazione: ${p.name}`;
+        document.getElementById('timer-progress-bar').style.width = '100%';
+        document.getElementById('timer-pct-label').textContent = '100%';
 
-        frames.push({
-          t,
-          rmsDb: Math.max(-88, envF0Db - 3),
-          spectrum: spec,
-          spectrumSlice: slice,
-          sampleRate,
-          fftSize,
-          f0BinDb: envF0Db,
-          f1BinDb: envF1Db,
-          instF0Hz: instF0
-        });
+        const pill = document.getElementById('capture-status-pill');
+        pill.textContent = 'SIMULAZIONE COMPLETATA';
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+        const targetMode = currentMode === 'combined'
+          ? (!currentMeasurement.percussion ? 'percussion' : 'rubbing')
+          : p.mode;
+
+        const result = analyzeCapturedFrames(frames, targetMode);
+        applyMeasurementResult(result);
+      } catch (err) {
+        console.error('Errore simulazione:', err);
+        showToast(`Errore simulazione: ${err.message}`, 'error');
       }
-
-      // Generate synthetic time-domain waveform for oscilloscope inspection
-      const waveLen = 8192;
-      const wave = new Float32Array(waveLen);
-      for (let n = 0; n < waveLen; n++) {
-        const tn = n / sampleRate;
-        const beatEnv = 0.82 + 0.18 * Math.cos(2 * Math.PI * p.beatHz * tn);
-        wave[n] = beatEnv * (
-          0.62 * Math.sin(2 * Math.PI * p.f0 * tn) +
-          0.18 * Math.sin(2 * Math.PI * f1 * tn + 0.4) +
-          0.06 * Math.sin(2 * Math.PI * f2 * tn + 1.1)
-        );
-      }
-      captureWaveTail = wave;
-      captureFrames = frames;
-
-      document.getElementById('timer-display').textContent = `${simDurationSec.toFixed(1)} s`;
-      document.getElementById('timer-sublabel').textContent = `Simulazione: ${p.name}`;
-      document.getElementById('timer-progress-bar').style.width = '100%';
-      document.getElementById('timer-pct-label').textContent = '100%';
-
-      const targetMode = currentMode === 'combined'
-        ? (!currentMeasurement.percussion ? 'percussion' : 'rubbing')
-        : p.mode;
-
-      const result = analyzeCapturedFrames(frames, targetMode);
-      applyMeasurementResult(result);
     }
 
     function paintGaussianPeak(spec, freqHz, peakDb, binWidth, sigmaBins) {
@@ -1798,7 +1878,6 @@
       };
     }
 
-    // Parabolic sub-bin interpolation
     function interpolateSubBin(spectrum, binIndex, binWidth) {
       if (binIndex <= 1 || binIndex >= spectrum.length - 2) {
         return { freq: binIndex * binWidth, db: spectrum[binIndex] };
@@ -1821,7 +1900,6 @@
       const minBin = Math.max(2, Math.floor(appSettings.minF0 / binWidth));
       const maxBin = Math.min(avgSpectrum.length - 3, Math.ceil(Math.max(appSettings.fftRange, 3500) / binWidth));
 
-      // Estimate median noise floor
       const sorted = Array.from(avgSpectrum.slice(minBin, maxBin)).sort((a, b) => a - b);
       const noiseFloorDb = sorted[Math.floor(sorted.length * 0.45)] || -85;
 
@@ -1829,7 +1907,6 @@
       for (let b = minBin + 1; b < maxBin - 1; b++) {
         const v = avgSpectrum[b];
         if (v > noiseFloorDb + 8.5 && v >= avgSpectrum[b - 1] && v >= avgSpectrum[b + 1]) {
-          // Check local prominence within ±14 Hz
           const guardBins = Math.max(2, Math.round(14 / binWidth));
           let isLocalMax = true;
           for (let g = Math.max(minBin, b - guardBins); g <= Math.min(maxBin, b + guardBins); g++) {
@@ -1855,17 +1932,15 @@
       return { peaks: topPeaks, noiseFloorDb };
     }
 
-    // ==================== CORE ISO 3382, DFT BEAT & SCORING ENGINE ====================
+    // ==================== CORE SCHROEDER EDI, DFT BEAT & SCORING ENGINE ====================
     function analyzeCapturedFrames(frames, mode, manualF0 = null, manualF1 = null) {
       const sampleRate = frames[0].sampleRate || 48000;
       const fftSize = frames[0].fftSize || 8192;
       const binWidth = sampleRate / fftSize;
 
-      // Exclude initial 140 ms impact transient for stable modal peak detection
       const stableFrames = frames.filter(f => f.t >= 0.14);
       const analysisSet = stableFrames.length >= 8 ? stableFrames : frames;
 
-      // Build energy-weighted average spectrum (focusing on first 3.5s of stable sustain)
       const weightEndTime = Math.min(analysisSet[analysisSet.length - 1].t, 3.6);
       const avgSpec = new Float32Array(analysisSet[0].spectrum.length).fill(0);
       let count = 0;
@@ -1883,7 +1958,6 @@
 
       const { peaks, noiseFloorDb } = detectModalPeaks(avgSpec, sampleRate, fftSize);
 
-      // Identify f0 (lowest prominent peak within 18 dB of strongest peak) & f1
       let f0Peak = manualF0
         ? peaks.find(p => Math.abs(p.freq - manualF0) < 3) || { freq: manualF0, db: -10 }
         : null;
@@ -1915,13 +1989,11 @@
       const f1Hz = f1Peak.freq;
       const f1Ratio = f1Hz / Math.max(1, f0Hz);
 
-      // Track narrow-band f0 & f1 envelopes and instantaneous f0 frequency across all frames
       const f0CenterBin = Math.round(f0Hz / binWidth);
       const f1CenterBin = Math.round(f1Hz / binWidth);
       const bandRadiusBins = Math.max(2, Math.round(8 / binWidth));
 
       const trackedFrames = frames.map(f => {
-        // Power sum in narrow band around f0 (±8 Hz)
         let powF0 = 0;
         let maxBin = f0CenterBin;
         let maxBinVal = -120;
@@ -1949,7 +2021,6 @@
         };
       });
 
-      // For rubbing mode, detect release timestamp where decay begins
       let analysisStartIndex = trackedFrames.findIndex(fr => fr.t >= 0.14);
       if (analysisStartIndex < 0) analysisStartIndex = 0;
       let releaseTime = 0;
@@ -1959,7 +2030,6 @@
         for (let i = analysisStartIndex; i < trackedFrames.length; i++) {
           if (trackedFrames[i].f0Db > trackedFrames[peakIdx].f0Db) peakIdx = i;
         }
-        // Look for sustained drop after peak
         for (let i = peakIdx; i < trackedFrames.length - 5; i++) {
           if (trackedFrames[i + 4].f0Db < trackedFrames[i].f0Db - 2.2) {
             analysisStartIndex = i;
@@ -1971,28 +2041,27 @@
 
       const decaySeries = trackedFrames.slice(analysisStartIndex);
 
-      // Compute upper-peak envelope (immune to wah-wah valleys)
       const upperEnvF0 = computeUpperPeakEnvelope(decaySeries.map(d => ({ t: d.t, db: d.f0Db })));
       const upperEnvF1 = computeUpperPeakEnvelope(decaySeries.map(d => ({ t: d.t, db: d.f1Db })));
 
-      // ISO 3382 Regression (-5 dB to -25 dB, or down to noiseFloor + 6 dB)
-      const isoF0 = computeIsoDecayRegression(upperEnvF0, noiseFloorDb);
-      const isoF1 = computeIsoDecayRegression(upperEnvF1, noiseFloorDb);
+      // Schroeder Backward Integrated Energy Decay & High-SNR Regression (-3 dB to -18 dB)
+      const isoF0 = computeSchroederEnergyDecay(upperEnvF0, noiseFloorDb);
+      const isoF1 = computeSchroederEnergyDecay(upperEnvF1, noiseFloorDb);
 
-      const t20_f0 = isoF0.t20;
+      const t20_f0 = isoF0.tEff;
       const t30_f0 = t20_f0 * 1.5;
-      const t20_f1 = isoF1.t20;
+      const t20_f1 = isoF1.tEff;
       const decayRateDbSec = 20 / Math.max(0.25, t20_f0);
       const qFactor = Math.round(0.681 * f0Hz * t20_f0);
       const tailPurityRatio = t20_f0 / Math.max(0.35, t20_f1);
 
-      // 1. Sustain Score (0-100) — Continuous physical calibration
+      // 1. Sustain Score (0-100) — Integrated Energy Decay (EDI) + Q-Efficiency Calibration
       const sustainBreakdown = computeRegisterCalibratedSustainScore(
         f0Hz,
         t20_f0,
         qFactor,
         tailPurityRatio,
-        decayRateDbSec
+        isoF0.audibleHoldSec
       );
       const sustainScore = sustainBreakdown.total;
 
@@ -2009,21 +2078,19 @@
       const beatDepthDb = dftResult.depthDb;
       const r2 = isoF0.r2;
 
-      // Stability Score (4-index model)
       const driftScore = Math.max(10, Math.min(100, 100 - Math.max(0, sigmaCents - 1.0) * 11.5));
       const r2Score = Math.max(20, Math.min(100, ((r2 - 0.72) / 0.27) * 100));
       let beatQualityScore = 84;
       if (beatHz === 0 || beatDepthDb < 1.1) {
-        beatQualityScore = 88; // Monomodal pure
+        beatQualityScore = 88;
       } else if (beatHz >= 0.45 && beatHz <= 2.65) {
-        beatQualityScore = Math.min(100, 92 + beatDepthDb * 1.1); // Hand-hammered hypnotic bonus
+        beatQualityScore = Math.min(100, 92 + beatDepthDb * 1.1);
       } else if (beatHz <= 4.2) {
         beatQualityScore = 82;
       } else {
-        beatQualityScore = Math.max(35, 80 - (beatHz - 4.2) * 9); // Nervous flutter penalty
+        beatQualityScore = Math.max(35, 80 - (beatHz - 4.2) * 9);
       }
 
-      // Anti-chatter spectral purity (energy in fundamental band vs > 2200 Hz)
       const antiChatterScore = computeAntiChatterScore(avgSpec, f0Hz, binWidth, noiseFloorDb);
       const stabilityScore = Math.round(
         0.35 * driftScore + 0.30 * beatQualityScore + 0.20 * r2Score + 0.15 * antiChatterScore
@@ -2050,7 +2117,6 @@
       const f0DominanceDb = overtonePower > 0 ? 10 * Math.log10(f0Power / overtonePower) : 18;
       const domScore = Math.max(25, Math.min(100, 62 + f0DominanceDb * 2.6));
 
-      // Spectral centroid normalized to f0
       let weightedFreqSum = 0;
       let totalLinearPow = 0;
       for (const p of peaks) {
@@ -2137,21 +2203,37 @@
       return out;
     }
 
-    function computeIsoDecayRegression(envPoints, noiseFloorDb) {
+    function computeSchroederEnergyDecay(envPoints, noiseFloorDb) {
       if (envPoints.length < 5) {
-        return { t20: 8.0, slope: -2.5, intercept: -5, r2: 0.92, startT: 0, endT: 4, peakDb: -5 };
+        return { tEff: 8.0, t20: 8.0, slope: -2.5, intercept: -3, r2: 0.92, startT: 0, endT: 4, peakDb: -5, audibleHoldSec: 4.0, schroederCurve: [] };
       }
 
       const peakDb = Math.max(...envPoints.slice(0, Math.min(12, envPoints.length)).map(p => p.db));
-      const startLevel = peakDb - 5.0;
-      const minValidLevel = Math.max(peakDb - 25.0, noiseFloorDb + 6.5);
+      const audibleThreshold = Math.max(noiseFloorDb + 8.0, peakDb - 28.0);
+      const validPoints = envPoints.filter(p => p.db >= audibleThreshold);
+      const activeEnv = validPoints.length >= 5 ? validPoints : envPoints;
+      const audibleHoldSec = Math.max(0.5, activeEnv[activeEnv.length - 1].t - activeEnv[0].t);
 
-      let win = envPoints.filter(p => p.db <= startLevel && p.db >= minValidLevel);
-      if (win.length < 5) {
-        // Fallback window if dynamic drop was shallow within timer
-        win = envPoints.filter(p => p.db >= noiseFloorDb + 6.0);
+      // Backward Schroeder cumulative energy integration on noise-cleaned linear envelope
+      const nPts = activeEnv.length;
+      const linearEnergy = activeEnv.map(p => Math.pow(10, (p.db - peakDb) / 10));
+      const cumEnergy = new Float64Array(nPts);
+      let runningSum = 0;
+      for (let i = nPts - 1; i >= 0; i--) {
+        runningSum += linearEnergy[i];
+        cumEnergy[i] = runningSum;
       }
-      if (win.length < 4) win = envPoints;
+      const maxCum = Math.max(cumEnergy[0], 1e-12);
+      const schroederCurve = activeEnv.map((p, idx) => ({
+        t: p.t,
+        db: peakDb + 10 * Math.log10(Math.max(cumEnergy[idx] / maxCum, 1e-8))
+      }));
+
+      // Fit linear decay on high-SNR upper envelope (-3 dB to -18 dB)
+      const startLevel = peakDb - 3.0;
+      const endLevel = Math.max(peakDb - 18.0, noiseFloorDb + 7.5);
+      let win = activeEnv.filter(p => p.db <= startLevel && p.db >= endLevel);
+      if (win.length < 4) win = activeEnv;
 
       const n = win.length;
       let sumT = 0, sumY = 0, sumTT = 0, sumTY = 0;
@@ -2163,10 +2245,9 @@
       }
       const denom = n * sumTT - sumT * sumT;
       let slope = Math.abs(denom) > 1e-9 ? (n * sumTY - sumT * sumY) / denom : -1.5;
-      if (slope > -0.18) slope = -0.18; // Physical floor (~111s T20 max)
+      if (slope > -0.18) slope = -0.18;
       const intercept = (sumY - slope * sumT) / n;
 
-      // R^2 coefficient of determination
       const meanY = sumY / n;
       let ssTot = 0, ssRes = 0;
       for (const p of win) {
@@ -2174,17 +2255,22 @@
         ssTot += Math.pow(p.db - meanY, 2);
         ssRes += Math.pow(p.db - pred, 2);
       }
-      const r2 = ssTot > 1e-6 ? Math.max(0.5, Math.min(0.999, 1 - ssRes / ssTot)) : 0.95;
-      const t20 = Math.min(115, Math.max(1.2, -20.0 / slope));
+      const r2 = ssTot > 1e-6 ? Math.max(0.55, Math.min(0.999, 1 - ssRes / ssTot)) : 0.95;
+
+      const rawT20 = -20.0 / slope;
+      const tEff = clamp(rawT20, 1.2, 115.0);
 
       return {
-        t20,
+        tEff,
+        t20: tEff,
         slope,
         intercept,
         r2,
         startT: win[0].t,
         endT: win[win.length - 1].t,
-        peakDb
+        peakDb,
+        audibleHoldSec,
+        schroederCurve
       };
     }
 
@@ -2194,13 +2280,11 @@
         return { beatHz: 0, depthDb: 0, spectrum: [] };
       }
 
-      // Detrend f0Db against linear decay to isolate pure amplitude modulation
       const detrended = valid.map(d => ({
         t: d.t,
         val: d.f0Db - (slope * d.t + intercept)
       }));
 
-      // Estimate modulation depth from 10th-90th percentile spread
       const sortedVals = detrended.map(x => x.val).sort((a, b) => a - b);
       const p10 = sortedVals[Math.floor(sortedVals.length * 0.10)] || 0;
       const p90 = sortedVals[Math.floor(sortedVals.length * 0.90)] || 0;
@@ -2251,16 +2335,12 @@
       return Math.round(Math.max(30, Math.min(100, 42 + separation * 1.1)));
     }
 
-    // ==================== CONTINUOUS PHYSICAL Q-FACTOR & SUSTAIN CALIBRATION ====================
+    // ==================== CONTINUOUS PHYSICAL Q-FACTOR & SCHROEDER EDI CALIBRATION ====================
     function clamp(val, min, max) {
       return Math.max(min, Math.min(max, val));
     }
 
     function getPhysicalReferenceParameters(f0Hz) {
-      // High-ceiling realistic benchmark for hand-hammered bronze singing bowls:
-      // T20_ref(f0) = clamp(9.5 + 3900 / f0, 10.5, 48.0) seconds
-      // (~48.0s at 96Hz, ~31.9s at 174Hz, ~24.7s at 256Hz, ~16.9s at 528Hz)
-      // Q_ref(f0) = 0.681 * f0 * T20_ref(f0) (~3,270 - 6,070)
       const t20Ref = clamp(9.5 + 3900.0 / Math.max(40, f0Hz), 10.5, 48.0);
       const qRef = 0.681 * f0Hz * t20Ref;
       let registerName = 'Medio (225–420 Hz)';
@@ -2273,12 +2353,6 @@
     }
 
     function mapRatioToContinuousScore(ratio) {
-      // Demanding, spread-out realistic scale across 0-100:
-      // ratio <= 0.50 (short/damped): 20 - 46 / 100
-      // ratio = 0.70 (average commercial): ~61 / 100
-      // ratio = 1.00 (100% of high professional benchmark): 80 / 100
-      // ratio = 1.25 (excellent): ~91 / 100
-      // ratio >= 1.45 (rare museum-grade): 97 - 100 / 100
       if (ratio <= 0) return 0;
       if (ratio < 1.0) {
         return clamp(80.0 * Math.pow(ratio, 0.88), 12, 80);
@@ -2288,23 +2362,23 @@
       return clamp(80.0 + bonus, 80, 100);
     }
 
-    function computeRegisterCalibratedSustainScore(f0Hz, t20_f0, qFactor, tailPurityRatio, decayRateDbSec) {
+    function computeRegisterCalibratedSustainScore(f0Hz, tEffF0, qFactor, tailPurityRatio, audibleHoldSec) {
       const ref = getPhysicalReferenceParameters(f0Hz);
 
       // 1. Modal Efficiency Q / Q_ref (50% weight)
       const qRatio = qFactor / Math.max(1, ref.qRef);
       const qScore = mapRatioToContinuousScore(qRatio);
 
-      // 2. Perceptual Hold Duration T20_f0 / T20_ref (35% weight)
-      const t20Ratio = t20_f0 / Math.max(0.5, ref.t20Ref);
-      const t20Score = mapRatioToContinuousScore(t20Ratio);
+      // 2. Effective Schroeder Hold Teff / T_ref (30% weight)
+      const tEffRatio = tEffF0 / Math.max(0.5, ref.t20Ref);
+      const t20Score = mapRatioToContinuousScore(tEffRatio);
 
-      // 3. Tail Purity T20_f0 / T20_f1 (15% weight: 2.35x = 80/100, >= 3.4x = 97+)
+      // 3. Tail Cleanliness Teff_f0 / Teff_f1 (20% weight: 2.35x = 80/100, >= 3.4x = 97+)
       const tailRatioNorm = tailPurityRatio / 2.35;
       const tailScore = mapRatioToContinuousScore(tailRatioNorm);
 
       const total = Math.round(
-        clamp(0.50 * qScore + 0.35 * t20Score + 0.15 * tailScore, 0, 100)
+        clamp(0.50 * qScore + 0.30 * t20Score + 0.20 * tailScore, 0, 100)
       );
 
       let sustainClass = 'Coda Breve / Smorzata';
@@ -2321,9 +2395,19 @@
         tailScore: Math.round(tailScore),
         qRef: Math.round(ref.qRef),
         t20Ref: Number(ref.t20Ref.toFixed(1)),
+        audibleHoldSec: Number((audibleHoldSec || 0).toFixed(1)),
         register: ref.registerName,
-        formulaSummary: `Q:${Math.round(qScore)}×50% + T20:${Math.round(t20Score)}×35% + Coda:${Math.round(tailScore)}×15% | Target rif: ${ref.t20Ref.toFixed(1)}s · Q rif: ${Math.round(ref.qRef)}`
+        formulaSummary: `Q:${Math.round(qScore)}×50% + EDI:${Math.round(t20Score)}×30% + Coda:${Math.round(tailScore)}×20% | Rif: ${ref.t20Ref.toFixed(1)}s · Q ${Math.round(ref.qRef)}`
       };
+    }
+
+    function classifyBrainwave(hz) {
+      const f = Math.abs(Number(hz) || 0);
+      if (f < 0.5) return 'Sub-Delta (<0.5 Hz)';
+      if (f <= 4.0) return 'Onda Delta (0.5–4 Hz • Sonno/Radicamento)';
+      if (f <= 8.0) return 'Onda Theta (4–8 Hz • Meditazione Profonda)';
+      if (f <= 12.0) return 'Onda Alpha (8–12 Hz • Quiete Vigile)';
+      return 'Onda Beta (>12 Hz • Attivazione)';
     }
 
     // ==================== COMBINED 50/50 + DOMINANCE BONUS - COHERENCE PENALTY ====================
@@ -2337,13 +2421,11 @@
         const minSide = Math.min(vPerc, vRub);
         const diff = maxSide - minSide;
 
-        // Dominance Bonus up to +4 pt when one mode exceeds the other by > 6 pt and is > 82/100
         let dominanceBonus = 0;
         if (maxSide > 82 && diff > 6) {
           dominanceBonus = Math.min(4.0, 0.25 * (diff - 6));
         }
 
-        // Coherence penalty if f0 shifts by > 6 cents between strike and rim rubbing
         const pitchShiftCents = Math.abs(1200 * Math.log2(percRes.f0Hz / rubRes.f0Hz));
         const coherencePenalty = pitchShiftCents > 6.0 ? Math.min(6.0, (pitchShiftCents - 6.0) * 0.45) : 0;
 
@@ -2415,8 +2497,11 @@
       document.getElementById('snap-f1-hz').textContent = `${res.f1Hz.toFixed(1)} Hz`;
       document.getElementById('snap-f1-ratio').textContent = `Rapporto: ${res.f1Ratio.toFixed(2)}×`;
 
+      const sb = res.sustainBreakdown;
       document.getElementById('snap-q-factor').textContent = `Q ${res.qFactor}`;
-      document.getElementById('snap-t20-rate').textContent = `T20: ${res.t20_f0.toFixed(1)}s | ${res.decayRateDbSec.toFixed(2)} dB/s`;
+      document.getElementById('snap-t20-rate').textContent = sb
+        ? `Teff: ${res.t20_f0.toFixed(1)}s (Rif ${sb.t20Ref}s)`
+        : `Teff: ${res.t20_f0.toFixed(1)}s | ${res.decayRateDbSec.toFixed(2)} dB/s`;
 
       document.getElementById('snap-beat-hz').textContent = res.beatHz > 0 ? `${res.beatHz.toFixed(2)} Hz` : 'Pura (0 Hz)';
       document.getElementById('snap-beat-desc').textContent = res.beatHz > 0
@@ -2429,11 +2514,10 @@
       document.getElementById('snap-depth-score').textContent = `${res.depthScore} / 100`;
       document.getElementById('snap-depth-desc').textContent = `Dom f0: ${res.f0DominanceDb >= 0 ? '+' : ''}${res.f0DominanceDb.toFixed(1)} dB`;
 
-      const sb = res.sustainBreakdown;
-      document.getElementById('snap-q-factor').textContent = `Q ${res.qFactor}`;
-      document.getElementById('snap-t20-rate').textContent = sb
-        ? `T20: ${res.t20_f0.toFixed(1)}s (Rif ${sb.t20Ref}s)`
-        : `T20: ${res.t20_f0.toFixed(1)}s | ${res.decayRateDbSec.toFixed(2)} dB/s`;
+      setBar('sustain', res.sustainScore, sb ? sb.formulaSummary : `Q=${res.qFactor} | Teff=${res.t20_f0.toFixed(1)}s`);
+      setBar('stability', res.stabilityScore, `Deriva σ=${res.sigmaCents.toFixed(2)}c • R²=${res.r2.toFixed(3)} • Beat DFT=${res.beatHz.toFixed(2)} Hz`);
+      setBar('harmonics', res.harmonicsScore, `Rapporto f1/f0=${res.f1Ratio.toFixed(2)}× • ${res.peaks.length} parziali • SNR=${res.snrDb.toFixed(0)} dB`);
+      setBar('depth', res.depthScore, `Dominanza f0: ${res.f0DominanceDb >= 0 ? '+' : ''}${res.f0DominanceDb.toFixed(1)} dB • Centroide: ${res.centroidRatio.toFixed(2)}×`);
       setBar('perc', comb.vPerc ?? 0, comb.vPerc !== null ? 'Valutazione colpo ponderata su 5 pilastri acustici.' : 'Esegui un rilievo in Percussione.');
       setBar('rub', comb.vRub ?? 0, comb.vRub !== null ? 'Valutazione canto continuo + tenuta al rilascio.' : 'Esegui un rilievo in Sfregamento.');
 
@@ -2464,7 +2548,6 @@
       const sb = res.sustainBreakdown;
       const score = comb.finalScore;
 
-      // Tier classification
       let tierLabel = 'Uso Ritmico / Percussivo Breve';
       if (score >= 92) tierLabel = 'Strumento da Collezione / Master';
       else if (score >= 82) tierLabel = 'Professionale da Sessione';
@@ -2482,10 +2565,9 @@
         ? `battimento DFT a <strong>${res.beatHz.toFixed(2)} Hz</strong> (profondità ${res.beatDepthDb.toFixed(1)} dB, ${classifyBrainwave(res.beatHz)})`
         : 'emissione lineare monomodale senza battimento percettibile';
 
-      // Rich multi-paragraph executive narrative synthesis
       const sustainPerfPct = Math.round((res.t20_f0 / Math.max(0.5, sb.t20Ref)) * 100);
       const execPara1 = `<strong>Inquadramento &amp; Carattere Timbrico:</strong> Esemplare classificato come <strong>${tierLabel}</strong> (${score}/100) nel registro <strong>${sb.register}</strong>, intonato su <strong>${res.f0Hz.toFixed(2)} Hz (${note0.full})</strong> con timbro ${warmthLabel} e primo sovratono f1 a <strong>${res.f1Hz.toFixed(1)} Hz</strong> (${res.f1Ratio.toFixed(2)}×, ${intervalLabel}).`;
-      const execPara2 = `<strong>Comportamento Energetico &amp; Stabilità:</strong> Il bronzo esprime un Fattore di Qualità <strong>Q = ${res.qFactor}</strong> con decadimento ISO <strong>T20 = ${res.t20_f0.toFixed(1)} s</strong> (${sustainPerfPct}% rispetto al target professionale di ${sb.t20Ref} s / Q ${sb.qRef}, voto Sustain <strong>${res.sustainScore}/100</strong> — ${sb.sustainClass}). La tenuta intonativa mostra una deriva di <strong>${res.sigmaCents.toFixed(2)} cents</strong> (R² = ${res.r2.toFixed(3)}) e ${beatPhrase}.`;
+      const execPara2 = `<strong>Comportamento Energetico &amp; Stabilità:</strong> Il bronzo esprime un Fattore di Qualità <strong>Q = ${res.qFactor}</strong> con tenuta energetica Schroeder EDI <strong>Teff = ${res.t20_f0.toFixed(1)} s</strong> (${sustainPerfPct}% rispetto al target professionale di ${sb.t20Ref} s / Q ${sb.qRef}, voto Sustain <strong>${res.sustainScore}/100</strong> — ${sb.sustainClass}). La tenuta intonativa mostra una deriva di <strong>${res.sigmaCents.toFixed(2)} cents</strong> (R² = ${res.r2.toFixed(3)}) e ${beatPhrase}.`;
       const execPara3 = `<strong>Verdetto Operativo:</strong> ${res.qFactor >= sb.qRef * 0.92 ? 'Strumento di alto pregio acustico capace di sostenere bordoni prolungati e bagni sonori immersivi senza affaticamento.' : (res.sustainScore >= 60 ? 'Strumento affidabile e ben bilanciato, ideale per sessioni guidate, alternanza melodica e armonizzazione mirata.' : 'Strumento dal decadimento rapido e percussivo, particolarmente adatto per scansioni ritmiche, pulizia energetica o accenti di transizione.')}`;
 
       const timbre = `
@@ -2496,9 +2578,9 @@
 
       const strengths = [];
       if (res.qFactor >= sb.qRef) {
-        strengths.push(`<strong>Efficienza modale d’eccellenza:</strong> Q = ${res.qFactor} supera il target di registro (${sb.qRef}), con T20 = ${res.t20_f0.toFixed(1)} s (${res.decayRateDbSec.toFixed(2)} dB/s).`);
+        strengths.push(`<strong>Efficienza modale d’eccellenza:</strong> Q = ${res.qFactor} supera il target di registro (${sb.qRef}), con Teff = ${res.t20_f0.toFixed(1)} s (${res.decayRateDbSec.toFixed(2)} dB/s).`);
       } else if (res.qFactor >= sb.qRef * 0.78) {
-        strengths.push(`<strong>Buona elasticità della lega:</strong> Q = ${res.qFactor} (T20 ISO = ${res.t20_f0.toFixed(1)} s) con decadimento regolare.`);
+        strengths.push(`<strong>Buona elasticità della lega:</strong> Q = ${res.qFactor} (Tenuta EDI = ${res.t20_f0.toFixed(1)} s) con decadimento regolare.`);
       }
       if (res.tailPurityRatio >= 2.1) {
         strengths.push(`<strong>Pulizia superiore della coda (${res.tailPurityRatio.toFixed(2)}×):</strong> i sovratoni metallici si ritirano rapidamente lasciando la fondamentale f0 pura e rotonda.`);
@@ -2627,205 +2709,6 @@
       document.getElementById('judg-flaws').innerHTML = s.flaws;
       document.getElementById('judg-best-use').innerHTML = s.bestUse;
       document.getElementById('judg-pairings').innerHTML = s.pairings;
-    }
-    // 1. FFT Spectrum Chart with Collision-Avoided Peak Callout Badges
-    function drawFftSpectrumChart(liveFrame = null) {
-      const canvas = document.getElementById('canvas-fft');
-      const setup = setupHiDpiCanvas(canvas);
-      if (!setup) return;
-      const { ctx, w, h } = setup;
-      ctx.fillStyle = '#070a10';
-      ctx.fillRect(0, 0, w, h);
-
-      const res = currentMeasurement.activeResult;
-      const spectrum = liveFrame ? liveFrame.spectrum : (res ? res.avgSpectrum : null);
-      const sampleRate = liveFrame ? liveFrame.sampleRate : (res ? res.sampleRate : 48000);
-      const fftSize = liveFrame ? liveFrame.fftSize : (res ? res.fftSize : 8192);
-      const maxHz = appSettings.fftRange;
-
-      const padL = 44, padR = 16, padT = 36, padB = 26;
-      const plotW = Math.max(40, w - padL - padR);
-      const plotH = Math.max(40, h - padT - padB);
-
-      // Grid
-      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
-      ctx.lineWidth = 1;
-      for (let db = -90; db <= 0; db += 15) {
-        const y = padT + ((-db) / 95) * plotH;
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-        ctx.fillStyle = '#64748b';
-        ctx.font = '9px JetBrains Mono';
-        ctx.textAlign = 'right';
-        ctx.fillText(`${db}`, padL - 6, y + 3);
-      }
-
-      const stepHz = maxHz <= 1500 ? 250 : (maxHz <= 3000 ? 500 : 1000);
-      for (let hz = 0; hz <= maxHz; hz += stepHz) {
-        const x = padL + (hz / maxHz) * plotW;
-        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-        ctx.fillStyle = '#64748b';
-        ctx.font = '9px JetBrains Mono';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${hz}Hz`, x, h - 8);
-      }
-
-      if (!spectrum) {
-        ctx.fillStyle = '#475569';
-        ctx.font = '12px Inter';
-        ctx.textAlign = 'center';
-        ctx.fillText('Avvia una misura o il Simulatore DSP per visualizzare lo spettro FFT.', w / 2, h / 2);
-        return;
-      }
-
-      const binWidth = sampleRate / fftSize;
-      const maxBin = Math.min(spectrum.length - 1, Math.ceil(maxHz / binWidth));
-
-      // Area gradient
-      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      grad.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
-      grad.addColorStop(1, 'rgba(245, 158, 11, 0.02)');
-
-      ctx.beginPath();
-      for (let b = 1; b <= maxBin; b++) {
-        const hz = b * binWidth;
-        const x = padL + (hz / maxHz) * plotW;
-        const dbClamped = Math.max(-95, Math.min(0, spectrum[b]));
-        const y = padT + ((-dbClamped) / 95) * plotH;
-        if (b === 1) {
-          ctx.moveTo(x, padT + plotH);
-          ctx.lineTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.lineTo(padL + plotW, padT + plotH);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      for (let b = 1; b <= maxBin; b++) {
-        const hz = b * binWidth;
-        const x = padL + (hz / maxHz) * plotW;
-        const dbClamped = Math.max(-95, Math.min(0, spectrum[b]));
-        const y = padT + ((-dbClamped) / 95) * plotH;
-        b === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // Render Detected Peaks Callout Badges with Collision Avoidance
-      if (res && res.peaks && res.peaks.length > 0 && appSettings.showFftPeakLabels !== false) {
-        const visiblePeaks = res.peaks
-          .filter(p => p.freq >= 20 && p.freq <= maxHz)
-          .slice(0, 8);
-
-        document.getElementById('chart-fft-summary').textContent =
-          `${visiblePeaks.length} picchi rilevati (f0=${res.f0Hz.toFixed(1)} Hz, f1=${res.f1Hz.toFixed(1)} Hz)`;
-
-        const placedBoxes = [];
-        let overtoneCounter = 2;
-
-        visiblePeaks.forEach(p => {
-          const isF0 = Math.abs(p.freq - res.f0Hz) < 2.5;
-          const isF1 = !isF0 && Math.abs(p.freq - res.f1Hz) < 4.5;
-          let role = 'f0';
-          let strokeColor = '#fbbf24';
-          let bgColor = 'rgba(24, 20, 10, 0.92)';
-          if (isF0) {
-            role = 'f₀';
-            strokeColor = '#fbbf24';
-            bgColor = 'rgba(41, 28, 7, 0.94)';
-          } else if (isF1) {
-            role = 'f₁';
-            strokeColor = '#38bdf8';
-            bgColor = 'rgba(8, 29, 44, 0.94)';
-          } else {
-            role = `f${overtoneCounter++}`;
-            strokeColor = '#34d399';
-            bgColor = 'rgba(6, 32, 24, 0.92)';
-          }
-
-          const noteInfo = freqToNoteInfo(p.freq);
-          const noteShort = `${noteInfo.noteName}${noteInfo.octave}`;
-          const labelText = `${role} ${p.freq.toFixed(1)}Hz (${noteShort}) ${p.db.toFixed(1)}dB`;
-
-          const px = padL + (p.freq / maxHz) * plotW;
-          const dbClamped = Math.max(-95, Math.min(0, p.db));
-          const py = padT + ((-dbClamped) / 95) * plotH;
-
-          // Peak dot
-          ctx.fillStyle = strokeColor;
-          ctx.beginPath();
-          ctx.arc(px, py, isF0 || isF1 ? 4.2 : 3.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Measure badge dimensions
-          ctx.font = 'bold 9.5px JetBrains Mono';
-          const textW = ctx.measureText(labelText).width;
-          const boxW = textW + 10;
-          const boxH = 17;
-
-          let boxX = clamp(px - boxW / 2, padL + 2, padL + plotW - boxW - 2);
-          let boxY = Math.max(4, py - boxH - 10);
-
-          // Collision avoidance against previously placed badges
-          let attempts = 0;
-          while (attempts < 8) {
-            const overlaps = placedBoxes.some(b =>
-              boxX < b.x + b.w + 4 &&
-              boxX + boxW + 4 > b.x &&
-              boxY < b.y + b.h + 3 &&
-              boxY + boxH + 3 > b.y
-            );
-            if (!overlaps) break;
-            if (boxY - (boxH + 4) >= 3) {
-              boxY -= (boxH + 4);
-            } else {
-              boxY += (boxH + 5);
-            }
-            attempts++;
-          }
-          placedBoxes.push({ x: boxX, y: boxY, w: boxW, h: boxH });
-
-          // Leader line from peak dot to pill badge
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = 1;
-          ctx.setLineDash([2, 2]);
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(clamp(px, boxX + 4, boxX + boxW - 4), boxY + (boxY < py ? boxH : 0));
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Rounded pill badge
-          ctx.fillStyle = bgColor;
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = 1.1;
-          drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 5);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = strokeColor;
-          ctx.textAlign = 'left';
-          ctx.fillText(labelText, boxX + 5, boxY + 11.5);
-        });
-      }
-    }
-
-    function drawRoundedRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
     }
 
     function renderPeaksTable(peaks, f0Hz, f1Hz) {
@@ -2989,7 +2872,7 @@
       drawStabilityAndDftBeatCharts();
     }
 
-    // 1. FFT Spectrum Chart
+    // 1. FFT Spectrum Chart (40 Hz to configurable maxHz, default 1000 Hz, with collision-avoided peak callout badges)
     function drawFftSpectrumChart(liveFrame = null) {
       const canvas = document.getElementById('canvas-fft');
       const setup = setupHiDpiCanvas(canvas);
@@ -3002,11 +2885,13 @@
       const spectrum = liveFrame ? liveFrame.spectrum : (res ? res.avgSpectrum : null);
       const sampleRate = liveFrame ? liveFrame.sampleRate : (res ? res.sampleRate : 48000);
       const fftSize = liveFrame ? liveFrame.fftSize : (res ? res.fftSize : 8192);
-      const maxHz = appSettings.fftRange;
+      const minHz = 40;
+      const maxHz = Math.max(200, appSettings.fftRange || 1000);
 
-      const padL = 44, padR = 16, padT = 18, padB = 26;
+      const padL = 44, padR = 16, padT = 36, padB = 26;
       const plotW = Math.max(40, w - padL - padR);
       const plotH = Math.max(40, h - padT - padB);
+      const mapFreqX = hz => padL + ((hz - minHz) / (maxHz - minHz)) * plotW;
 
       // Grid
       ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
@@ -3020,39 +2905,48 @@
         ctx.fillText(`${db}`, padL - 6, y + 3);
       }
 
-      const stepHz = maxHz <= 1500 ? 250 : (maxHz <= 3000 ? 500 : 1000);
-      for (let hz = 0; hz <= maxHz; hz += stepHz) {
-        const x = padL + (hz / maxHz) * plotW;
-        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-        ctx.fillStyle = '#64748b';
-        ctx.font = '9px JetBrains Mono';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${hz}Hz`, x, h - 8);
-      }
+      const ticks = maxHz <= 600
+        ? [40, 100, 200, 300, 400, 500, 600]
+        : (maxHz <= 1000
+          ? [40, 200, 400, 600, 800, 1000]
+          : (maxHz <= 1500
+            ? [40, 300, 600, 900, 1200, 1500]
+            : (maxHz <= 3000 ? [40, 500, 1000, 1500, 2000, 2500, 3000] : [40, 1000, 2000, 3000, 4000, 5000, 6000])));
+
+      ticks.forEach(hz => {
+        if (hz >= minHz && hz <= maxHz) {
+          const x = mapFreqX(hz);
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+          ctx.fillStyle = '#64748b';
+          ctx.font = '9px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${hz}Hz`, x, h - 8);
+        }
+      });
 
       if (!spectrum) {
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('Avvia una misura o il Simulatore DSP per visualizzare lo spettro FFT.', w / 2, h / 2);
+        ctx.fillText(`Avvia una misura o il Simulatore DSP per visualizzare lo spettro FFT (${minHz}–${maxHz} Hz).`, w / 2, h / 2);
         return;
       }
 
       const binWidth = sampleRate / fftSize;
+      const startBin = Math.max(1, Math.floor(minHz / binWidth));
       const maxBin = Math.min(spectrum.length - 1, Math.ceil(maxHz / binWidth));
 
-      // Area gradient
       const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
       grad.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
       grad.addColorStop(1, 'rgba(245, 158, 11, 0.02)');
 
       ctx.beginPath();
-      for (let b = 1; b <= maxBin; b++) {
-        const hz = b * binWidth;
-        const x = padL + (hz / maxHz) * plotW;
+      for (let b = startBin; b <= maxBin; b++) {
+        const hz = clamp(b * binWidth, minHz, maxHz);
+        const x = mapFreqX(hz);
         const dbClamped = Math.max(-95, Math.min(0, spectrum[b]));
         const y = padT + ((-dbClamped) / 95) * plotH;
-        if (b === 1) {
+        if (b === startBin) {
           ctx.moveTo(x, padT + plotH);
           ctx.lineTo(x, y);
         } else {
@@ -3067,34 +2961,121 @@
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 1.7;
       ctx.beginPath();
-      for (let b = 1; b <= maxBin; b++) {
-        const hz = b * binWidth;
-        const x = padL + (hz / maxHz) * plotW;
+      for (let b = startBin; b <= maxBin; b++) {
+        const hz = clamp(b * binWidth, minHz, maxHz);
+        const x = mapFreqX(hz);
         const dbClamped = Math.max(-95, Math.min(0, spectrum[b]));
         const y = padT + ((-dbClamped) / 95) * plotH;
-        b === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        b === startBin ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
       ctx.stroke();
 
-      // Annotate f0 and f1 peaks
-      if (res && !liveFrame) {
-        [
-          { hz: res.f0Hz, label: `f0 ${res.f0Hz.toFixed(1)}Hz`, color: '#fbbf24' },
-          { hz: res.f1Hz, label: `f1 ${res.f1Hz.toFixed(1)}Hz`, color: '#38bdf8' }
-        ].forEach(mk => {
-          if (mk.hz <= maxHz) {
-            const x = padL + (mk.hz / maxHz) * plotW;
-            ctx.strokeStyle = mk.color;
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.fillStyle = mk.color;
-            ctx.font = 'bold 10px JetBrains Mono';
-            ctx.textAlign = x > w - 85 ? 'right' : 'left';
-            ctx.fillText(mk.label, x > w - 85 ? x - 4 : x + 4, padT + 14);
+      // Render Detected Peaks Callout Badges with Collision Avoidance
+      if (res && res.peaks && res.peaks.length > 0 && appSettings.showFftPeakLabels !== false) {
+        const visiblePeaks = res.peaks
+          .filter(p => p.freq >= minHz && p.freq <= maxHz)
+          .slice(0, 8);
+
+        document.getElementById('chart-fft-summary').textContent =
+          `${visiblePeaks.length} picchi in ${minHz}–${maxHz} Hz (f0=${res.f0Hz.toFixed(1)} Hz, f1=${res.f1Hz.toFixed(1)} Hz)`;
+
+        const placedBoxes = [];
+        let overtoneCounter = 2;
+
+        visiblePeaks.forEach(p => {
+          const isF0 = Math.abs(p.freq - res.f0Hz) < 2.5;
+          const isF1 = !isF0 && Math.abs(p.freq - res.f1Hz) < 4.5;
+          let role = 'f0';
+          let strokeColor = '#fbbf24';
+          let bgColor = 'rgba(24, 20, 10, 0.92)';
+          if (isF0) {
+            role = 'f₀';
+            strokeColor = '#fbbf24';
+            bgColor = 'rgba(41, 28, 7, 0.94)';
+          } else if (isF1) {
+            role = 'f₁';
+            strokeColor = '#38bdf8';
+            bgColor = 'rgba(8, 29, 44, 0.94)';
+          } else {
+            role = `f${overtoneCounter++}`;
+            strokeColor = '#34d399';
+            bgColor = 'rgba(6, 32, 24, 0.92)';
           }
+
+          const noteInfo = freqToNoteInfo(p.freq);
+          const noteShort = `${noteInfo.noteName}${noteInfo.octave}`;
+          const labelText = `${role} ${p.freq.toFixed(1)}Hz (${noteShort}) ${p.db.toFixed(1)}dB`;
+
+          const px = mapFreqX(p.freq);
+          const dbClamped = Math.max(-95, Math.min(0, p.db));
+          const py = padT + ((-dbClamped) / 95) * plotH;
+
+          ctx.fillStyle = strokeColor;
+          ctx.beginPath();
+          ctx.arc(px, py, isF0 || isF1 ? 4.2 : 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = 'bold 9.5px JetBrains Mono';
+          const textW = ctx.measureText(labelText).width;
+          const boxW = textW + 10;
+          const boxH = 17;
+
+          let boxX = clamp(px - boxW / 2, padL + 2, padL + plotW - boxW - 2);
+          let boxY = Math.max(4, py - boxH - 10);
+
+          let attempts = 0;
+          while (attempts < 8) {
+            const overlaps = placedBoxes.some(b =>
+              boxX < b.x + b.w + 4 &&
+              boxX + boxW + 4 > b.x &&
+              boxY < b.y + b.h + 3 &&
+              boxY + boxH + 3 > b.y
+            );
+            if (!overlaps) break;
+            if (boxY - (boxH + 4) >= 3) {
+              boxY -= (boxH + 4);
+            } else {
+              boxY += (boxH + 5);
+            }
+            attempts++;
+          }
+          placedBoxes.push({ x: boxX, y: boxY, w: boxW, h: boxH });
+
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(clamp(px, boxX + 4, boxX + boxW - 4), boxY + (boxY < py ? boxH : 0));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = bgColor;
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 1.1;
+          drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = strokeColor;
+          ctx.textAlign = 'left';
+          ctx.fillText(labelText, boxX + 5, boxY + 11.5);
         });
       }
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
     }
 
     // 2. Oscilloscope Chart (Custom Vertical Scale, Timebase & Freeze)
@@ -3116,7 +3097,6 @@
       const plotH = Math.max(40, h - padT - padB);
       const midY = padT + plotH / 2;
 
-      // Center zero axis
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
@@ -3132,7 +3112,6 @@
       const sampleRate = currentMeasurement.activeResult ? currentMeasurement.activeResult.sampleRate : 48000;
       const f0Hz = currentMeasurement.activeResult ? currentMeasurement.activeResult.f0Hz : 200;
 
-      // Timebase samples
       const hMode = document.getElementById('osc-scale-h').value;
       let targetMs = 20;
       if (hMode === 'auto4') {
@@ -3142,7 +3121,6 @@
       }
       const samplesToShow = Math.min(wave.length - 64, Math.max(32, Math.round((targetMs / 1000) * sampleRate)));
 
-      // Rising zero-crossing trigger for stable display
       let triggerIdx = 0;
       const maxSearch = Math.max(1, wave.length - samplesToShow - 1);
       for (let i = 1; i < maxSearch; i++) {
@@ -3152,7 +3130,6 @@
         }
       }
 
-      // Vertical scale
       const vMode = document.getElementById('osc-scale-v').value;
       let maxAmp = 1.0;
       if (vMode === 'auto') {
@@ -3188,7 +3165,7 @@
       ctx.stroke();
     }
 
-    // 3. ISO 3382 Decay Curve Chart (f0 amber vs f1 sky blue + regression line)
+    // 3. Schroeder EDI & High-SNR Decay Curve Chart
     function drawDecayChart() {
       const canvas = document.getElementById('canvas-decay');
       const setup = setupHiDpiCanvas(canvas);
@@ -3206,12 +3183,12 @@
         ctx.fillStyle = '#475569';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
-        ctx.fillText('Esegui una misura per tracciare il decadimento ISO 3382 (-5 dB → -25 dB).', w / 2, h / 2);
+        ctx.fillText('Esegui una misura per tracciare il decadimento energetico Schroeder EDI (-3 dB → -18 dB).', w / 2, h / 2);
         return;
       }
 
       document.getElementById('chart-decay-summary').textContent =
-        `T20 f0: ${res.t20_f0.toFixed(2)}s (Q=${res.qFactor}) | T20 f1: ${res.t20_f1.toFixed(2)}s | Pulizia: ${res.tailPurityRatio.toFixed(2)}×`;
+        `Teff f0: ${res.t20_f0.toFixed(2)}s (Q=${res.qFactor}) | Teff f1: ${res.t20_f1.toFixed(2)}s | Pulizia: ${res.tailPurityRatio.toFixed(2)}×`;
 
       const tMin = res.upperEnvF0[0].t;
       const tMax = Math.max(tMin + 1, res.upperEnvF0[res.upperEnvF0.length - 1].t);
@@ -3222,9 +3199,8 @@
       const mapX = t => padL + ((t - tMin) / (tMax - tMin)) * plotW;
       const mapY = db => padT + clamp((dbTop - db) / (dbTop - dbBot), 0, 1) * plotH;
 
-      // Highlight ISO -5 dB to -25 dB horizontal band
-      const yIsoTop = mapY(peakDb - 5);
-      const yIsoBot = mapY(peakDb - 25);
+      const yIsoTop = mapY(peakDb - 3);
+      const yIsoBot = mapY(peakDb - 18);
       ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
       ctx.fillRect(padL, yIsoTop, plotW, Math.max(0, yIsoBot - yIsoTop));
 
@@ -3238,17 +3214,15 @@
       ctx.fillStyle = '#94a3b8';
       ctx.font = '9px JetBrains Mono';
       ctx.textAlign = 'right';
-      ctx.fillText('-5 dB', padL - 6, yIsoTop + 3);
-      ctx.fillText('-25 dB', padL - 6, yIsoBot + 3);
+      ctx.fillText('-3 dB', padL - 6, yIsoTop + 3);
+      ctx.fillText('-18 dB', padL - 6, yIsoBot + 3);
 
-      // Time axis ticks
       ctx.textAlign = 'center';
       for (let i = 0; i <= 5; i++) {
         const tt = tMin + (i / 5) * (tMax - tMin);
         ctx.fillText(`${tt.toFixed(1)}s`, mapX(tt), h - 8);
       }
 
-      // Draw f1 upper envelope (sky blue)
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -3258,7 +3232,6 @@
       });
       ctx.stroke();
 
-      // Draw f0 upper envelope (amber)
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -3268,7 +3241,19 @@
       });
       ctx.stroke();
 
-      // Draw ISO linear regression line
+      if (res.isoF0.schroederCurve && res.isoF0.schroederCurve.length > 2) {
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        res.isoF0.schroederCurve.forEach((pt, idx) => {
+          const x = mapX(pt.t), y = mapY(pt.db);
+          idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       const { slope, intercept, startT, endT } = res.isoF0;
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 2;
@@ -3279,12 +3264,12 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Legend
       ctx.font = 'bold 10px Inter';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#f59e0b'; ctx.fillText('● Fondamentale f0', padL + 8, 14);
-      ctx.fillStyle = '#38bdf8'; ctx.fillText('● Sovratono f1', padL + 128, 14);
-      ctx.fillStyle = '#10b981'; ctx.fillText('--- Retta ISO T20', padL + 235, 14);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('● Sovratono f1', padL + 125, 14);
+      ctx.fillStyle = '#c084fc'; ctx.fillText('-- Curva Schroeder EDI', padL + 225, 14);
+      ctx.fillStyle = '#10b981'; ctx.fillText('--- Retta Teff', padL + 365, 14);
     }
 
     // 4. Waterfall Spectrogram
@@ -3313,7 +3298,7 @@
         const row = waterfallHistory[r];
         for (let c = 0; c < cols; c++) {
           const norm = clamp((row[c] + 90) / 85, 0, 1);
-          const hue = 250 - norm * 215; // indigo -> cyan -> amber
+          const hue = 250 - norm * 215;
           const light = 8 + norm * 52;
           ctx.fillStyle = `hsl(${hue}, 88%, ${light}%)`;
           ctx.fillRect(c * cellW, r * cellH, Math.ceil(cellW), Math.ceil(cellH));
@@ -3339,7 +3324,6 @@
       const plotW = Math.max(40, w - padL - padR);
       const splitY = Math.round(h * 0.47);
 
-      // ==================== PANEL 1: PITCH STABILITY (Δ CENTS) ====================
       const topTop = 24;
       const topBottom = splitY - 14;
       const topH = Math.max(36, topBottom - topTop);
@@ -3363,13 +3347,11 @@
       const maxCentsScale = 12;
       const mapCentsY = c => midTopY - (clamp(c, -maxCentsScale, maxCentsScale) / maxCentsScale) * (topH * 0.45);
 
-      // Shade ±2c crystalline zone
       const yPos2 = mapCentsY(2);
       const yNeg2 = mapCentsY(-2);
       ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
       ctx.fillRect(padL, yPos2, plotW, Math.max(0, yNeg2 - yPos2));
 
-      // ±5c standard tolerance dashed guides
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 3]);
@@ -3378,7 +3360,6 @@
       });
       ctx.setLineDash([]);
 
-      // 0c center line
       ctx.strokeStyle = '#475569';
       ctx.beginPath(); ctx.moveTo(padL, midTopY); ctx.lineTo(padL + plotW, midTopY); ctx.stroke();
 
@@ -3408,12 +3389,10 @@
         ctx.fillText('In attesa della curva di stabilità intonativa (fascia verde = ±2 cents)...', padL + 10, midTopY + 4);
       }
 
-      // Panel divider
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, splitY); ctx.lineTo(w, splitY); ctx.stroke();
 
-      // ==================== PANEL 2: DFT WAH-WAH SPECTRUM (0.25–12.0 Hz) ====================
       const botTop = splitY + 26;
       const botBottom = h - 22;
       const botH = Math.max(40, botBottom - botTop);
@@ -3428,7 +3407,6 @@
 
       const mapBeatX = f => padL + ((f - 0.25) / 11.75) * plotW;
 
-      // Shaded Brainwave Frequency Bands
       const bands = [
         { f0: 0.5, f1: 4.0, color: 'rgba(16, 185, 129, 0.09)', label: 'DELTA (0.5–4 Hz)' },
         { f0: 4.0, f1: 8.0, color: 'rgba(6, 182, 212, 0.09)', label: 'THETA (4–8 Hz)' },
@@ -3447,7 +3425,6 @@
         ctx.fillText(b.label, (x0 + x1) / 2, botTop + 12);
       });
 
-      // Vertical 1 Hz grid lines
       ctx.strokeStyle = 'rgba(71, 85, 105, 0.22)';
       for (let hz = 1; hz <= 11; hz++) {
         const gx = mapBeatX(hz);
@@ -3487,7 +3464,6 @@
         });
         ctx.stroke();
 
-        // Dominant wah-wah marker
         if (res.beatHz > 0) {
           const px = mapBeatX(res.beatHz);
           ctx.strokeStyle = '#fbbf24';
@@ -3513,7 +3489,6 @@
         ctx.fillText('In attesa dello spettro DFT del battimento wah-wah...', padL + 10, botTop + botH / 2 + 4);
       }
 
-      // Bottom frequency axis ticks (0.25, 1, 2, ..., 12 Hz)
       ctx.fillStyle = '#94a3b8';
       ctx.font = '9px JetBrains Mono';
       ctx.textAlign = 'center';
@@ -3577,7 +3552,6 @@
       } catch (_) {}
 
       try {
-        // Backup without heavy base64 images if localStorage quota is tight
         const lightCopy = archiveItems.map(it => ({ ...it, photoDataUrl: it.photoDataUrl && it.photoDataUrl.length < 40000 ? it.photoDataUrl : '' }));
         localStorage.setItem(ARCHIVE_LS_KEY, JSON.stringify(lightCopy));
       } catch (_) {}
@@ -3733,10 +3707,10 @@
                   }
                   <div>
                     <span class="text-[10px] font-mono uppercase text-amber-400 font-bold">${item.type} • ${item.dims}</span>
-              ${sj.tierLabel ? `<div class="text-[11px] font-mono font-bold text-emerald-400">Classe: ${sj.tierLabel}</div>` : ''}
-              ${sj.executivePlain ? `<p class="text-xs text-slate-200 leading-relaxed bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">${sj.executivePlain}</p>` : ''}
-              ${sj.bestUse ? `<div class="text-xs text-slate-400 leading-relaxed"><strong class="text-cyan-300">Uso ideale:</strong> ${sj.bestUse}</div>` : ''}
-            </div>
+                    <h3 class="text-sm font-extrabold text-white">${item.name}</h3>
+                    <div class="text-[11px] font-mono text-slate-400">f0: ${item.f0Hz} Hz (${item.f0Note}) • Q: ${item.qFactor}</div>
+                    ${sj.tierLabel ? `<div class="text-[11px] font-mono font-bold text-emerald-400 mt-0.5">${sj.tierLabel}</div>` : ''}
+                  </div>
                 </div>
                 <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-center shrink-0">
                   <div class="text-[9px] uppercase font-bold text-amber-300">Voto</div>
@@ -3751,12 +3725,12 @@
                 <div><span class="text-slate-500 block">Profondità</span><span class="text-orange-400 font-bold">${item.depthScore}</span></div>
               </div>
 
-              ${sj.timbre ? `<p class="text-xs text-slate-300 leading-relaxed"><strong class="text-amber-300">Profilo:</strong> ${sj.timbre}</p>` : ''}
-              ${sj.bestUse ? `<p class="text-xs text-slate-400 leading-relaxed"><strong class="text-cyan-300">Uso ideale:</strong> ${sj.bestUse}</p>` : ''}
+              ${sj.executivePlain ? `<p class="text-xs text-slate-200 leading-relaxed bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">${sj.executivePlain}</p>` : ''}
+              ${sj.bestUse ? `<div class="text-xs text-slate-400 leading-relaxed"><strong class="text-cyan-300">Uso ideale:</strong> ${sj.bestUse}</div>` : ''}
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
-              <span class="font-mono text-[11px] text-slate-500">T20: ${item.t20_f0}s • Beat: ${item.beatHz}Hz</span>
+              <span class="font-mono text-[11px] text-slate-500">Teff: ${item.t20_f0}s • Beat: ${item.beatHz}Hz</span>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="editArchiveBell('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Modifica</button>
                 <button type="button" onclick="deleteArchiveBell('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 font-semibold">Elimina</button>
@@ -3795,7 +3769,7 @@
       }
       const headers = [
         'Nome', 'Tipologia', 'Dimensioni', 'f0_Hz', 'Nota_f0', 'f1_Hz', 'Rapporto_f1_f0',
-        'Q_Factor', 'T20_ISO_s', 'Decadimento_dBs', 'Beat_Hz', 'Deriva_cents',
+        'Q_Factor', 'Tenuta_EDI_Teff_s', 'Decadimento_dBs', 'Beat_Hz', 'Deriva_cents',
         'Sustain', 'Stabilita', 'Armonici', 'Profondita', 'Voto_Perc', 'Voto_Sfreg', 'Voto_Combinato', 'Note'
       ];
       const rows = archiveItems.map(it => [
@@ -3877,7 +3851,7 @@
                   <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:#b45309; font-weight:700;">${item.type} • ${item.dims}</div>
                   <h2 style="margin:2px 0; font-size:18px; color:#0f172a;">${item.name}</h2>
                   <div style="font-family:monospace; font-size:12px; color:#334155;">
-                    f0: <strong>${item.f0Hz} Hz</strong> (${item.f0Note}) | f1: ${item.f1Hz} Hz (${item.f1Ratio}×) | Q-Factor: <strong>${item.qFactor}</strong> | T20 ISO: <strong>${item.t20_f0} s</strong>
+                    f0: <strong>${item.f0Hz} Hz</strong> (${item.f0Note}) | f1: ${item.f1Hz} Hz (${item.f1Ratio}×) | Q-Factor: <strong>${item.qFactor}</strong> | Tenuta EDI: <strong>${item.t20_f0} s</strong>
                   </div>
                 </div>
               </div>
@@ -3920,7 +3894,7 @@
 <body>
   <header style="border-bottom:2px solid #f59e0b; padding-bottom:14px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:flex-end;">
     <div>
-      <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#b45309; letter-spacing:0.08em;">Campane Tibetane Acoustic Lab Pro • Standard ISO 3382</div>
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#b45309; letter-spacing:0.08em;">Campane Tibetane Acoustic Lab Pro • Schroeder EDI &amp; Q-Engine</div>
       <h1 style="margin:4px 0; font-size:24px;">Catalogo Acustico Certificato</h1>
       <div style="font-size:12px; color:#475569;">Ideazione e sviluppo: <strong>Roberto Grasso</strong> — Dedicato al <strong>Maestro Thonla Sonam</strong></div>
     </div>
@@ -4036,7 +4010,6 @@
       const labels = ['Sustain Q', 'Stabilità', 'Armonici', 'Profondità', 'Percussione', 'Sfregamento'];
       const n = labels.length;
 
-      // Concentric web
       ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
       ctx.lineWidth = 1;
       for (let ring = 1; ring <= 4; ring++) {
@@ -4052,7 +4025,6 @@
         ctx.stroke();
       }
 
-      // Spokes & Labels
       ctx.font = 'bold 10px Inter';
       ctx.fillStyle = '#cbd5e1';
       for (let i = 0; i < n; i++) {
