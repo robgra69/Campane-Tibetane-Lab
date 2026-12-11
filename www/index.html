@@ -284,7 +284,6 @@
                 <span id="live-db-label">-90.0 dBFS</span>
               </div>
               <div class="relative h-3.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden p-0.5">
-                <!-- Optimal Strike Zone Marker (-16 to -4 dBFS => ~81% to 95%) -->
                 <div class="absolute top-0 bottom-0 bg-emerald-500/20 border-x border-emerald-400/50" style="left: 81%; width: 14%;" title="Zona d'impatto ottimale (-16 / -4 dBFS)"></div>
                 <div id="live-db-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-75" style="width: 2%"></div>
               </div>
@@ -763,6 +762,19 @@
           <div class="h-[290px] sm:h-[330px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-fft"></canvas>
           </div>
+          <!-- Professional Analysis Accordion -->
+          <div class="pt-1">
+            <button type="button" data-chart-comment="fft" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2">
+                <span>📋 Analisi &amp; Valutazione Professionale Spettro FFT</span>
+                <span id="badge-score-fft" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 font-mono text-[10px] text-amber-200">In attesa</span>
+              </span>
+              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+            </button>
+            <div id="panel-comment-fft" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-amber-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+              <div id="content-comment-fft">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sullo spettro FFT.</div>
+            </div>
+          </div>
         </div>
 
         <!-- 2. Oscilloscopio -->
@@ -801,6 +813,19 @@
           <div class="h-[240px] sm:h-[280px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-wave"></canvas>
           </div>
+          <!-- Professional Analysis Accordion -->
+          <div class="pt-1">
+            <button type="button" data-chart-comment="wave" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2">
+                <span>📋 Analisi &amp; Valutazione Professionale Forma d'Onda</span>
+                <span id="badge-score-wave" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-200">In attesa</span>
+              </span>
+              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+            </button>
+            <div id="panel-comment-wave" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-emerald-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+              <div id="content-comment-wave">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sulla forma d'onda.</div>
+            </div>
+          </div>
         </div>
 
         <!-- 3. Curva di Decadimento Schroeder EDI -->
@@ -811,6 +836,19 @@
           </div>
           <div class="h-[260px] sm:h-[300px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-decay"></canvas>
+          </div>
+          <!-- Professional Analysis Accordion -->
+          <div class="pt-1">
+            <button type="button" data-chart-comment="decay" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-orange-500/30 text-orange-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2">
+                <span>📋 Analisi &amp; Valutazione Professionale Decadimento Schroeder EDI</span>
+                <span id="badge-score-decay" class="px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/35 font-mono text-[10px] text-orange-200">In attesa</span>
+              </span>
+              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+            </button>
+            <div id="panel-comment-decay" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-orange-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+              <div id="content-comment-decay">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sul decadimento energetico.</div>
+            </div>
           </div>
         </div>
 
@@ -823,6 +861,19 @@
           <div class="h-[230px] sm:h-[260px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-doublet"></canvas>
           </div>
+          <!-- Professional Analysis Accordion -->
+          <div class="pt-1">
+            <button type="button" data-chart-comment="doublet" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-rose-500/30 text-rose-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2">
+                <span>📋 Analisi &amp; Valutazione Professionale Doppietto Modale f0a/f0b</span>
+                <span id="badge-score-doublet" class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] text-rose-200">In attesa</span>
+              </span>
+              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+            </button>
+            <div id="panel-comment-doublet" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-rose-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+              <div id="content-comment-doublet">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sul doppietto f0a/f0b.</div>
+            </div>
+          </div>
         </div>
 
         <!-- 5. Sonogramma Spettrale -->
@@ -834,6 +885,19 @@
           <div class="h-[230px] sm:h-[260px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-waterfall"></canvas>
           </div>
+          <!-- Professional Analysis Accordion -->
+          <div class="pt-1">
+            <button type="button" data-chart-comment="waterfall" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-indigo-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2">
+                <span>📋 Analisi &amp; Valutazione Professionale Sonogramma Evolutivo</span>
+                <span id="badge-score-waterfall" class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/35 font-mono text-[10px] text-indigo-200">In attesa</span>
+              </span>
+              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+            </button>
+            <div id="panel-comment-waterfall" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-indigo-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+              <div id="content-comment-waterfall">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico sul sonogramma spettrale.</div>
+            </div>
+          </div>
         </div>
 
         <!-- 6. Stabilità Intonativa & Spettro DFT Beat -->
@@ -844,6 +908,19 @@
           </div>
           <div class="h-[380px] sm:h-[420px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
             <canvas id="canvas-stab"></canvas>
+          </div>
+          <!-- Professional Analysis Accordion -->
+          <div class="pt-1">
+            <button type="button" data-chart-comment="stab" aria-expanded="false" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2">
+                <span>📋 Analisi &amp; Valutazione Professionale Stabilità &amp; Spettro DFT Beat</span>
+                <span id="badge-score-stab" class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/35 font-mono text-[10px] text-cyan-200">In attesa</span>
+              </span>
+              <span class="comment-arrow font-mono text-[11px]">Mostra ▼</span>
+            </button>
+            <div id="panel-comment-stab" class="hidden mt-2.5 rounded-2xl bg-slate-950/95 border border-cyan-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200">
+              <div id="content-comment-stab">Esegui una misura o avvia il Simulatore DSP per generare il commento tecnico su stabilità intonativa e battimenti DFT.</div>
+            </div>
           </div>
         </div>
       </div>
@@ -1015,7 +1092,7 @@
           </div>
           <h3 class="text-lg sm:text-xl font-extrabold text-white">Dedicato al Maestro Thonla Sonam</h3>
           <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            Questo laboratorio acustico è dedicato con profonda stima e gratitudine al <strong class="text-amber-300">Maestro Thonla Sonam</strong>, per il suo prezioso contributo alla diffusione autentica dell’arte sonora himalayana e per la sua straordinaria conoscenza della natura vibratoria delle campane tibetane. La sua guida illuminata, la sensibilità d’ascolto e il rigore nella trasmissione tradizionale hanno ispirato ogni parametro scientifico di questo strumento, unendo l’antica sapienza del suono alla precisione dell’analisi acustica moderna.
+            Questo laboratorio acustico è dedicato con profonda stima e gratitudine al <strong class="text-amber-300">Maestro Thonla Sonam</strong>, per il suo prezioso contributo alla diffusione autentica dell’arte sonora himalayana e per la sua straordinaria conoscenza delle campane tibetane. La sua guida illuminata, la sensibilità d’ascolto e il rigore nella trasmissione tradizionale hanno ispirato ogni parametro scientifico di questo strumento, unendo l’antica sapienza del suono alla precisione dell’analisi acustica moderna.
           </p>
           <div class="pt-2 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-amber-300/80">
             <span>Campane Tibetane Acoustic Lab Pro 2.0</span>
@@ -1031,19 +1108,19 @@
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 px-2 py-2 shadow-2xl" aria-label="Navigazione schede">
     <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1.5">
       <button type="button" data-tab="tab-measure" aria-selected="true" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-bold text-center truncate">
-        1. Misura
+1. Misura
       </button>
       <button type="button" data-tab="tab-charts" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">
-        2. Grafici
+2. Grafici
       </button>
       <button type="button" data-tab="tab-archive" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">
-        3. Archivio
+3. Archivio
       </button>
       <button type="button" data-tab="tab-compare" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">
-        4. Confronto
+4. Confronto
       </button>
       <button type="button" data-tab="tab-guide" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">
-        5. Guida
+5. Guida
       </button>
     </div>
   </nav>
@@ -1274,7 +1351,6 @@
     }
 
     function bindEvents() {
-      // Bottom Tab Buttons — single deterministic click handler with aria-selected
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
@@ -1282,37 +1358,39 @@
         });
       });
 
-      // Activatable Menu 1: Acoustic Parameters
       document.getElementById('btn-toggle-settings-menu').addEventListener('click', () => {
         appSettings.settingsOpen = !appSettings.settingsOpen;
         saveSettings();
         applyToggleMenusState();
       });
 
-      // Activatable Menu 2: DSP Simulator
       document.getElementById('btn-toggle-sim-menu').addEventListener('click', () => {
         appSettings.simulatorOpen = !appSettings.simulatorOpen;
         saveSettings();
         applyToggleMenusState();
       });
 
-      // WakeLock & A4 Header Toggle
       document.getElementById('btn-wakelock').addEventListener('click', toggleWakeLock);
       document.getElementById('btn-header-a4').addEventListener('click', () => {
         appSettings.a4 = appSettings.a4 === 440 ? 432 : 440;
         applySettingsToUI();
         saveSettings();
-        if (currentMeasurement.activeResult) updateDashboardUI(currentMeasurement.activeResult);
+        if (currentMeasurement.activeResult) {
+          updateDashboardUI(currentMeasurement.activeResult);
+          updateAllChartComments(currentMeasurement.activeResult);
+        }
         showToast(`Scala diapason impostata a La4 = ${appSettings.a4} Hz`, 'info');
       });
 
-      // Acoustic Parameters Listeners
       document.getElementById('cfg-a4').addEventListener('change', e => {
         appSettings.a4 = Number(e.target.value);
         document.getElementById('header-a4-val').textContent = String(appSettings.a4);
         updateSettingsSummaryBadge();
         saveSettings();
-        if (currentMeasurement.activeResult) updateDashboardUI(currentMeasurement.activeResult);
+        if (currentMeasurement.activeResult) {
+          updateDashboardUI(currentMeasurement.activeResult);
+          updateAllChartComments(currentMeasurement.activeResult);
+        }
       });
       document.getElementById('cfg-mic-profile').addEventListener('change', e => {
         appSettings.micProfile = e.target.value;
@@ -1357,7 +1435,6 @@
       document.getElementById('cfg-sustain-strictness').addEventListener('change', e => handleStrictnessChange(e.target.value));
       document.getElementById('inline-sustain-strictness').addEventListener('change', e => handleStrictnessChange(e.target.value));
 
-      // Timer & Auto Mic Off
       document.getElementById('cfg-duration').addEventListener('change', e => {
         appSettings.duration = e.target.value;
         saveSettings();
@@ -1369,7 +1446,6 @@
         saveSettings();
       });
 
-      // Mode Buttons — deterministic aria-pressed
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           currentMode = btn.dataset.mode;
@@ -1386,7 +1462,6 @@
         });
       });
 
-      // Mic & Capture
       document.getElementById('btn-mic-toggle').addEventListener('click', toggleMicrophone);
       document.getElementById('btn-force-capture').addEventListener('click', () => {
         if (!isMicActive) {
@@ -1398,11 +1473,28 @@
       });
       document.getElementById('btn-reset-capture').addEventListener('click', resetCaptureSession);
 
-      // Simulator & Tone
       document.getElementById('btn-run-sim').addEventListener('click', runDspSimulation);
       document.getElementById('btn-listen-f0').addEventListener('click', playReferenceF0Tone);
 
-      // Charts Controls
+      // Charts Controls & Accordion Comment Buttons
+      document.querySelectorAll('.btn-chart-comment').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.chartComment;
+          const panel = document.getElementById(`panel-comment-${id}`);
+          const arrow = btn.querySelector('.comment-arrow');
+          const isOpen = btn.getAttribute('aria-expanded') === 'true';
+          if (isOpen) {
+            panel.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            if (arrow) arrow.textContent = 'Mostra ▼';
+          } else {
+            panel.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+            if (arrow) arrow.textContent = 'Nascondi ▲';
+          }
+        });
+      });
+
       document.getElementById('chart-fft-range-select').addEventListener('change', e => {
         appSettings.fftRange = Number(e.target.value);
         saveSettings();
@@ -1637,6 +1729,7 @@
       currentMeasurement = { percussion: null, rubbing: null, activeResult: null, combinedScore: null };
       updateWizardUI();
       updateTimerIdleLabel();
+      updateAllChartComments(null);
       redrawAllCharts();
       showToast('Sessione azzerata.', 'info');
     }
@@ -1797,6 +1890,7 @@
 
       updateWizardUI();
       updateDashboardUI(result);
+      updateAllChartComments(result);
       redrawAllCharts();
 
       if (currentMode === 'combined' && currentMeasurement.percussion && !currentMeasurement.rubbing) {
@@ -2196,11 +2290,9 @@
       const qFactor = Math.round(0.681 * f0Hz * teff_f0);
       const tailPurityRatio = teff_f0 / Math.max(0.35, teff_f1);
 
-      // 1. STRICT SELECTIVE SUSTAIN (Schroeder EDI + Q-Factor)
       const sustainBreakdown = computeStrictSustainScore(f0Hz, teff_f0, qFactor, tailPurityRatio);
       const sustainScore = sustainBreakdown.total;
 
-      // 2. STRICT SELECTIVE STABILITY (4 High-Precision Indices)
       const activeSignalFrames = decaySeries.filter(d => d.f0Db > noiseFloorDb + 8);
       const validPitchFrames = activeSignalFrames.length >= 6 ? activeSignalFrames : decaySeries;
       const centsSeries = validPitchFrames.map(d => 1200 * Math.log2(Math.max(10, d.instF0Hz) / f0Hz));
@@ -2213,14 +2305,12 @@
       const beatDepthDb = dftResult.depthDb;
       const r2 = schroederF0.r2;
 
-      // Ultra-selective drift curve: perfection <= 0.35c, drops steeply above 1.0c
       const driftScore = clamp(100 - Math.max(0, sigmaCents - 0.35) * 24.0, 5, 100);
-      // Strict linearity R^2: < 0.85 drops below 25/100; >= 0.985 needed for 90+
       const r2Score = clamp(Math.pow(clamp((r2 - 0.78) / 0.21, 0, 1), 1.45) * 100, 10, 100);
 
       let beatQualityScore = 76;
       if (beatHz === 0 || beatDepthDb < 1.0) {
-        beatQualityScore = 80; // Pure monomodal without artisanal beat
+        beatQualityScore = 80;
       } else if (beatHz >= 0.55 && beatHz <= 2.10) {
         beatQualityScore = clamp(86 + Math.min(10, beatDepthDb * 1.4), 70, 96);
       } else if (beatHz <= 3.20) {
@@ -2234,7 +2324,6 @@
         0.38 * driftScore + 0.27 * beatQualityScore + 0.20 * r2Score + 0.15 * antiChatterScore
       );
 
-      // 3. STRICT HARMONICS SCORE
       const idealRatios = [2.00, 2.78, 5.25];
       const closestErr = Math.min(...idealRatios.map(r => Math.abs(f1Ratio - r) / r));
       const consonanceScore = clamp(100 - closestErr * 460, 15, 100);
@@ -2244,7 +2333,6 @@
       const hnrScore = clamp(32 + snrDb * 1.15, 20, 98);
       const harmonicsScore = Math.round(0.55 * consonanceScore + 0.25 * densityScore + 0.20 * hnrScore);
 
-      // 4. STRICT DEPTH SCORE
       let overtonePower = 0;
       for (const p of peaks) {
         if (p.freq > f0Hz * 1.35) overtonePower += Math.pow(10, p.db / 10);
@@ -2285,8 +2373,7 @@
         );
       }
 
-      // Compute Doublet Zoom Spectrum (±10 Hz around f0 at 0.05 Hz resolution)
-      const doubletData = computeModalDoubletZoom(avgSpec, f0Hz, sampleRate, fftSize);
+      const doubletInfo = computeModalDoubletZoom(avgSpec, f0Hz, sampleRate, fftSize);
 
       return {
         mode,
@@ -2311,7 +2398,8 @@
         beatHz,
         beatDepthDb,
         dftSpectrum: dftResult.spectrum,
-        doubletData,
+        doubletData: doubletInfo.points,
+        doubletMetrics: doubletInfo.metrics,
         centsSeries,
         upperEnvF0,
         upperEnvF1,
@@ -2352,7 +2440,6 @@
       const validPoints = envPoints.filter(p => p.db >= noiseFloorDb + 5.5);
       const pts = validPoints.length >= 5 ? validPoints : envPoints;
 
-      // Reverse Schroeder energy integration
       const linEnergy = pts.map(p => Math.pow(10, p.db / 10));
       const totalEnergy = linEnergy.reduce((a, b) => a + b, 0) || 1e-12;
       let cumEnergy = totalEnergy;
@@ -2362,7 +2449,6 @@
         return { t: p.t, db: dbEdi };
       });
 
-      // Regression on high-SNR EDI region (-3 dB to -18 dB)
       let win = ediCurve.filter(p => p.db <= peakDb - 3.0 && p.db >= peakDb - 18.0);
       if (win.length < 4) win = ediCurve.slice(0, Math.max(4, Math.floor(ediCurve.length * 0.75)));
 
@@ -2439,7 +2525,6 @@
       const minF = Math.max(20, f0Hz - 10);
       const maxF = f0Hz + 10;
 
-      // Sinc/Lanczos interpolation across FFT bins for ultra-fine 0.05 Hz profile
       for (let f = minF; f <= maxF; f += 0.05) {
         const centerBin = f / binWidth;
         const b0 = Math.floor(centerBin);
@@ -2455,7 +2540,42 @@
         const db = 10 * Math.log10(Math.max(linSum / Math.max(1e-6, wSum), 1e-11));
         points.push({ freq: Number(f.toFixed(2)), db });
       }
-      return points;
+
+      // Extract local peaks within the ±10 Hz doublet window
+      const localPeaks = [];
+      for (let i = 2; i < points.length - 2; i++) {
+        if (
+          points[i].db >= points[i - 1].db &&
+          points[i].db >= points[i + 1].db &&
+          points[i].db >= points[i - 2].db &&
+          points[i].db >= points[i + 2].db
+        ) {
+          localPeaks.push(points[i]);
+        }
+      }
+      localPeaks.sort((a, b) => b.db - a.db);
+      const primary = localPeaks[0] || { freq: f0Hz, db: -10 };
+      const secondary = localPeaks.find(p => Math.abs(p.freq - primary.freq) >= 0.35 && p.db >= primary.db - 18) || null;
+
+      let f0a = primary;
+      let f0b = secondary;
+      if (f0a && f0b && f0a.freq > f0b.freq) {
+        [f0a, f0b] = [f0b, f0a];
+      }
+
+      const deltaF = (f0a && f0b) ? Math.abs(f0b.freq - f0a.freq) : 0;
+      const ampDiffDb = (f0a && f0b) ? Math.abs(f0b.db - f0a.db) : 99;
+
+      return {
+        points,
+        metrics: {
+          hasDoublet: Boolean(f0a && f0b),
+          f0a,
+          f0b,
+          deltaF,
+          ampDiffDb
+        }
+      };
     }
 
     function computeStrictAntiChatterScore(avgSpec, f0Hz, binWidth, noiseFloorDb) {
@@ -2479,6 +2599,165 @@
       return Math.max(min, Math.min(max, val));
     }
 
+    // ==================== PER-CHART PROFESSIONAL ANALYSIS GENERATOR ====================
+    function updateAllChartComments(res) {
+      const ids = ['fft', 'wave', 'decay', 'doublet', 'waterfall', 'stab'];
+      if (!res) {
+        ids.forEach(id => {
+          const badge = document.getElementById(`badge-score-${id}`);
+          const content = document.getElementById(`content-comment-${id}`);
+          if (badge) badge.textContent = 'In attesa';
+          if (content) content.textContent = 'Esegui una misura o avvia il Simulatore DSP per generare l’analisi tecnica.';
+        });
+        return;
+      }
+
+      const analyses = buildPerChartProfessionalAnalyses(res);
+      ids.forEach(id => {
+        const item = analyses[id];
+        if (!item) return;
+        const badge = document.getElementById(`badge-score-${id}`);
+        const content = document.getElementById(`content-comment-${id}`);
+        if (badge) badge.textContent = `${item.score}/100 • ${item.shortVerdict}`;
+        if (content) {
+          content.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[11px]">
+                  ★ Punto di Forza: ${item.bestFeature}
+                </span>
+              </div>
+              <span class="font-mono font-extrabold text-amber-300 text-xs">Valutazione Grafico: ${item.score} / 100</span>
+            </div>
+            <p class="text-slate-100 leading-[1.65]">${item.commentary}</p>
+            <p class="text-slate-300 text-[11.5px] bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+              <strong class="text-amber-300">Giudizio Tecnico:</strong> ${item.technicalVerdict}
+            </p>
+          `;
+        }
+      });
+    }
+
+    function buildPerChartProfessionalAnalyses(res) {
+      const note0 = freqToNoteInfo(res.f0Hz);
+      const sb = res.sustainBreakdown;
+      const dm = res.doubletMetrics || { hasDoublet: false, deltaF: 0, ampDiffDb: 99 };
+
+      // 1. FFT Spectrum Analysis
+      const fftScore = Math.round(0.60 * res.harmonicsScore + 0.40 * res.depthScore);
+      const intervalName = identifyOrganologicalInterval(res.f1Ratio);
+      const fftBest = res.f0DominanceDb >= 6
+        ? `Dominanza Fondamentale f0 (+${res.f0DominanceDb.toFixed(1)} dB)`
+        : (Math.abs(res.f1Ratio - 2.78) < 0.16 || Math.abs(res.f1Ratio - 2.0) < 0.12
+            ? `Accordo Modale Nobile (${intervalName})`
+            : `Pulizia Segnale/Rumore (SNR ${res.snrDb.toFixed(1)} dB)`);
+
+      const fftCommentary = `Lo spettro FFT evidenzia una fondamentale centrata a <strong>${res.f0Hz.toFixed(2)} Hz (${note0.full})</strong> accompagnata da <strong>${res.peaks.length} parziali modali</strong> rilevati sopra la soglia di rumore (SNR = ${res.snrDb.toFixed(1)} dB). Il primo sovratono f1 risuona a <strong>${res.f1Hz.toFixed(1)} Hz</strong> con rapporto <strong>${res.f1Ratio.toFixed(2)}×</strong> (${intervalName}) e centroide spettrale a <strong>${res.centroidRatio.toFixed(2)}× f0</strong>.`;
+      const fftVerdict = fftScore >= 82
+        ? 'Distribuzione armonica eccellente: spettro pulito, privo di spurie metalliche e ricco di corpo fondamentale.'
+        : (fftScore >= 65
+            ? 'Spettro ben strutturato con buon bilanciamento tra corpo grave e brillantezza dei sovratoni.'
+            : 'Spettro con parziali acuti marcati o rapporti modali asimmetrici; consigliato batacchio in feltro morbido.');
+
+      // 2. Oscilloscope Waveform Analysis
+      const waveScore = Math.round(0.55 * res.depthScore + 0.45 * res.antiChatterScore);
+      const waveBest = res.antiChatterScore >= 82
+        ? `Purezza Sinusoidale & Assenza Chatter (${res.antiChatterScore}/100)`
+        : (res.beatHz > 0.3 && res.beatHz <= 2.5
+            ? `Modulazione d'Inviluppo Regolare (${res.beatHz.toFixed(2)} Hz)`
+            : `Periodicità Stabile della Portante (${res.f0Hz.toFixed(1)} Hz)`);
+
+      const waveCommentary = `Nel dominio del tempo l'oscilloscopio mostra la portante fondamentale a <strong>${res.f0Hz.toFixed(2)} Hz</strong> (periodo T = ${(1000 / Math.max(20, res.f0Hz)).toFixed(2)} ms) modulata dai sovratoni superiori e dall'inviluppo di battimento (profondità <strong>${res.beatDepthDb.toFixed(1)} dB</strong>). L'indice di pulizia da vibrazioni parassite ad alta frequenza raggiunge <strong>${res.antiChatterScore}/100</strong>.`;
+      const waveVerdict = waveScore >= 82
+        ? 'Forma d’onda fluida, arrotondata e priva di asperità impulsiva: eccellente risposta elastica della lega.'
+        : (waveScore >= 65
+            ? 'Onda coerente e ben controllata, con leggera presenza di armoniche superiori nei primi millisecondi.'
+            : 'Presenza di componenti acute sovrapposte alla portante; ideale verificare la distanza di ripresa.');
+
+      // 3. Schroeder EDI & ISO T20 Decay Analysis
+      const decayScore = res.sustainScore;
+      const decayBest = res.qFactor >= sb.qRef
+        ? `Fattore di Merito Q = ${res.qFactor} (Superiore al Target ${sb.qRef})`
+        : (res.tailPurityRatio >= 2.2
+            ? `Decantazione Coda Pura (${res.tailPurityRatio.toFixed(2)}× f0/f1)`
+            : `Tenuta Energetica EDI Teff = ${res.teff_f0.toFixed(1)} s`);
+
+      const decayCommentary = `La curva di integrazione energetica inversa di <strong>Schroeder (EDI)</strong> nella finestra ad alta dinamica (-3 dB → -18 dB) misura un tempo di tenuta effettivo <strong>Teff = ${res.teff_f0.toFixed(1)} s</strong> (tasso di discesa <strong>${res.decayRateDbSec.toFixed(2)} dB/s</strong>) e un Fattore di Qualità modale <strong>Q = ${res.qFactor}</strong>. Il primo sovratono f1 decade in <strong>${res.teff_f1.toFixed(1)} s</strong>, generando un rapporto di pulizia della coda pari a <strong>${res.tailPurityRatio.toFixed(2)}×</strong>.`;
+      const decayVerdict = decayScore >= 82
+        ? 'Sustain di livello superiore: i sovratoni svaniscono rapidamente lasciando un bordone fondamentale lunghissimo e vellutato.'
+        : (decayScore >= 65
+            ? 'Buona persistenza energetica con discesa regolare e priva di salti bruschi.'
+            : 'Decadimento rapido rispetto al registro di appartenenza; adatto a rintocchi ritmici e transizioni.');
+
+      // 4. Modal Doublet f0a / f0b Analysis
+      let doubletScore = 78;
+      let doubletBest = 'Emissività Monomodale Lineare';
+      let doubletCommentary = '';
+      let doubletVerdict = '';
+
+      if (dm.hasDoublet && dm.deltaF >= 0.35) {
+        const speedIdeal = dm.deltaF >= 0.45 && dm.deltaF <= 2.4;
+        const balanceIdeal = dm.ampDiffDb <= 4.5;
+        doubletScore = Math.round(clamp(
+          68 + (speedIdeal ? 18 : (dm.deltaF <= 3.5 ? 8 : -10)) + (balanceIdeal ? 12 : Math.max(0, 10 - dm.ampDiffDb)),
+          25,
+          98
+        ));
+        doubletBest = balanceIdeal && speedIdeal
+          ? `Doppietto Bilanciato Δf = ${dm.deltaF.toFixed(2)} Hz (ΔAmp ${dm.ampDiffDb.toFixed(1)} dB)`
+          : (speedIdeal
+              ? `Velocità Wah-Wah Meditativa (${dm.deltaF.toFixed(2)} Hz)`
+              : `Separazione Modale Nitida (f0a ${dm.f0a.freq.toFixed(2)} / f0b ${dm.f0b.freq.toFixed(2)} Hz)`);
+
+        doubletCommentary = `Lo zoom ad altissima risoluzione (0.05 Hz) isola chiaramente la scissione modale della fondamentale in due picchi ortogonali: <strong>f0a = ${dm.f0a.freq.toFixed(2)} Hz</strong> e <strong>f0b = ${dm.f0b.freq.toFixed(2)} Hz</strong>. La loro separazione <strong>Δf = ${dm.deltaF.toFixed(2)} Hz</strong> determina il ritmo della pulsazione <em>wah-wah</em> (${classifyBrainwave(dm.deltaF)}), mentre lo scarto di ampiezza tra i due picchi è pari a <strong>${dm.ampDiffDb.toFixed(1)} dB</strong>.`;
+        doubletVerdict = doubletScore >= 82
+          ? 'Doppietto artigianale di pregio: i due modi vibrano con energia equilibrata producendo un wah-wah profondo, ipnotico e tridimensionale.'
+          : (doubletScore >= 66
+              ? 'Sdoppiamento modale ben definito con pulsazione morbida e naturale.'
+              : 'Battimento molto rapido o fortemente sbilanciato verso un solo modo.');
+      } else {
+        doubletScore = 82;
+        doubletBest = 'Simmetria Costruttiva & Nota Pura (Δf < 0.35 Hz)';
+        doubletCommentary = `Nell'intorno ±10 Hz attorno a <strong>${res.f0Hz.toFixed(2)} Hz</strong> la campana mostra un <strong>picco fondamentale singolo e compatto</strong> senza sdoppiamento rilevabile (Δf &lt; 0.35 Hz). Ciò indica un'elevata simmetria radiale dello spessore e della densità della lega.`;
+        doubletVerdict = 'Emissione continua e fermissima, ideale per accordature precise, bordoni puri e abbinamenti binaurali con una seconda campana.';
+      }
+
+      // 5. Spectral Waterfall Sonogram Analysis
+      const waterfallScore = Math.round(0.50 * res.sustainScore + 0.50 * res.harmonicsScore);
+      const waterfallBest = res.tailPurityRatio >= 2.0
+        ? `Estinzione Progressiva degli Acuti (${res.tailPurityRatio.toFixed(2)}×)`
+        : `Continuità Temporale delle Bande Modali`;
+
+      const waterfallCommentary = `Il sonogramma mostra l'evoluzione nel tempo dell'energia spettrale lungo l'asse delle frequenze: la fascia fondamentale a <strong>${res.f0Hz.toFixed(1)} Hz</strong> mantiene un'intensità cromatica costante e ben delineata, mentre i parziali superiori (f1 a <strong>${res.f1Hz.toFixed(1)} Hz</strong>) si attenuano gradualmente senza creare bande spurie o frastagliamenti.`;
+      const waterfallVerdict = waterfallScore >= 80
+        ? 'Evoluzione timbrica esemplare: passaggio fluido dall’attacco brillante al bordone grave puro.'
+        : 'Andamento temporale ordinato e coerente con la geometria della campana.';
+
+      // 6. Pitch Stability & DFT Beat Spectrum Analysis
+      const stabScore = res.stabilityScore;
+      const stabBest = res.sigmaCents <= 0.6 && res.r2 >= 0.97
+        ? `Stabilità Intonativa di Riferimento (σ = ${res.sigmaCents.toFixed(2)}c • R² = ${res.r2.toFixed(3)})`
+        : (res.beatHz >= 0.55 && res.beatHz <= 2.10
+            ? `Picco DFT Beat nella Fascia Delta (${res.beatHz.toFixed(2)} Hz)`
+            : `Linearità di Decadimento R² = ${res.r2.toFixed(3)}`);
+
+      const stabCommentary = `Il pannello superiore registra una deriva intonativa media <strong>σ = ${res.sigmaCents.toFixed(2)} cents</strong> lungo tutta la finestra di decadimento (linearità <strong>R² = ${res.r2.toFixed(3)}</strong>). Il pannello inferiore (Spettro DFT Beat 0.25–12 Hz) individua la frequenza dominante di modulazione a <strong>${res.beatHz.toFixed(2)} Hz</strong> (${classifyBrainwave(res.beatHz)}) con escursione dinamica di <strong>${res.beatDepthDb.toFixed(1)} dB</strong>.`;
+      const stabVerdict = stabScore >= 82
+        ? 'Stabilità metrologica di altissimo livello: intonazione granitica nel tempo e battimento periodicamente regolare.'
+        : (stabScore >= 65
+            ? 'Buona tenuta d’intonazione con lieve assestamento iniziale subito dopo il colpo.'
+            : 'Presenza di deriva frequenziale o modulazione irregolare nella coda.');
+
+      return {
+        fft: { score: fftScore, shortVerdict: fftScore >= 80 ? 'Eccellente' : 'Buono', bestFeature: fftBest, commentary: fftCommentary, technicalVerdict: fftVerdict },
+        wave: { score: waveScore, shortVerdict: waveScore >= 80 ? 'Pulita' : 'Regolare', bestFeature: waveBest, commentary: waveCommentary, technicalVerdict: waveVerdict },
+        decay: { score: decayScore, shortVerdict: sb.sustainClass.replace('Sustain ', ''), bestFeature: decayBest, commentary: decayCommentary, technicalVerdict: decayVerdict },
+        doublet: { score: doubletScore, shortVerdict: dm.hasDoublet ? `Δf ${dm.deltaF.toFixed(2)}Hz` : 'Nota Pura', bestFeature: doubletBest, commentary: doubletCommentary, technicalVerdict: doubletVerdict },
+        waterfall: { score: waterfallScore, shortVerdict: waterfallScore >= 80 ? 'Omogeneo' : 'Coerente', bestFeature: waterfallBest, commentary: waterfallCommentary, technicalVerdict: waterfallVerdict },
+        stab: { score: stabScore, shortVerdict: `σ ${res.sigmaCents.toFixed(2)}c`, bestFeature: stabBest, commentary: stabCommentary, technicalVerdict: stabVerdict }
+      };
+    }
+
     // ==================== STRICT SELECTIVE SUSTAIN CALIBRATION ====================
     function getPhysicalReferenceParameters(f0Hz) {
       const strict = Number(appSettings.sustainStrictness) || 1.30;
@@ -2496,12 +2775,6 @@
     }
 
     function mapRatioToStrictScore(ratio) {
-      // Steep selective mapping:
-      // ratio = 0.50 => ~27 / 100
-      // ratio = 0.75 => ~49 / 100
-      // ratio = 1.00 => 74 / 100
-      // ratio = 1.25 => ~89 / 100
-      // ratio >= 1.45 => 95 - 99 / 100
       if (ratio <= 0) return 0;
       if (ratio < 1.0) {
         return clamp(74.0 * Math.pow(ratio, 1.45), 8, 74);
@@ -3268,7 +3541,6 @@
         ctx.fillText(`${tt.toFixed(1)}s`, mapX(tt), h - 8);
       }
 
-      // f1 upper envelope
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -3278,7 +3550,6 @@
       });
       ctx.stroke();
 
-      // f0 upper envelope
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2.1;
       ctx.beginPath();
@@ -3288,7 +3559,6 @@
       });
       ctx.stroke();
 
-      // Schroeder EDI curve
       if (res.schroederCurve && res.schroederCurve.length > 2) {
         ctx.strokeStyle = '#c084fc';
         ctx.lineWidth = 2.2;
@@ -3319,7 +3589,7 @@
       ctx.fillRect(0, 0, w, h);
 
       const res = chartsFrozen && frozenChartSnapshot ? frozenChartSnapshot.activeResult : currentMeasurement.activeResult;
-      const padL = 44, padR = 16, padT = 22, padB = 24;
+      const padL = 44, padR = 16, padT = 24, padB = 24;
       const plotW = Math.max(40, w - padL - padR);
       const plotH = Math.max(40, h - padT - padB);
 
@@ -3360,6 +3630,24 @@
         idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       });
       ctx.stroke();
+
+      // Annotate f0a and f0b directly if detected
+      const dm = res.doubletMetrics;
+      if (dm && dm.f0a) {
+        const drawMarker = (pt, tag, color, alignRight) => {
+          const x = padL + ((pt.freq - minF) / Math.max(0.1, maxF - minF)) * plotW;
+          const y = padT + clamp((maxDb - pt.db) / (maxDb - minDb), 0, 1) * plotH;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = 'bold 9.5px JetBrains Mono';
+          ctx.textAlign = alignRight ? 'right' : 'left';
+          ctx.fillText(`${tag}: ${pt.freq.toFixed(2)}Hz`, alignRight ? x - 7 : x + 7, Math.max(14, y - 4));
+        };
+        drawMarker(dm.f0a, 'f0a', '#fbbf24', true);
+        if (dm.f0b) drawMarker(dm.f0b, 'f0b', '#38bdf8', false);
+      }
     }
 
     // 5. Waterfall Spectrogram
@@ -3580,7 +3868,6 @@
     }
 
     function captureOffscreenMiniCharts(res) {
-      // Offscreen FFT snapshot (520x200)
       const cFft = document.createElement('canvas');
       cFft.width = 520; cFft.height = 190;
       const ctx1 = cFft.getContext('2d');
@@ -3589,71 +3876,55 @@
         const binW = res.sampleRate / res.fftSize;
         const maxHz = Math.max(1000, appSettings.fftRange);
         const maxBin = Math.min(res.avgSpectrum.length - 1, Math.ceil(maxHz / binW));
-        ctx1.strokeStyle = '#f59e0b'; ctx1.lineWidth = 1.8;
+        ctx1.strokeStyle = '#f59e0b'; ctx1.lineWidth = 1.6;
         ctx1.beginPath();
-        for (let b = 1; b <= maxBin; b++) {
-          const x = 14 + ((b * binW) / maxHz) * 492;
-          const y = 14 + ((-clamp(res.avgSpectrum[b], -95, 0)) / 95) * 160;
-          b === 1 ? ctx1.moveTo(x, y) : ctx1.lineTo(x, y);
+        for (let b = 2; b <= maxBin; b++) {
+          const x = 16 + ((b * binW) / maxHz) * 488;
+          const y = 16 + ((-Math.max(-95, Math.min(0, res.avgSpectrum[b]))) / 95) * 156;
+          b === 2 ? ctx1.moveTo(x, y) : ctx1.lineTo(x, y);
         }
         ctx1.stroke();
       }
       const fftChartUrl = cFft.toDataURL('image/png');
 
-      // Offscreen Decay snapshot (520x190)
       const cDec = document.createElement('canvas');
       cDec.width = 520; cDec.height = 190;
       const ctx2 = cDec.getContext('2d');
       ctx2.fillStyle = '#070a10'; ctx2.fillRect(0, 0, 520, 190);
-      if (res && res.upperEnvF0 && res.upperEnvF0.length > 2) {
-        const tMin = res.upperEnvF0[0].t;
-        const tMax = Math.max(tMin + 1, res.upperEnvF0[res.upperEnvF0.length - 1].t);
-        const peakDb = res.isoF0.peakDb;
+      if (res && res.upperEnvF0 && res.upperEnvF0.length > 3) {
+        const t0 = res.upperEnvF0[0].t;
+        const t1 = Math.max(t0 + 1, res.upperEnvF0[res.upperEnvF0.length - 1].t);
+        const top = res.isoF0.peakDb + 2;
         ctx2.strokeStyle = '#10b981'; ctx2.lineWidth = 2;
         ctx2.beginPath();
-        res.upperEnvF0.forEach((pt, idx) => {
-          const x = 14 + ((pt.t - tMin) / (tMax - tMin)) * 492;
-          const y = 14 + clamp((peakDb + 3 - pt.db) / 48, 0, 1) * 160;
-          idx === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
+        res.upperEnvF0.forEach((pt, i) => {
+          const x = 16 + ((pt.t - t0) / (t1 - t0)) * 488;
+          const y = 16 + clamp((top - pt.db) / 45, 0, 1) * 156;
+          i === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
         });
         ctx2.stroke();
       }
       const decayChartUrl = cDec.toDataURL('image/png');
-
-      // Compact 128-point spectral fingerprint for A vs B overlay
-      const fingerprint = [];
-      if (res && res.avgSpectrum) {
-        const binW = res.sampleRate / res.fftSize;
-        const maxBin = Math.min(res.avgSpectrum.length - 1, Math.ceil(1500 / binW));
-        for (let i = 0; i < 128; i++) {
-          const b = Math.min(maxBin, Math.floor((i / 128) * maxBin));
-          fingerprint.push(Number(res.avgSpectrum[b].toFixed(1)));
-        }
-      }
-
-      return { fftChartUrl, decayChartUrl, fingerprint };
+      return { fftChartUrl, decayChartUrl };
     }
 
-    async function compressImageFile(file) {
+    function readAndCompressImage(file) {
       return new Promise(resolve => {
         if (!file) return resolve('');
         const reader = new FileReader();
-        reader.onload = ev => {
+        reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 420;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-              else { w = Math.round((w * maxDim) / h); h = maxDim; }
-            }
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            c.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(c.toDataURL('image/jpeg', 0.78));
+            const maxDim = 480;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.80));
           };
           img.onerror = () => resolve('');
-          img.src = ev.target.result;
+          img.src = reader.result;
         };
         reader.onerror = () => resolve('');
         reader.readAsDataURL(file);
@@ -3663,7 +3934,7 @@
     async function handleSaveBellToArchive() {
       const res = currentMeasurement.activeResult;
       if (!res) {
-        showToast('Esegui prima una misura o una simulazione acustica.', 'warn');
+        showToast('Esegui prima una misura (o simulazione) prima di salvare.', 'warn');
         return;
       }
       const nameInput = document.getElementById('save-name');
@@ -3674,72 +3945,72 @@
         return;
       }
 
-      const photoInput = document.getElementById('save-photo');
-      const photoDataUrl = photoInput.files && photoInput.files[0]
-        ? await compressImageFile(photoInput.files[0])
-        : '';
-
       const comb = currentMeasurement.combinedScore || computeCombinedEvaluation(
         currentMeasurement.percussion,
         currentMeasurement.rubbing
       );
-      const note0 = freqToNoteInfo(res.f0Hz);
-      const structured = buildStructuredProfessionalJudgment(res, comb);
-      const chartsSnap = captureOffscreenMiniCharts(res);
+      const judgment = buildStructuredProfessionalJudgment(res, comb);
+      const photoFile = document.getElementById('save-photo').files[0];
+      const photoDataUrl = await readAndCompressImage(photoFile);
+      const { fftChartUrl, decayChartUrl } = captureOffscreenMiniCharts(res);
+      const noteInfo = freqToNoteInfo(res.f0Hz);
 
-      const record = {
+      const entry = {
         id: editingBellId || `bell_${Date.now()}`,
-        certHash: `CT-${Math.abs(Math.round(res.f0Hz * 100)).toString(16).toUpperCase()}-${Date.now().toString(36).toUpperCase().slice(-5)}`,
-        createdAt: new Date().toISOString(),
+        timestamp: new Date().toISOString(),
+        dateStr: new Date().toLocaleDateString('it-IT'),
         name,
         type: document.getElementById('save-type').value,
-        dims: document.getElementById('save-dims').value.trim() || 'N/D',
+        dims: document.getElementById('save-dims').value.trim() || 'n.d.',
         vibration: Number(document.getElementById('save-vib').value),
         notes: document.getElementById('save-notes').value.trim(),
         mallet: appSettings.mallet,
         distance: appSettings.distance,
-        photoDataUrl,
-        fftChartUrl: chartsSnap.fftChartUrl,
-        decayChartUrl: chartsSnap.decayChartUrl,
-        fingerprint: chartsSnap.fingerprint,
-        a4Scale: appSettings.a4,
+        a4: appSettings.a4,
+        strictness: appSettings.sustainStrictness,
         f0Hz: Number(res.f0Hz.toFixed(2)),
-        f0Note: note0.full,
+        noteFull: noteInfo.full,
         f1Hz: Number(res.f1Hz.toFixed(1)),
         f1Ratio: Number(res.f1Ratio.toFixed(2)),
-        t20_f0: Number(res.teff_f0.toFixed(2)),
+        teff_f0: Number(res.teff_f0.toFixed(1)),
+        teff_f1: Number(res.teff_f1.toFixed(1)),
         qFactor: res.qFactor,
-        decayRateDbSec: Number(res.decayRateDbSec.toFixed(2)),
         tailPurityRatio: Number(res.tailPurityRatio.toFixed(2)),
         beatHz: Number(res.beatHz.toFixed(2)),
         sigmaCents: Number(res.sigmaCents.toFixed(2)),
+        r2: Number(res.r2.toFixed(3)),
         sustainScore: res.sustainScore,
         stabilityScore: res.stabilityScore,
         harmonicsScore: res.harmonicsScore,
         depthScore: res.depthScore,
-        scorePerc: comb.vPerc,
-        scoreRub: comb.vRub,
-        scoreComb: comb.finalScore,
+        vPerc: comb.vPerc,
+        vRub: comb.vRub,
+        finalScore: comb.finalScore,
         vocation: comb.vocation,
-        structuredJudgment: structured
+        tierLabel: judgment.tierLabel,
+        executiveSummary: judgment.executivePlain,
+        peaks: res.peaks.slice(0, 6),
+        photoDataUrl,
+        fftChartUrl,
+        decayChartUrl
       };
 
       if (editingBellId) {
         const idx = archiveItems.findIndex(x => x.id === editingBellId);
         if (idx >= 0) {
-          if (!record.photoDataUrl) record.photoDataUrl = archiveItems[idx].photoDataUrl;
-          archiveItems[idx] = record;
+          if (!photoDataUrl && archiveItems[idx].photoDataUrl) entry.photoDataUrl = archiveItems[idx].photoDataUrl;
+          archiveItems[idx] = entry;
         }
         editingBellId = null;
       } else {
-        archiveItems.unshift(record);
+        archiveItems.unshift(entry);
       }
 
       await persistArchiveItems();
       nameInput.value = '';
       document.getElementById('save-notes').value = '';
-      photoInput.value = '';
-      showToast(`Campana "${record.name}" archiviata (${record.scoreComb}/100).`, 'success');
+      document.getElementById('save-photo').value = '';
+      showToast(`Campana "${entry.name}" salvata in archivio (${entry.finalScore}/100)!`, 'success');
     }
 
     function renderArchiveGrid() {
@@ -3748,84 +4019,78 @@
       const typeFilter = document.getElementById('arch-filter-type').value;
       const sortBy = document.getElementById('arch-sort').value;
 
-      let list = archiveItems.filter(item => {
-        if (typeFilter !== 'all' && item.type !== typeFilter) return false;
-        if (query) {
-          const hay = `${item.name} ${item.type} ${item.f0Note} ${item.f0Hz} ${item.notes}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
+      let list = archiveItems.filter(it => {
+        if (typeFilter !== 'all' && it.type !== typeFilter) return false;
+        if (!query) return true;
+        return (
+          it.name.toLowerCase().includes(query) ||
+          it.noteFull.toLowerCase().includes(query) ||
+          String(it.f0Hz).includes(query) ||
+          (it.tierLabel || '').toLowerCase().includes(query)
+        );
       });
 
-      if (sortBy === 'score') list.sort((a, b) => (b.scoreComb || 0) - (a.scoreComb || 0));
+      if (sortBy === 'score') list.sort((a, b) => b.finalScore - a.finalScore);
       else if (sortBy === 'f0_asc') list.sort((a, b) => a.f0Hz - b.f0Hz);
-      else if (sortBy === 'q_desc') list.sort((a, b) => (b.qFactor || 0) - (a.qFactor || 0));
+      else if (sortBy === 'q_desc') list.sort((a, b) => b.qFactor - a.qFactor);
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nessuna campana corrisponde ai criteri selezionati.</div>';
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nessuna campana trovata con i filtri correnti.</div>';
         return;
       }
 
-      grid.innerHTML = list.map(item => {
-        const sj = item.structuredJudgment || {};
-        return `
-          <article class="bg-slate-950/90 border border-slate-800 rounded-3xl p-4 space-y-3 flex flex-col justify-between tabular-nums">
-            <div class="space-y-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  ${item.photoDataUrl
-                    ? `<img src="${item.photoDataUrl}" alt="${item.name}" class="w-14 h-14 rounded-2xl object-cover border border-slate-700 shrink-0" />`
-                    : `<div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col items-center justify-center font-mono text-amber-300 shrink-0">
-                         <span class="text-xs font-extrabold">${item.f0Hz.toFixed(0)}Hz</span>
-                         <span class="text-[9px]">${item.f0Note.split(' ')[0]}</span>
-                       </div>`
-                  }
-                  <div>
-                    <span class="text-[10px] font-mono uppercase text-amber-400 font-bold">${item.type} • ${item.dims}</span>
-                    <h3 class="text-sm font-extrabold text-white">${item.name}</h3>
-                    <div class="text-[11px] font-mono text-slate-300">${item.f0Note} • Q=${item.qFactor}</div>
+      grid.innerHTML = list.map(it => `
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between tabular-nums">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                ${it.photoDataUrl ? `<img src="${it.photoDataUrl}" alt="${escapeHtml(it.name)}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0" />` : ''}
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="font-bold text-sm text-white">${escapeHtml(it.name)}</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(it.type)}</span>
                   </div>
-                </div>
-                <div class="px-3 py-1.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-center shrink-0">
-                  <div class="text-[9px] uppercase font-bold text-amber-300">Voto</div>
-                  <div class="text-base font-mono font-extrabold text-white">${item.scoreComb}/100</div>
+                  <p class="text-[11px] font-mono text-slate-400">${escapeHtml(it.dims)} • ${it.dateStr}</p>
                 </div>
               </div>
-
-              <div class="grid grid-cols-4 gap-1.5 text-[11px] font-mono bg-slate-900/90 rounded-2xl p-2 text-center">
-                <div><span class="text-slate-500 block">Sustain</span><span class="text-emerald-400 font-bold">${item.sustainScore}</span></div>
-                <div><span class="text-slate-500 block">Stabilità</span><span class="text-cyan-400 font-bold">${item.stabilityScore}</span></div>
-                <div><span class="text-slate-500 block">Armonici</span><span class="text-indigo-400 font-bold">${item.harmonicsScore}</span></div>
-                <div><span class="text-slate-500 block">Profondità</span><span class="text-orange-400 font-bold">${item.depthScore}</span></div>
-              </div>
-
-              ${sj.tierLabel ? `<div class="text-[11px] font-mono font-bold text-emerald-400">Classe: ${sj.tierLabel}</div>` : ''}
-              ${sj.executivePlain ? `<p class="text-xs text-slate-200 leading-relaxed bg-slate-900/70 p-2.5 rounded-2xl border border-slate-800">${sj.executivePlain}</p>` : ''}
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
-              <span class="font-mono text-[11px] text-slate-500">Teff: ${item.t20_f0}s • Beat: ${item.beatHz}Hz</span>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="editArchiveBell('${item.id}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Modifica</button>
-                <button type="button" onclick="deleteArchiveBell('${item.id}')" class="px-2.5 py-1 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 font-semibold">Elimina</button>
+              <div class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-right shrink-0">
+                <div class="text-[9px] font-bold uppercase text-amber-300">Voto</div>
+                <div class="text-base font-mono font-extrabold text-white">${it.finalScore}/100</div>
               </div>
             </div>
-          </article>
-        `;
-      }).join('');
+
+            <div class="grid grid-cols-4 gap-1.5 text-[11px] font-mono bg-slate-900/90 p-2 rounded-xl border border-slate-800/80">
+              <div><span class="text-slate-500 block text-[9px]">f0</span><strong class="text-amber-400">${it.f0Hz}Hz</strong></div>
+              <div><span class="text-slate-500 block text-[9px]">Nota</span><strong class="text-slate-200">${it.noteFull.split(' ')[0]}</strong></div>
+              <div><span class="text-slate-500 block text-[9px]">Q / Teff</span><strong class="text-emerald-400">${it.qFactor}</strong></div>
+              <div><span class="text-slate-500 block text-[9px]">Beat DFT</span><strong class="text-purple-400">${it.beatHz}Hz</strong></div>
+            </div>
+
+            <p class="text-[11.5px] text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(it.executiveSummary || it.vocation)}</p>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-mono text-slate-400">Sus:${it.sustainScore} • Sta:${it.stabilityScore} • Arm:${it.harmonicsScore}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="editArchiveBell('${it.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">Modifica</button>
+              <button type="button" onclick="deleteArchiveBell('${it.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 font-semibold">Elimina</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
     }
 
     window.editArchiveBell = function(id) {
-      const item = archiveItems.find(x => x.id === id);
-      if (!item) return;
-      editingBellId = id;
-      document.getElementById('save-name').value = item.name;
-      document.getElementById('save-type').value = item.type;
-      document.getElementById('save-dims').value = item.dims;
-      document.getElementById('save-vib').value = String(item.vibration || 4);
-      document.getElementById('save-notes').value = item.notes || '';
+      const it = archiveItems.find(x => x.id === id);
+      if (!it) return;
+      editingBellId = it.id;
+      document.getElementById('save-name').value = it.name;
+      document.getElementById('save-type').value = it.type;
+      document.getElementById('save-dims').value = it.dims === 'n.d.' ? '' : it.dims;
+      document.getElementById('save-vib').value = String(it.vibration || 4);
+      document.getElementById('save-notes').value = it.notes || '';
       activateTab('tab-measure');
-      showToast(`Modifica metadati attiva per "${item.name}".`, 'info');
+      showToast(`Modifica "${it.name}" attiva.`, 'info');
     };
 
     window.deleteArchiveBell = async function(id) {
@@ -3835,119 +4100,67 @@
       showToast('Campana rimossa dall’archivio.', 'info');
     };
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function exportArchiveCSV() {
-      if (archiveItems.length === 0) { showToast('Archivio vuoto.', 'warn'); return; }
-      const headers = ['Nome', 'Tipologia', 'Dimensioni', 'f0_Hz', 'Nota_f0', 'f1_Hz', 'Rapporto_f1_f0', 'Q_Factor', 'Teff_EDI_s', 'Beat_Hz', 'Deriva_cents', 'Sustain', 'Stabilita', 'Armonici', 'Profondita', 'Voto_Combinato', 'Note'];
+      if (archiveItems.length === 0) {
+        showToast('Archivio vuoto.', 'warn');
+        return;
+      }
+      const headers = ['Nome', 'Tipologia', 'Dimensioni', 'f0_Hz', 'Nota', 'f1_Hz', 'Rapporto_f1_f0', 'Teff_EDI_s', 'Fattore_Q', 'Beat_DFT_Hz', 'Deriva_cents', 'R2', 'Voto_Sustain', 'Voto_Stabilita', 'Voto_Armonici', 'Voto_Profondita', 'Voto_Finale', 'Verdetto'];
       const rows = archiveItems.map(it => [
-        `"${(it.name || '').replace(/"/g, '""')}"`, `"${it.type}"`, `"${(it.dims || '').replace(/"/g, '""')}"`,
-        it.f0Hz, `"${it.f0Note}"`, it.f1Hz, it.f1Ratio, it.qFactor, it.t20_f0, it.beatHz, it.sigmaCents,
-        it.sustainScore, it.stabilityScore, it.harmonicsScore, it.depthScore, it.scoreComb, `"${(it.notes || '').replace(/"/g, '""')}"`
+        `"${it.name.replace(/"/g, '""')}"`,
+        `"${it.type}"`,
+        `"${it.dims}"`,
+        it.f0Hz,
+        `"${it.noteFull}"`,
+        it.f1Hz,
+        it.f1Ratio,
+        it.teff_f0,
+        it.qFactor,
+        it.beatHz,
+        it.sigmaCents,
+        it.r2,
+        it.sustainScore,
+        it.stabilityScore,
+        it.harmonicsScore,
+        it.depthScore,
+        it.finalScore,
+        `"${(it.executiveSummary || '').replace(/"/g, '""')}"`
       ].join(';'));
-      triggerFileDownload('\uFEFF' + [headers.join(';'), ...rows].join('\n'), 'Campane_Tibetane_Archivio_2.0.csv', 'text/csv;charset=utf-8;');
+      downloadBlob(new Blob(['\uFEFF' + [headers.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }), 'Campane_Tibetane_Lab_Pro_2_0.csv');
     }
 
     function exportArchiveJSON() {
-      triggerFileDownload(JSON.stringify({ exportedAt: new Date().toISOString(), bells: archiveItems }, null, 2), 'Campane_Tibetane_Backup_2.0.json', 'application/json');
+      downloadBlob(new Blob([JSON.stringify(archiveItems, null, 2)], { type: 'application/json' }), 'Campane_Tibetane_Backup_2_0.json');
     }
 
     function importArchiveJSON(e) {
-      const file = e.target.files && e.target.files[0];
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async ev => {
+      reader.onload = async () => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          const imported = Array.isArray(parsed) ? parsed : (parsed.bells || []);
-          const existingIds = new Set(archiveItems.map(x => x.id));
-          let added = 0;
-          for (const b of imported) {
-            if (b && b.name && !existingIds.has(b.id)) { archiveItems.push(b); added++; }
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            archiveItems = parsed;
+            await persistArchiveItems();
+            showToast(`Importate ${archiveItems.length} campane.`, 'success');
           }
-          await persistArchiveItems();
-          showToast(`Importate ${added} campane nell’archivio.`, 'success');
-        } catch (_) { showToast('Errore importazione JSON.', 'error'); }
+        } catch (_) {
+          showToast('File JSON non valido.', 'error');
+        }
       };
       reader.readAsText(file);
-      e.target.value = '';
     }
 
-    function buildCatalogDocumentHtml() {
-      const cardsHtml = archiveItems.map(item => {
-        const sj = item.structuredJudgment || {};
-        return `
-          <div style="border:1px solid #cbd5e1; border-radius:14px; padding:18px; margin-bottom:18px; page-break-inside:avoid; background:#ffffff;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:12px;">
-              <div style="display:flex; gap:12px; align-items:center;">
-                ${item.photoDataUrl
-                  ? `<img src="${item.photoDataUrl}" style="width:74px; height:74px; object-fit:cover; border-radius:10px; border:1px solid #cbd5e1;" />`
-                  : `<div style="width:74px; height:74px; border-radius:10px; background:#fef3c7; border:1px solid #f59e0b; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:monospace; color:#92400e;">
-                       <strong style="font-size:15px;">${item.f0Hz}Hz</strong>
-                       <span style="font-size:11px;">${item.f0Note.split(' ')[0]}</span>
-                     </div>`
-                }
-                <div>
-                  <div style="font-size:11px; text-transform:uppercase; color:#b45309; font-weight:700;">${item.type} • ${item.dims} • ID: ${item.certHash || 'CERT-2.0'}</div>
-                  <h2 style="margin:2px 0; font-size:18px; color:#0f172a;">${item.name}</h2>
-                  <div style="font-family:monospace; font-size:12px; color:#334155;">
-                    f0: <strong>${item.f0Hz} Hz</strong> (${item.f0Note}) | f1: ${item.f1Hz} Hz (${item.f1Ratio}×) | Q: <strong>${item.qFactor}</strong> | Teff EDI: <strong>${item.t20_f0} s</strong>
-                  </div>
-                </div>
-              </div>
-              <div style="background:#fffbeb; border:1px solid #f59e0b; border-radius:10px; padding:8px 14px; text-align:center;">
-                <div style="font-size:10px; text-transform:uppercase; color:#b45309; font-weight:700;">Valutazione</div>
-                <div style="font-size:20px; font-family:monospace; font-weight:800; color:#0f172a;">${item.scoreComb}/100</div>
-              </div>
-            </div>
-
-            ${(item.fftChartUrl || item.decayChartUrl) ? `
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-                ${item.fftChartUrl ? `<div><div style="font-size:10px; font-weight:700; color:#475569; margin-bottom:3px;">Spettro FFT</div><img src="${item.fftChartUrl}" style="width:100%; border-radius:8px; border:1px solid #cbd5e1;" /></div>` : ''}
-                ${item.decayChartUrl ? `<div><div style="font-size:10px; font-weight:700; color:#475569; margin-bottom:3px;">Decadimento Energetico</div><img src="${item.decayChartUrl}" style="width:100%; border-radius:8px; border:1px solid #cbd5e1;" /></div>` : ''}
-              </div>
-            ` : ''}
-
-            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; background:#f8fafc; padding:10px; border-radius:8px; font-family:monospace; font-size:12px; text-align:center; margin-bottom:12px;">
-              <div>Sustain: <strong>${item.sustainScore}/100</strong></div>
-              <div>Stabilità: <strong>${item.stabilityScore}/100</strong></div>
-              <div>Armonici: <strong>${item.harmonicsScore}/100</strong></div>
-              <div>Profondità: <strong>${item.depthScore}/100</strong></div>
-            </div>
-
-            ${sj.executivePlain ? `<div style="background:#fffbeb; border-left:4px solid #f59e0b; padding:10px 12px; border-radius:6px; font-size:12.5px; line-height:1.58; color:#1e293b;">${sj.executivePlain}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Catalogo Acustico Certificato 2.0</title>
-        <style>body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;padding:24px;}@media print{body{background:#fff;padding:0;}}</style>
-        </head><body>
-        <div style="max-width:920px;margin:0 auto;">
-          <div style="border-bottom:2px solid #f59e0b;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;">
-            <div>
-              <div style="font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase;">Campane Tibetane Acoustic Lab Pro 2.0 • Schroeder EDI &amp; Q</div>
-              <h1 style="margin:4px 0 0;font-size:22px;">Catalogo Tecnico &amp; Certificazione Acustica</h1>
-            </div>
-            <div style="text-align:right;font-size:11px;color:#475569;">Ideato da <strong>Roberto Grasso</strong><br/>Dedicato al <strong>Maestro Thonla Sonam</strong></div>
-          </div>
-          ${cardsHtml || '<p>Nessuna campana presente in archivio.</p>'}
-        </div></body></html>`;
-    }
-
-    function openCatalogPreviewModal() {
-      if (archiveItems.length === 0) { showToast('Salva almeno una campana in archivio prima di generare il catalogo.', 'warn'); return; }
-      const html = buildCatalogDocumentHtml();
-      const iframe = document.getElementById('catalog-iframe');
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      iframe.src = URL.createObjectURL(blob);
-      document.getElementById('catalog-modal').classList.remove('hidden');
-    }
-
-    function downloadCatalogHtmlFile() {
-      triggerFileDownload(buildCatalogDocumentHtml(), 'Catalogo_Campane_Tibetane_2.0.html', 'text/html;charset=utf-8;');
-    }
-
-    function triggerFileDownload(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
+    function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -3958,66 +4171,133 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // ==================== COMPARISON A VS B & SET COMPOSER ====================
+    function buildCatalogDocumentHtml() {
+      const cardsHtml = archiveItems.map((it, idx) => `
+        <div class="bell-card">
+          <div class="card-head">
+            <div>
+              <span class="idx">#${idx + 1} • ${escapeHtml(it.type)}</span>
+              <h2>${escapeHtml(it.name)}</h2>
+              <p class="meta">${escapeHtml(it.dims)} • Rilievo: ${it.dateStr} (${escapeHtml(it.mallet || 'Feltro')}, La4=${it.a4 || 440}Hz)</p>
+            </div>
+            <div class="score-box">
+              <span>VOTO FINALE</span>
+              <strong>${it.finalScore}/100</strong>
+            </div>
+          </div>
+          <div class="kpi-row">
+            <div><small>Fondamentale f0</small><b>${it.f0Hz} Hz (${escapeHtml(it.noteFull)})</b></div>
+            <div><small>1° Sovratono f1</small><b>${it.f1Hz} Hz (${it.f1Ratio}×)</b></div>
+            <div><small>Fattore Q &amp; Teff EDI</small><b>Q ${it.qFactor} • ${it.teff_f0} s</b></div>
+            <div><small>Battimento DFT</small><b>${it.beatHz} Hz • σ=${it.sigmaCents}c</b></div>
+          </div>
+          <div class="charts-row">
+            ${it.fftChartUrl ? `<div><small>Spettro Modale FFT</small><img src="${it.fftChartUrl}" alt="FFT" /></div>` : ''}
+            ${it.decayChartUrl ? `<div><small>Decadimento Schroeder EDI</small><img src="${it.decayChartUrl}" alt="Decay" /></div>` : ''}
+            ${it.photoDataUrl ? `<div><small>Foto Esemplare</small><img src="${it.photoDataUrl}" alt="Foto" /></div>` : ''}
+          </div>
+          <p class="summary">${escapeHtml(it.executiveSummary || it.vocation)}</p>
+        </div>
+      `).join('');
+
+      return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Catalogo Campane Tibetane 2.0 — Roberto Grasso</title>
+        <style>
+          body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:24px;background:#fff}
+          .header{border-bottom:3px solid #d97706;padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end}
+          h1{margin:0;font-size:20px;color:#0f172a} .sub{font-size:12px;color:#475569;margin-top:4px}
+          .bell-card{border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin-bottom:18px;page-break-inside:avoid}
+          .card-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px}
+          .idx{font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase}
+          h2{margin:2px 0;font-size:16px} .meta{margin:0;font-size:11px;color:#64748b}
+          .score-box{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:6px 12px;text-align:center}
+          .score-box span{display:block;font-size:9px;font-weight:700;color:#92400e} .score-box strong{font-size:18px;color:#78350f}
+          .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;background:#f8fafc;padding:10px;border-radius:8px}
+          .kpi-row small{display:block;font-size:10px;color:#64748b} .kpi-row b{font-size:12px}
+          .charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
+          .charts-row small{display:block;font-size:10px;color:#475569;margin-bottom:4px;font-weight:700}
+          .charts-row img{width:100%;height:110px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1}
+          .summary{font-size:12px;line-height:1.55;color:#1e293b;margin:8px 0 0}
+          .footer{margin-top:26px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;text-align:center}
+        </style></head><body>
+        <div class="header">
+          <div>
+            <h1>Catalogo Acustico Certificato 2.0 — Campane Tibetane</h1>
+            <div class="sub">Ideato da <strong>Roberto Grasso</strong> • Dedicato al <strong>Maestro Thonla Sonam</strong></div>
+          </div>
+          <div class="sub">Totale esemplari: <strong>${archiveItems.length}</strong></div>
+        </div>
+        ${cardsHtml || '<p>Nessuna campana in archivio.</p>'}
+        <div class="footer">Certificazione Metrologica Schroeder EDI &amp; Fattore Q — Campane Tibetane Acoustic Lab Pro 2.0 • Roberto Grasso</div>
+      </body></html>`;
+    }
+
+    function openCatalogPreviewModal() {
+      if (archiveItems.length === 0) {
+        showToast('Salva almeno una campana in archivio per generare il catalogo.', 'warn');
+        return;
+      }
+      const iframe = document.getElementById('catalog-iframe');
+      iframe.srcdoc = buildCatalogDocumentHtml();
+      document.getElementById('catalog-modal').classList.remove('hidden');
+    }
+
+    function downloadCatalogHtmlFile() {
+      downloadBlob(new Blob([buildCatalogDocumentHtml()], { type: 'text/html;charset=utf-8' }), 'Catalogo_Campane_Tibetane_2_0.html');
+    }
+
+    // ==================== COMPARISON, OVERLAY & PLOMP-LEVELT MATRIX ====================
     function refreshComparisonSelectors() {
       const selA = document.getElementById('cmp-select-a');
       const selB = document.getElementById('cmp-select-b');
       const prevA = selA.value;
       const prevB = selB.value;
 
-      if (archiveItems.length === 0) {
-        selA.innerHTML = '<option value="">-- Archivio vuoto --</option>';
-        selB.innerHTML = '<option value="">-- Archivio vuoto --</option>';
-        return;
+      const options = archiveItems.map(it =>
+        `<option value="${it.id}">${escapeHtml(it.name)} (${it.f0Hz} Hz • ${it.finalScore}/100)</option>`
+      ).join('');
+
+      selA.innerHTML = options || '<option value="">Archivio vuoto</option>';
+      selB.innerHTML = options || '<option value="">Archivio vuoto</option>';
+
+      if (archiveItems.length >= 2) {
+        selA.value = archiveItems.some(x => x.id === prevA) ? prevA : archiveItems[0].id;
+        selB.value = archiveItems.some(x => x.id === prevB && x.id !== selA.value) ? prevB : archiveItems[1].id;
       }
-
-      const opts = archiveItems.map(it => `<option value="${it.id}">${it.name} (${it.f0Hz} Hz • ${it.scoreComb}/100)</option>`).join('');
-      selA.innerHTML = opts;
-      selB.innerHTML = opts;
-
-      selA.value = archiveItems.some(x => x.id === prevA) ? prevA : archiveItems[0].id;
-      selB.value = archiveItems.some(x => x.id === prevB) ? prevB : (archiveItems[1] ? archiveItems[1].id : archiveItems[0].id);
-
       updateComparisonDetails();
-      drawRadarChart();
-      drawOverlayFftChart();
     }
 
     function updateComparisonDetails() {
       const box = document.getElementById('cmp-details-box');
-      const idA = document.getElementById('cmp-select-a').value;
-      const idB = document.getElementById('cmp-select-b').value;
-      const a = archiveItems.find(x => x.id === idA);
-      const b = archiveItems.find(x => x.id === idB);
-
-      if (!a || !b) {
+      if (archiveItems.length < 2) {
         box.innerHTML = '<div class="text-slate-400">Salva almeno 2 campane in archivio per attivare il confronto dettagliato.</div>';
         return;
       }
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1];
 
-      const diffHz = Math.abs(a.f0Hz - b.f0Hz);
-      const centsInterval = Math.abs(1200 * Math.log2(a.f0Hz / b.f0Hz));
-      const ratio = Math.max(a.f0Hz, b.f0Hz) / Math.min(a.f0Hz, b.f0Hz);
-
-      let relationDesc = '';
-      if (diffHz <= 12.5) relationDesc = `Battimento Binaurale Diretto: <strong>${diffHz.toFixed(2)} Hz</strong> → ${classifyBrainwave(diffHz)}`;
-      else if (diffHz <= 36) relationDesc = `Attenzione Rugosità Critica di Plomp-Levelt (Δf = <strong>${diffHz.toFixed(1)} Hz</strong>): possibile attrito timbrico.`;
-      else if (Math.abs(ratio - 1.498) < 0.04) relationDesc = 'Intervallo di Quinta Giusta (3:2) — massima espansione armonica.';
-      else if (Math.abs(ratio - 2.0) < 0.05) relationDesc = 'Intervallo di Ottava (2:1) — fusione timbrica completa.';
-      else relationDesc = `Distanza intervallare di ${Math.round(centsInterval)} cents (rapporto ${ratio.toFixed(2)}×).`;
+      const deltaHz = Math.abs(a.f0Hz - b.f0Hz);
+      const ratio = Math.max(a.f0Hz, b.f0Hz) / Math.max(1, Math.min(a.f0Hz, b.f0Hz));
+      const cents = Math.round(1200 * Math.log2(ratio));
+      const roughness = computePlompLeveltRoughness(a.f0Hz, b.f0Hz);
 
       box.innerHTML = `
-        <div class="grid grid-cols-2 gap-3 pb-2 border-b border-slate-800">
-          <div>
-            <span class="text-amber-400 font-bold block">A: ${a.name}</span>
-            <span class="font-mono text-slate-300">${a.f0Hz} Hz (${a.f0Note}) • Q=${a.qFactor} • Voto ${a.scoreComb}/100</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+          <div class="bg-slate-900 p-3 rounded-xl border border-amber-500/30">
+            <div class="text-[10px] font-bold text-amber-400 uppercase">Campana A</div>
+            <div class="font-bold text-white">${escapeHtml(a.name)}</div>
+            <div class="font-mono text-slate-300 mt-1">${a.f0Hz} Hz (${a.noteFull}) • Q ${a.qFactor} • Voto ${a.finalScore}/100</div>
           </div>
-          <div>
-            <span class="text-cyan-400 font-bold block">B: ${b.name}</span>
-            <span class="font-mono text-slate-300">${b.f0Hz} Hz (${b.f0Note}) • Q=${b.qFactor} • Voto ${b.scoreComb}/100</span>
+          <div class="bg-slate-900 p-3 rounded-xl border border-violet-500/30">
+            <div class="text-[10px] font-bold text-violet-300 uppercase">Interazione Acustica</div>
+            <div class="font-bold text-white">Δf = ${deltaHz.toFixed(2)} Hz (${cents} cents)</div>
+            <div class="font-mono text-slate-300 mt-1">${deltaHz <= 12.5 ? classifyBrainwave(deltaHz) : `Rapporto ${ratio.toFixed(2)}×`} • Rugosità: ${roughness.label}</div>
+          </div>
+          <div class="bg-slate-900 p-3 rounded-xl border border-cyan-500/30">
+            <div class="text-[10px] font-bold text-cyan-400 uppercase">Campana B</div>
+            <div class="font-bold text-white">${escapeHtml(b.name)}</div>
+            <div class="font-mono text-slate-300 mt-1">${b.f0Hz} Hz (${b.noteFull}) • Q ${b.qFactor} • Voto ${b.finalScore}/100</div>
           </div>
         </div>
-        <div class="text-slate-200 pt-1"><strong>Relazione Acustica A ↔ B:</strong> ${relationDesc}</div>
       `;
     }
 
@@ -4029,51 +4309,62 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const idA = document.getElementById('cmp-select-a').value;
-      const idB = document.getElementById('cmp-select-b').value;
-      const a = archiveItems.find(x => x.id === idA);
-      const b = archiveItems.find(x => x.id === idB);
+      if (archiveItems.length < 1) return;
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1] || a;
 
-      const cx = w / 2, cy = h / 2 + 8;
+      const cx = w / 2, cy = h / 2 + 6;
       const radius = Math.min(w, h) * 0.34;
-      const labels = ['Sustain', 'Stabilità', 'Armonici', 'Profondità', 'Percussione', 'Sfregamento'];
-      const n = labels.length;
+      const axes = ['Sustain EDI', 'Stabilità σ', 'Armonici', 'Profondità', 'Fattore Q', 'Voto Finale'];
 
       for (let ring = 1; ring <= 4; ring++) {
         const r = (ring / 4) * radius;
         ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
         ctx.beginPath();
-        for (let i = 0; i <= n; i++) {
-          const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
-          const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+        for (let i = 0; i < 6; i++) {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
+          const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         }
-        ctx.stroke();
+        ctx.closePath(); ctx.stroke();
       }
 
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * radius, cy + Math.sin(ang) * radius); ctx.stroke();
-        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 10px Inter'; ctx.textAlign = 'center';
-        ctx.fillText(labels[i], cx + Math.cos(ang) * (radius + 18), cy + Math.sin(ang) * (radius + 18) + 3);
-      }
+      axes.forEach((lbl, i) => {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
+        const x = cx + (radius + 22) * Math.cos(ang);
+        const y = cy + (radius + 22) * Math.sin(ang);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 10px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, x, y + 3);
+      });
 
-      const drawPoly = (item, stroke, fill) => {
-        if (!item) return;
-        const vals = [item.sustainScore || 0, item.stabilityScore || 0, item.harmonicsScore || 0, item.depthScore || 0, item.scorePerc ?? item.scoreComb ?? 0, item.scoreRub ?? item.scoreComb ?? 0];
-        ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 2.2;
+      const getVals = it => [
+        it.sustainScore || 50,
+        it.stabilityScore || 50,
+        it.harmonicsScore || 50,
+        it.depthScore || 50,
+        clamp(Math.round((it.qFactor / 5500) * 100), 15, 99),
+        it.finalScore || 50
+      ];
+
+      const drawPoly = (vals, stroke, fill) => {
         ctx.beginPath();
         vals.forEach((v, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
           const r = (clamp(v, 0, 100) / 100) * radius;
-          const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
-          const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+          const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
           i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         });
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
       };
 
-      drawPoly(a, '#f59e0b', 'rgba(245, 158, 11, 0.22)');
-      drawPoly(b, '#22d3ee', 'rgba(34, 211, 238, 0.22)');
+      drawPoly(getVals(a), '#f59e0b', 'rgba(245, 158, 11, 0.22)');
+      if (b && b.id !== a.id) {
+        drawPoly(getVals(b), '#22d3ee', 'rgba(34, 211, 238, 0.20)');
+      }
     }
 
     function drawOverlayFftChart() {
@@ -4084,100 +4375,85 @@
       ctx.fillStyle = '#05070c';
       ctx.fillRect(0, 0, w, h);
 
-      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
-      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
+      if (archiveItems.length < 1) return;
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1] || a;
 
-      const padL = 38, padR = 16, padT = 26, padB = 24;
+      const padL = 42, padR = 16, padT = 24, padB = 26;
       const plotW = Math.max(40, w - padL - padR);
       const plotH = Math.max(40, h - padT - padB);
+      const maxHz = 1200;
 
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 11px Inter';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 10px Inter';
       ctx.textAlign = 'left';
-      ctx.fillText('SOVRAPPOSIZIONE SPETTRALE A (AMBRA) vs B (CIANO) • 0–1.500 Hz', padL, 16);
+      ctx.fillText('SOVRAPPOSIZIONE MODALE A (AMBRA) vs B (CIANO) — 40–1.200 Hz', padL, 14);
 
-      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
-      for (let i = 0; i <= 5; i++) {
-        const x = padL + (i / 5) * plotW;
+      for (let hz = 100; hz <= maxHz; hz += 200) {
+        const x = padL + (hz / maxHz) * plotW;
+        ctx.strokeStyle = 'rgba(51,65,85,0.35)';
         ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
         ctx.fillStyle = '#64748b'; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
-        ctx.fillText(`${i * 300}Hz`, x, h - 7);
+        ctx.fillText(`${hz}Hz`, x, h - 8);
       }
 
-      const plotFp = (fp, color) => {
-        if (!fp || fp.length < 4) return;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        fp.forEach((db, idx) => {
-          const x = padL + (idx / (fp.length - 1)) * plotW;
-          const y = padT + ((-clamp(db, -95, 0)) / 95) * plotH;
-          idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      const drawBellPeaks = (bell, color) => {
+        const list = (bell.peaks && bell.peaks.length > 0)
+          ? bell.peaks
+          : [{ freq: bell.f0Hz, db: -6 }, { freq: bell.f1Hz, db: -14 }];
+        const maxDb = Math.max(...list.map(p => p.db));
+
+        list.forEach(p => {
+          if (p.freq > maxHz) return;
+          const x = padL + (p.freq / maxHz) * plotW;
+          const rel = clamp(1 - (maxDb - p.db) / 40, 0.12, 1);
+          const yTop = padT + plotH * (1 - rel);
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x, padT + plotH); ctx.lineTo(x, yTop); ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.font = 'bold 9px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${p.freq.toFixed(0)}Hz`, x, Math.max(padT + 8, yTop - 4));
         });
-        ctx.stroke();
       };
 
-      if (a && a.fingerprint && a.fingerprint.length > 0) plotFp(a.fingerprint, '#f59e0b');
-      if (b && b.fingerprint && b.fingerprint.length > 0) plotFp(b.fingerprint, '#22d3ee');
-
-      if ((!a || !a.fingerprint || a.fingerprint.length === 0) && (!b || !b.fingerprint || b.fingerprint.length === 0)) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = '11px Inter';
-        ctx.textAlign = 'center';
-        ctx.fillText('Salva nuove campane in 2.0 per confrontare le impronte spettrali sovrapposte.', w / 2, h / 2);
-      }
+      drawBellPeaks(a, '#f59e0b');
+      if (b && b.id !== a.id) drawBellPeaks(b, '#22d3ee');
     }
 
-    async function playBinauralComparison() {
-      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value);
-      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value);
-      if (!a || !b) { showToast('Seleziona due campane dall’archivio.', 'warn'); return; }
-      try {
-        await ensureAudioContext();
-        const now = audioCtx.currentTime;
-        const merger = audioCtx.createChannelMerger(2);
-        const master = audioCtx.createGain();
-        master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
-        master.gain.exponentialRampToValueAtTime(0.0005, now + 5.0);
-
-        const oscL = audioCtx.createOscillator();
-        const oscR = audioCtx.createOscillator();
-        oscL.frequency.setValueAtTime(a.f0Hz, now);
-        oscR.frequency.setValueAtTime(b.f0Hz, now);
-        oscL.connect(merger, 0, 0);
-        oscR.connect(merger, 0, 1);
-        merger.connect(master);
-        master.connect(audioCtx.destination);
-        oscL.start(now); oscR.start(now);
-        oscL.stop(now + 5.05); oscR.stop(now + 5.05);
-        showToast(`Ascolto stereo: L=${a.f0Hz} Hz | R=${b.f0Hz} Hz (Δf=${Math.abs(a.f0Hz - b.f0Hz).toFixed(2)} Hz)`, 'info');
-      } catch (_) {}
+    function computePlompLeveltRoughness(f1, f2) {
+      const df = Math.abs(f1 - f2);
+      const fMean = 0.5 * (f1 + f2);
+      const cbw = 24.7 * (4.37 * (fMean / 1000) + 1);
+      const s = df / cbw;
+      if (df <= 12.5) return { value: 0.12, label: 'Binaurale / Dolce (0–12 Hz)' };
+      if (s >= 0.18 && s <= 0.48) return { value: 0.88, label: 'Alta Rugosità Critica (Dissonanza)' };
+      return { value: 0.22, label: 'Consonante / Aperta' };
     }
 
     function renderSetComposerChecklist() {
-      const box = document.getElementById('set-checklist');
+      const container = document.getElementById('set-checklist');
       if (archiveItems.length === 0) {
-        box.innerHTML = '<div class="col-span-full text-slate-500">Nessuna campana disponibile in archivio.</div>';
+        container.innerHTML = '<div class="col-span-full text-slate-500">Salva almeno 2 campane in archivio per comporre un set.</div>';
         return;
       }
-      box.innerHTML = archiveItems.map(it => {
-        const checked = selectedSetIds.has(it.id) ? 'checked' : '';
-        return `
-          <label class="flex items-center gap-2 p-2.5 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-amber-500/40">
-            <input type="checkbox" value="${it.id}" ${checked} class="set-member-chk accent-amber-500 rounded" />
-            <div class="truncate">
-              <div class="font-bold text-slate-100 truncate">${it.name}</div>
-              <div class="font-mono text-[10px] text-amber-400">${it.f0Hz} Hz • ${it.f0Note} • Voto ${it.scoreComb}</div>
-            </div>
-          </label>
-        `;
-      }).join('');
+      container.innerHTML = archiveItems.map(it => `
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-amber-500/40">
+          <span class="flex items-center gap-2 truncate">
+            <input type="checkbox" ${selectedSetIds.has(it.id) ? 'checked' : ''} class="set-bell-chk accent-amber-500" data-id="${it.id}" />
+            <span class="font-semibold text-slate-200 truncate">${escapeHtml(it.name)}</span>
+          </span>
+          <span class="font-mono text-amber-400 shrink-0">${it.f0Hz}Hz</span>
+        </label>
+      `).join('');
 
-      box.querySelectorAll('.set-member-chk').forEach(chk => {
+      container.querySelectorAll('.set-bell-chk').forEach(chk => {
         chk.addEventListener('change', e => {
-          if (e.target.checked) selectedSetIds.add(e.target.value);
-          else selectedSetIds.delete(e.target.value);
+          if (e.target.checked) selectedSetIds.add(e.target.dataset.id);
+          else selectedSetIds.delete(e.target.dataset.id);
           analyzeSelectedSet();
         });
       });
@@ -4186,78 +4462,85 @@
 
     function analyzeSelectedSet() {
       const out = document.getElementById('set-analysis-output');
-      const members = archiveItems.filter(it => selectedSetIds.has(it.id)).sort((a, b) => a.f0Hz - b.f0Hz);
-      if (members.length < 2) {
-        out.innerHTML = 'Seleziona almeno 2 campane per analizzare la matrice Plomp-Levelt e le relazioni del set.';
+      const bells = archiveItems.filter(x => selectedSetIds.has(x.id)).sort((a, b) => a.f0Hz - b.f0Hz);
+      if (bells.length < 2) {
+        out.innerHTML = 'Seleziona almeno 2 campane per calcolare la matrice di consonanza Plomp-Levelt e le battute binaurali.';
         return;
       }
-
-      const pairsHtml = [];
-      for (let i = 0; i < members.length; i++) {
-        for (let j = i + 1; j < members.length; j++) {
-          const m1 = members[i], m2 = members[j];
-          const df = Math.abs(m2.f0Hz - m1.f0Hz);
-          const ratio = m2.f0Hz / m1.f0Hz;
-          let badge = `<span class="text-slate-300">Intervallo ${ratio.toFixed(2)}×</span>`;
-          if (df <= 12.5) badge = `<span class="text-emerald-400 font-bold">Binaurale Δf = ${df.toFixed(2)} Hz (${classifyBrainwave(df)})</span>`;
-          else if (df >= 14 && df <= 36) badge = `<span class="text-rose-400 font-bold">⚠ Rugosità Critica Plomp-Levelt (Δf = ${df.toFixed(1)} Hz)</span>`;
-          else if (Math.abs(ratio - 1.5) < 0.04) badge = `<span class="text-amber-300 font-bold">✦ Quinta Giusta (3:2)</span>`;
-          else if (Math.abs(ratio - 2.0) < 0.05) badge = `<span class="text-cyan-300 font-bold">✦ Ottava (2:1)</span>`;
-
-          pairsHtml.push(`<li><strong>${m1.name}</strong> (${m1.f0Hz}Hz) + <strong>${m2.name}</strong> (${m2.f0Hz}Hz): ${badge}</li>`);
+      const rows = [];
+      for (let i = 0; i < bells.length; i++) {
+        for (let j = i + 1; j < bells.length; j++) {
+          const df = Math.abs(bells[j].f0Hz - bells[i].f0Hz);
+          const r = bells[j].f0Hz / Math.max(1, bells[i].f0Hz);
+          const rough = computePlompLeveltRoughness(bells[i].f0Hz, bells[j].f0Hz);
+          rows.push(`<p>• <strong>${escapeHtml(bells[i].name)}</strong> (${bells[i].f0Hz}Hz) + <strong>${escapeHtml(bells[j].name)}</strong> (${bells[j].f0Hz}Hz): Δf = <strong>${df.toFixed(2)} Hz</strong> (rapporto ${r.toFixed(2)}×) — <em>${rough.label}</em></p>`);
         }
       }
+      out.innerHTML = `<div class="space-y-1.5"><div class="font-bold text-amber-300">Matrice Interazioni del Set (${bells.length} campane):</div>${rows.join('')}</div>`;
+    }
 
-      out.innerHTML = `
-        <div class="font-bold text-amber-300 mb-2">Set Selezionato (${members.length} campane • dal registro grave all'acuto):</div>
-        <ul class="space-y-1.5 list-disc pl-4">${pairsHtml.join('')}</ul>
-      `;
+    async function playBinauralComparison() {
+      if (archiveItems.length < 2) return;
+      const a = archiveItems.find(x => x.id === document.getElementById('cmp-select-a').value) || archiveItems[0];
+      const b = archiveItems.find(x => x.id === document.getElementById('cmp-select-b').value) || archiveItems[1];
+      await playSimultaneousFrequencies([a.f0Hz, b.f0Hz], 5.0);
     }
 
     async function playSetChord() {
-      const members = archiveItems.filter(it => selectedSetIds.has(it.id));
-      if (members.length < 2) { showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn'); return; }
+      const bells = archiveItems.filter(x => selectedSetIds.has(x.id));
+      if (bells.length < 2) {
+        showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn');
+        return;
+      }
+      await playSimultaneousFrequencies(bells.map(b => b.f0Hz), 5.0);
+    }
+
+    async function playSetTherapeuticSequence() {
+      const bells = archiveItems.filter(x => selectedSetIds.has(x.id)).sort((a, b) => a.f0Hz - b.f0Hz);
+      if (bells.length < 2) {
+        showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn');
+        return;
+      }
+      try {
+        await ensureAudioContext();
+        const now = audioCtx.currentTime;
+        bells.forEach((b, idx) => {
+          const t0 = now + idx * 1.4;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(b.f0Hz, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0005, t0 + 3.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 3.25);
+        });
+        showToast('Riproduzione sequenza terapeutica dal grave all’acuto...', 'info');
+      } catch (_) {}
+    }
+
+    async function playSimultaneousFrequencies(freqs, durationSec) {
       try {
         await ensureAudioContext();
         const now = audioCtx.currentTime;
         const master = audioCtx.createGain();
-        const perGain = 0.35 / members.length;
+        const perVoice = 0.26 / Math.max(1, freqs.length);
         master.gain.setValueAtTime(0.001, now);
-        master.gain.exponentialRampToValueAtTime(1.0, now + 0.12);
-        master.gain.exponentialRampToValueAtTime(0.0005, now + 5.2);
+        master.gain.exponentialRampToValueAtTime(perVoice, now + 0.06);
+        master.gain.exponentialRampToValueAtTime(0.0005, now + durationSec);
         master.connect(audioCtx.destination);
 
-        members.forEach(m => {
+        freqs.forEach(f => {
           const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.frequency.setValueAtTime(m.f0Hz, now);
-          g.gain.setValueAtTime(perGain, now);
-          osc.connect(g); g.connect(master);
-          osc.start(now); osc.stop(now + 5.25);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          osc.connect(master);
+          osc.start(now);
+          osc.stop(now + durationSec + 0.05);
         });
-        showToast(`Ascolto accordo armonico del set (${members.length} campane).`, 'info');
-      } catch (_) {}
-    }
-
-    async function playSetTherapeuticSequence() {
-      const members = archiveItems.filter(it => selectedSetIds.has(it.id)).sort((a, b) => a.f0Hz - b.f0Hz);
-      if (members.length < 2) { showToast('Seleziona almeno 2 campane nel Compositore Set.', 'warn'); return; }
-      try {
-        await ensureAudioContext();
-        const baseNow = audioCtx.currentTime;
-        const stepSec = 1.65;
-        members.forEach((m, idx) => {
-          const t0 = baseNow + idx * stepSec;
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.frequency.setValueAtTime(m.f0Hz, t0);
-          g.gain.setValueAtTime(0.001, t0);
-          g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.08);
-          g.gain.exponentialRampToValueAtTime(0.0005, t0 + 3.2);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(t0); osc.stop(t0 + 3.25);
-        });
-        showToast(`Sequenza terapeutica avviata (${members.length} campane dal grave all'acuto).`, 'success');
       } catch (_) {}
     }
   </script>
