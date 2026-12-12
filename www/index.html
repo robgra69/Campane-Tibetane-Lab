@@ -24,7 +24,6 @@
     }
   </script>
   <style>
-    /* Regole native di sicurezza: garantiscono il funzionamento anche senza Tailwind CDN */
     .hidden { display: none !important; }
     html { overflow-y: scroll; scrollbar-gutter: stable; }
     body {
@@ -159,13 +158,13 @@
         </button>
       </div>
 
-      <!-- PARAMETRI ACUSTICI -->
+      <!-- PARAMETRI ACUSTICI + SIMULATORE DSP + ASCOLTA F0 -->
       <div class="glass-panel rounded-3xl overflow-hidden">
         <button id="btn-toggle-settings-menu" type="button" aria-expanded="false" class="w-full px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 flex items-center justify-center text-xs font-bold">⚙</span>
             <div>
-              <span class="text-xs sm:text-sm font-bold text-white block">Parametri Acustici &amp; Calibrazione Rilievo</span>
+              <span class="text-xs sm:text-sm font-bold text-white block">Parametri Acustici, Calibrazione &amp; Simulatore DSP</span>
               <span id="settings-summary-badge" class="text-[11px] font-mono text-slate-400">La4=440Hz • MEMS • f0≥65Hz • Trigger -42dB • Feltro Medio • 20cm</span>
             </div>
           </div>
@@ -174,61 +173,91 @@
           </span>
         </button>
 
-        <div id="settings-menu-body" class="hidden p-4 sm:p-5 pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div class="space-y-1">
-            <label for="cfg-a4" class="block font-semibold text-slate-300">1. Scala Diapason La4</label>
-            <select id="cfg-a4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
-              <option value="440">440 Hz (Standard ISO)</option>
-              <option value="432">432 Hz (Naturale / Aurea)</option>
-            </select>
+        <div id="settings-menu-body" class="hidden p-4 sm:p-5 pt-3 border-t border-slate-800/80 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="space-y-1">
+              <label for="cfg-a4" class="block font-semibold text-slate-300">1. Scala Diapason La4</label>
+              <select id="cfg-a4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+                <option value="440">440 Hz (Standard ISO)</option>
+                <option value="432">432 Hz (Naturale / Aurea)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="cfg-mic-profile" class="block font-semibold text-slate-300">2. Profilo Microfono</label>
+              <select id="cfg-mic-profile" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
+                <option value="mems">Smartphone MEMS (Comp. sub-bassi)</option>
+                <option value="studio">Studio / Condensatore Lineare</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="cfg-min-f0" class="block font-semibold text-slate-300">3. Fondamentale Minima f0</label>
+              <select id="cfg-min-f0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+                <option value="35">35 Hz (HPF 22 Hz — Sub Jambati)</option>
+                <option value="65" selected>65 Hz (HPF 42 Hz — Standard)</option>
+                <option value="110">110 Hz (HPF 42 Hz — Campane Acute)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="cfg-trigger-db" class="block font-semibold text-slate-300">4. Sensibilità Trigger (dBFS)</label>
+              <select id="cfg-trigger-db" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+                <option value="-50">-50 dBFS (Molto sensibile)</option>
+                <option value="-42" selected>-42 dBFS (Bilanciata)</option>
+                <option value="-34">-34 dBFS (Ambiente rumoroso)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="cfg-mallet" class="block font-semibold text-slate-300">5. Batacchio Usato</label>
+              <select id="cfg-mallet" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
+                <option value="Feltro Morbido">Feltro Morbido (Somatico)</option>
+                <option value="Feltro Medio" selected>Feltro Medio (Standard)</option>
+                <option value="Pelle / Legno">Pelle Scamosciata / Legno</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="cfg-distance" class="block font-semibold text-slate-300">6. Distanza Microfono</label>
+              <select id="cfg-distance" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+                <option value="15 cm">15 cm (Ravvicinata)</option>
+                <option value="20 cm" selected>20 cm (Riferimento ISO)</option>
+                <option value="30 cm">30 cm (Ambiente)</option>
+              </select>
+            </div>
+            <div class="space-y-1 sm:col-span-2">
+              <label for="cfg-sustain-strictness" class="block font-semibold text-amber-300">7. Taratura Rigore Sustain (Schroeder EDI &amp; Q)</label>
+              <select id="cfg-sustain-strictness" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-amber-200 font-mono">
+                <option value="0.90">0.90× — Standard / Pratica</option>
+                <option value="1.10">1.10× — Professionale</option>
+                <option value="1.30" selected>1.30× — Selettivo / Collezione (Predefinito)</option>
+                <option value="1.55">1.55× — Maestro / Museale (Severo)</option>
+              </select>
+            </div>
           </div>
-          <div class="space-y-1">
-            <label for="cfg-mic-profile" class="block font-semibold text-slate-300">2. Profilo Microfono</label>
-            <select id="cfg-mic-profile" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
-              <option value="mems">Smartphone MEMS (Comp. sub-bassi)</option>
-              <option value="studio">Studio / Condensatore Lineare</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label for="cfg-min-f0" class="block font-semibold text-slate-300">3. Fondamentale Minima f0</label>
-            <select id="cfg-min-f0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
-              <option value="35">35 Hz (HPF 22 Hz — Sub Jambati)</option>
-              <option value="65" selected>65 Hz (HPF 42 Hz — Standard)</option>
-              <option value="110">110 Hz (HPF 42 Hz — Campane Acute)</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label for="cfg-trigger-db" class="block font-semibold text-slate-300">4. Sensibilità Trigger (dBFS)</label>
-            <select id="cfg-trigger-db" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
-              <option value="-50">-50 dBFS (Molto sensibile)</option>
-              <option value="-42" selected>-42 dBFS (Bilanciata)</option>
-              <option value="-34">-34 dBFS (Ambiente rumoroso)</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label for="cfg-mallet" class="block font-semibold text-slate-300">5. Batacchio Usato</label>
-            <select id="cfg-mallet" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
-              <option value="Feltro Morbido">Feltro Morbido (Somatico)</option>
-              <option value="Feltro Medio" selected>Feltro Medio (Standard)</option>
-              <option value="Pelle / Legno">Pelle Scamosciata / Legno</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label for="cfg-distance" class="block font-semibold text-slate-300">6. Distanza Microfono</label>
-            <select id="cfg-distance" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
-              <option value="15 cm">15 cm (Ravvicinata)</option>
-              <option value="20 cm" selected>20 cm (Riferimento ISO)</option>
-              <option value="30 cm">30 cm (Ambiente)</option>
-            </select>
-          </div>
-          <div class="space-y-1 sm:col-span-2">
-            <label for="cfg-sustain-strictness" class="block font-semibold text-amber-300">7. Taratura Rigore Sustain (Schroeder EDI &amp; Q)</label>
-            <select id="cfg-sustain-strictness" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-amber-200 font-mono">
-              <option value="0.90">0.90× — Standard / Pratica</option>
-              <option value="1.10">1.10× — Professionale</option>
-              <option value="1.30" selected>1.30× — Selettivo / Collezione (Predefinito)</option>
-              <option value="1.55">1.55× — Maestro / Museale (Severo)</option>
-            </select>
+
+          <!-- Simulatore DSP Reale & Ascolta f0 spostati dentro il menu a tendina -->
+          <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-8 space-y-1">
+              <label for="sim-preset" class="block font-semibold text-purple-300">8. Simulatore DSP Reale (Preset Campane di Riferimento)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="sim-preset" class="flex-1 bg-slate-950 border border-purple-500/40 rounded-xl px-3 py-2 text-xs text-slate-200">
+                  <option value="jambati96">1. Jambati Madre Sub 96 Hz (Percussione)</option>
+                  <option value="jambati174">2. Jambati Cuore 174 Hz (Percussione)</option>
+                  <option value="thadobati256">3. Thadobati 256 Hz (Percussione)</option>
+                  <option value="jhumka396">4. Jhumka 396 Hz (Svasata / Fiore)</option>
+                  <option value="mani432">5. Mani 432 Hz (Bordo Spesso)</option>
+                  <option value="manipuri528">6. Manipuri 528 Hz (Percussione)</option>
+                  <option value="rubbing220">7. Sfregamento + Rilascio 220 Hz (Sfregamento)</option>
+                </select>
+                <button id="btn-run-sim" type="button" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs whitespace-nowrap shadow-md shadow-purple-600/20 transition">
+                  Avvia Simulatore DSP
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-1">
+              <span class="block font-semibold text-amber-300">9. Generatore Diapason Fondamentale</span>
+              <button id="btn-listen-f0" type="button" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold transition">
+                ♪ Ascolta f0 Rilevata
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -298,61 +327,80 @@
                 Forza Misura
               </button>
               <button id="btn-reset-capture" type="button" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition">
-             Reset
-           </button>
-           <button id="btn-toggle-live-charts" type="button" aria-pressed="false" class="px-4 py-3 rounded-2xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 font-bold text-xs sm:text-sm transition">
-             Grafici Live: OFF
-           </button>
-         </div>
+                Reset
+              </button>
+              <button id="btn-toggle-live-charts" type="button" aria-pressed="false" class="px-4 py-3 rounded-2xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 font-bold text-xs sm:text-sm transition">
+                Grafici Live: OFF
+              </button>
+            </div>
 
-<!-- RIQUADRO GRAFICI IN TEMPO REALE (IN MOVIMENTO) -->
+            <!-- RIQUADRO GRAFICI IN TEMPO REALE (IN MOVIMENTO) -->
             <div id="live-realtime-box" class="hidden pt-2.5 space-y-2.5 border-t border-slate-800/80">
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-cyan-300">
-                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>Monitoraggio Spettro &amp; Onda Live</span>
-                <span id="live-peak-readout" class="text-amber-300 font-bold">Picco live: -- Hz</span>
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>Monitoraggio Spettro, Onda &amp; Sustain Live</span>
+                <div class="flex items-center gap-2">
+                  <span id="live-peak-readout" class="text-amber-300 font-bold">Picco live: -- Hz</span>
+                  <button type="button" id="btn-toggle-live-sustain" aria-pressed="false"
+                    class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono text-[11px] font-semibold transition">
+                    Sustain Live: OFF
+                  </button>
+                </div>
               </div>
 
-             <!-- Controlli rapidi Live: Picchi FFT + Velocità / Lunghezza d'onda -->
-             <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-               <label class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-slate-300">
-                 <span>Picchi FFT:</span>
-                 <select id="live-fft-peaks-select" class="bg-transparent text-amber-300 font-bold focus:outline-none">
-                   <option value="1">1 (Solo f0)</option>
-                   <option value="3" selected>3 Picchi</option>
-                   <option value="5">5 Picchi</option>
-                 </select>
-               </label>
-               <label class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-slate-300">
-                 <span>Velocità / Base Tempi:</span>
-                 <select id="live-osc-speed" class="bg-transparent text-emerald-300 font-bold focus:outline-none">
-                   <option value="5">Rapida (5 ms)</option>
-                   <option value="12" selected>Media (12 ms)</option>
-                   <option value="25">Lenta (25 ms)</option>
-                   <option value="50">Estesa (50 ms)</option>
-                 </select>
-               </label>
-               <label class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-slate-300">
-                 <span>Ampiezza (λ):</span>
-                 <select id="live-osc-zoom" class="bg-transparent text-cyan-300 font-bold focus:outline-none">
-                   <option value="auto" selected>Auto-Fit</option>
-                   <option value="0.5">Zoom 2× (0.5)</option>
-                   <option value="0.2">Zoom 5× (0.2)</option>
-                   <option value="1.0">Scala 1:1 (1.0)</option>
-                 </select>
-               </label>
-             </div>
+              <!-- Controlli rapidi Live: Picchi FFT + Velocità / Lunghezza d'onda -->
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                <label class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-slate-300">
+                  <span>Picchi FFT:</span>
+                  <select id="live-fft-peaks-select" class="bg-transparent text-amber-300 font-bold focus:outline-none">
+                    <option value="1">1 (Solo f0)</option>
+                    <option value="3" selected>3 Picchi</option>
+                    <option value="5">5 Picchi</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-slate-300">
+                  <span>Base Tempi:</span>
+                  <select id="live-osc-speed" class="bg-transparent text-emerald-300 font-bold focus:outline-none">
+                    <option value="5">5 ms</option>
+                    <option value="12" selected>12 ms</option>
+                    <option value="25">25 ms</option>
+                    <option value="50">50 ms</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-slate-300">
+                  <span>Ampiezza:</span>
+                  <select id="live-osc-zoom" class="bg-transparent text-cyan-300 font-bold focus:outline-none">
+                    <option value="auto" selected>Auto-Fit</option>
+                    <option value="0.5">Zoom 2× (0.5)</option>
+                    <option value="0.2">Zoom 5× (0.2)</option>
+                    <option value="1.0">Scala 1:1 (1.0)</option>
+                  </select>
+                </label>
+              </div>
 
-             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-               <div class="h-[150px] bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden relative">
-                 <span class="absolute top-1.5 left-2.5 text-[10px] font-mono text-amber-400/90 pointer-events-none">FFT Live (40–1000 Hz)</span>
-                 <canvas id="canvas-live-fft"></canvas>
-               </div>
-               <div class="h-[150px] bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden relative">
-                 <span class="absolute top-1.5 left-2.5 text-[10px] font-mono text-emerald-400/90 pointer-events-none">Oscillogramma Live</span>
-                 <canvas id="canvas-live-wave"></canvas>
-               </div>
-             </div>
-           </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="h-[150px] bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden relative">
+                  <span class="absolute top-1.5 left-2.5 text-[10px] font-mono text-amber-400/90 pointer-events-none">FFT Live (40–1000 Hz)</span>
+                  <canvas id="canvas-live-fft"></canvas>
+                </div>
+                <div class="h-[150px] bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden relative">
+                  <span class="absolute top-1.5 left-2.5 text-[10px] font-mono text-emerald-400/90 pointer-events-none">Oscillogramma Live (Sync Fase)</span>
+                  <canvas id="canvas-live-wave"></canvas>
+                </div>
+              </div>
+
+              <!-- SUSTAIN LIVE OPZIONALE -->
+              <div id="live-sustain-panel" class="hidden pt-2 border-t border-slate-800/80 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                  <span class="text-purple-300 font-bold">Inviluppo Sustain Live (dBFS / Tempo)</span>
+                  <span id="live-sustain-readout" class="text-slate-300">Teff live: -- • Decadimento: --</span>
+                </div>
+                <div class="h-[115px] w-full bg-slate-950 rounded-2xl border border-purple-500/30 overflow-hidden">
+                  <canvas id="canvas-live-sustain"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
           <div class="flex items-start justify-between gap-3">
@@ -394,31 +442,6 @@
           <div id="acquisition-confirmed-banner" class="hidden rounded-2xl bg-emerald-950/90 border border-emerald-500/50 px-3 py-2 flex items-center justify-between text-xs text-emerald-200 font-semibold">
             <span id="acquisition-confirmed-text">✓ Rilevazione completata • Microfono disattivato e grafici congelati</span>
             <span class="font-mono text-[10px] text-emerald-400">LOCKED</span>
-          </div>
-
-          <div class="pt-2 border-t border-slate-800/80 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <button id="btn-toggle-sim-menu" type="button" aria-expanded="false" class="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 font-bold text-[11px] flex items-center gap-1.5 transition">
-                <span>Simulatore DSP Reale</span>
-                <span id="sim-toggle-arrow" class="font-mono">▼</span>
-              </button>
-              <button id="btn-listen-f0" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-mono text-[11px] font-semibold transition">
-                ♪ Ascolta f0
-              </button>
-            </div>
-
-            <div id="sim-menu-body" class="hidden pt-1 flex gap-2">
-              <select id="sim-preset" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200">
-                <option value="jambati96">1. Jambati Madre Sub 96 Hz (Percussione)</option>
-                <option value="jambati174">2. Jambati Cuore 174 Hz (Percussione)</option>
-                <option value="thadobati256">3. Thadobati 256 Hz (Percussione)</option>
-                <option value="manipuri528">4. Manipuri 528 Hz (Percussione)</option>
-                <option value="rubbing220">5. Sfregamento + Rilascio 220 Hz (Sfregamento)</option>
-              </select>
-              <button id="btn-run-sim" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs whitespace-nowrap shadow-md shadow-purple-600/20 transition">
-                Avvia Test
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -566,7 +589,7 @@
               <span id="judg-exec-meta" class="text-[11px] font-mono text-slate-400">Taratura severa attiva</span>
             </div>
             <div id="judg-executive-summary" class="text-slate-100 text-[13.5px] sm:text-[14px] leading-[1.68] space-y-2.5 font-normal">
-              <p>Avvia una misura dal microfono o apri il Simulatore DSP per ottenere il verdetto completo.</p>
+              <p>Avvia una misura dal microfono o apri il Simulatore DSP dal menu parametri per ottenere il verdetto completo.</p>
             </div>
           </div>
 
@@ -642,6 +665,8 @@
               <option value="Jambati">Jambati</option>
               <option value="Thadobati">Thadobati</option>
               <option value="Manipuri">Manipuri</option>
+              <option value="Jhumka">Jhumka</option>
+              <option value="Mani">Mani</option>
               <option value="Ultabati">Ultabati</option>
               <option value="Naga / Pedestal">Naga / Pedestal</option>
               <option value="Lingam">Lingam</option>
@@ -681,8 +706,8 @@
       <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">Analisi Grafica Congelata &amp; Selezione Tipologia Rilevata</h2>
-            <p class="text-xs text-slate-400">Ogni tipologia memorizza i propri grafici ottimali congelati e i relativi commenti tecnici.</p>
+            <h2 class="text-sm sm:text-base font-bold text-white">Analisi Grafica Live &amp; Congelata &amp; Selezione Tipologia Rilevata</h2>
+            <p class="text-xs text-slate-400">Durante l'acquisizione i grafici scorrono in tempo reale; al termine mostrano la situazione ottimale congelata.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex rounded-2xl bg-slate-950 p-1 border border-slate-800">
@@ -736,6 +761,13 @@
             </div>
           </div>
           <div class="h-[290px] sm:h-[330px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden"><canvas id="canvas-fft"></canvas></div>
+          <div id="fft-selected-peak-bar" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-950/90 border border-amber-500/30 text-xs font-mono">
+            <span id="fft-selected-peak-info" class="text-slate-300">Tocca o clicca un picco sul grafico FFT per ispezionarlo o assegnarlo come f0 / f1.</span>
+            <div id="fft-selected-peak-actions" class="hidden flex items-center gap-1.5">
+              <button id="btn-set-selected-f0" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 font-bold text-[11px]">Imposta f0</button>
+              <button id="btn-set-selected-f1" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40 font-bold text-[11px]">Imposta f1</button>
+            </div>
+          </div>
           <div class="pt-1">
             <button type="button" data-chart-comment="fft" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center justify-between transition">
               <span class="flex items-center gap-2"><span>📋 Commento &amp; Valutazione Spettro FFT</span><span id="badge-score-fft" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 font-mono text-[10px] text-amber-200">In attesa</span></span>
@@ -744,18 +776,11 @@
             <div id="panel-comment-fft" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-amber-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200"><div id="content-comment-fft">In attesa di rilievo.</div></div>
           </div>
         </div>
-	<!-- Barra selezione interattiva picco FFT -->
-          	<div id="fft-selected-peak-bar" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-950/90 border border-amber-500/30 text-xs font-mono">
-           	 <span id="fft-selected-peak-info" class="text-slate-300">Tocca o clicca un picco sul grafico FFT per ispezionarlo o assegnarlo come f0 / f1.</span>
-          	  <div id="fft-selected-peak-actions" class="hidden flex items-center gap-1.5">
-           	   <button id="btn-set-selected-f0" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 font-bold text-[11px]">Imposta f0</button>
-          	    <button id="btn-set-selected-f1" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40 font-bold text-[11px]">Imposta f1</button>
-            </div>
-          </div>
+
         <!-- 2. Oscilloscopio -->
         <div id="chart-card-wave" data-chart-id="wave" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Oscilloscopio Forma d'Onda</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Oscilloscopio Forma d'Onda (Stabilizzato)</span>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="flex items-center gap-1 text-slate-400"><span>Vert:</span>
                 <select id="osc-scale-v" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1 font-mono text-slate-200">
@@ -873,6 +898,8 @@
             <option value="Jambati">Jambati</option>
             <option value="Thadobati">Thadobati</option>
             <option value="Manipuri">Manipuri</option>
+            <option value="Jhumka">Jhumka</option>
+            <option value="Mani">Mani</option>
             <option value="Ultabati">Ultabati</option>
             <option value="Naga / Pedestal">Naga / Pedestal</option>
             <option value="Lingam">Lingam</option>
@@ -891,32 +918,70 @@
       </div>
     </section>
 
-    <!-- TAB 4: CONFRONTO -->
+    <!-- TAB 4: CONFRONTO MULTI-CAMPANA (FINO A 5) -->
     <section id="tab-compare" class="tab-panel hidden space-y-5">
-      <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">Confronto A vs B — Radar, Sovrapposizione Spettrale &amp; Binaurale</h2>
-            <p class="text-xs text-slate-400">Confronta due campane sul Radar a 6 assi, sovrapponi lo spettro FFT e ascolta il battimento.</p>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">Analisi Comparativa Multi-Strumento</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Confronto fino a 5 Campane — Radar, Mappa Intervallare &amp; Verdetto</h2>
+            <p class="text-xs text-slate-400">Seleziona da 2 a 5 campane dell'archivio per confrontarne profili acustici, frequenze e decretare la migliore.</p>
           </div>
-          <button id="btn-play-binaural" type="button" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-lg shadow-violet-600/20 transition">♪ Ascolta Coppia Binaurale (5s)</button>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-play-cmp-seq" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition">▶ Ascolta Sequenza (A→E)</button>
+            <button id="btn-play-binaural" type="button" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-lg shadow-violet-600/20 transition">♪ Ascolta Accordo Confronto (5s)</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="space-y-1"><label for="cmp-select-a" class="font-bold text-amber-400">Campana A (Ambra)</label><select id="cmp-select-a" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"></select></div>
-          <div class="space-y-1"><label for="cmp-select-b" class="font-bold text-cyan-400">Campana B (Ciano)</label><select id="cmp-select-b" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"></select></div>
+        <!-- 5 SELETTORI CAMPANE (1..5) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-2xl bg-slate-950/90 border border-amber-500/40 space-y-1">
+            <label for="cmp-select-0" class="font-bold text-amber-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Campana 1 (Ambra)</label>
+            <select id="cmp-select-0" class="cmp-slot-select w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-100"></select>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-950/90 border border-cyan-500/40 space-y-1">
+            <label for="cmp-select-1" class="font-bold text-cyan-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Campana 2 (Ciano)</label>
+            <select id="cmp-select-1" class="cmp-slot-select w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-100"></select>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-950/90 border border-emerald-500/40 space-y-1">
+            <label for="cmp-select-2" class="font-bold text-emerald-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Campana 3 (Smeraldo)</label>
+            <select id="cmp-select-2" class="cmp-slot-select w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-100"></select>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-950/90 border border-rose-500/40 space-y-1">
+            <label for="cmp-select-3" class="font-bold text-rose-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Campana 4 (Corallo)</label>
+            <select id="cmp-select-3" class="cmp-slot-select w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-100"></select>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-950/90 border border-violet-500/40 space-y-1">
+            <label for="cmp-select-4" class="font-bold text-violet-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>Campana 5 (Viola)</label>
+            <select id="cmp-select-4" class="cmp-slot-select w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-100"></select>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          <div class="lg:col-span-5 h-[290px] bg-slate-950 rounded-2xl border border-slate-800 p-2"><canvas id="canvas-radar"></canvas></div>
-          <div class="lg:col-span-7 h-[290px] bg-slate-950 rounded-2xl border border-slate-800 p-2"><canvas id="canvas-overlay-fft"></canvas></div>
+        <!-- LEGENDA ATTIVA & GRAFICI ETICHETTATI -->
+        <div id="cmp-legend-bar" class="flex flex-wrap items-center gap-2 text-xs font-mono"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-5 flex flex-col gap-1.5">
+            <span class="text-[11px] font-mono font-bold text-slate-300 px-1">Radar Metrologico a 6 Assi (0–100 pt)</span>
+            <div class="h-[340px] bg-slate-950 rounded-2xl border border-slate-800 p-2">
+              <canvas id="canvas-radar"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-1.5">
+            <span class="text-[11px] font-mono font-bold text-slate-300 px-1">Mappa Intervallare — Frequenza Base f₀ (●) e Secondaria f₁ (◆)</span>
+            <div class="h-[340px] bg-slate-950 rounded-2xl border border-slate-800 p-2">
+              <canvas id="canvas-overlay-fft"></canvas>
+            </div>
+          </div>
         </div>
 
-        <div id="cmp-details-box" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
-          <div class="text-slate-400">Salva almeno 2 campane in archivio per attivare il confronto dettagliato.</div>
+        <!-- TABELLA COMPARATIVA E VERDETTO SULLA MIGLIORE -->
+        <div id="cmp-details-box" class="bg-slate-950/95 border border-amber-500/35 rounded-2xl p-4 sm:p-5 space-y-4 text-xs">
+          <div class="text-slate-400">Salva almeno 2 campane in archivio per attivare il confronto dettagliato e il verdetto sulla migliore.</div>
         </div>
       </div>
 
+      <!-- COMPOSITORE SET -->
       <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
