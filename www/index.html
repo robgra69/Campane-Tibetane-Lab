@@ -1,313 +1,925 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Campane Tibetane Acoustic Lab Pro v2.2</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Campane Tibetane Acoustic Lab Pro 2.0 — Roberto Grasso</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    /* Regole native di sicurezza: garantiscono il funzionamento anche senza Tailwind CDN */
+    .hidden { display: none !important; }
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #05070c;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .glass-panel {
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .nav-tab-btn, .mode-btn, .chart-source-btn {
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-tab-btn[aria-selected="true"],
+    .chart-source-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+      color: #05070c !important;
+      border-color: #fbbf24 !important;
+      font-weight: 800 !important;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32) !important;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: rgba(245, 158, 11, 0.18) !important;
+      border-color: #f59e0b !important;
+      color: #fde68a !important;
+      font-weight: 800 !important;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35) !important;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070a10; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
 
-<header>
-  <div class="brand">
-    <span class="brand-badge">ACOUSTIC LAB PRO v2.2</span>
-    <h1>Analizzatore Armonico &amp; Modale Campane Tibetane</h1>
-  </div>
-  <nav class="nav-tabs">
-    <button class="tab-btn active" data-tab="tab-measure">1. Misura &amp; Valutazione</button>
-    <button class="tab-btn" data-tab="tab-charts">2. Grafici (6 Analisi)</button>
-    <button class="tab-btn" data-tab="tab-archive">3. Archivio Campane</button>
-    <button class="tab-btn" data-tab="tab-compare">4. Confronto Radar</button>
-    <button class="tab-btn" data-tab="tab-guide">5. Guida &amp; Parametri</button>
-  </nav>
-</header>
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-<main>
-  <!-- SCHEDA 1: MISURA, ACQUISIZIONE & VALUTAZIONE ACUSTICA -->
-  <section id="tab-measure" class="tab-panel active">
-    <div class="status-bar">
-      <span id="statusDot" class="dot"></span>
-      <span id="statusText">Microfono in standby. Premi "Attiva Microfono" o carica un file audio WAV/MP3.</span>
-      <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="btnStartMic" class="btn btn-primary">Attiva Microfono</button>
-        <button id="btnRecord" class="btn btn-danger" disabled>Registra Colpo (12s)</button>
-        <button id="btnStop" class="btn" disabled>Stop / Analizza Ora</button>
-        <label class="btn" style="cursor:pointer;">
-          Carica File Audio
-          <input type="file" id="audioFileInput" accept="audio/*" style="display:none;">
-        </label>
+  <!-- CATALOG MODAL -->
+  <div id="catalog-modal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex flex-col">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-900 border-b border-slate-800">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <h2 class="text-sm sm:text-base font-bold text-white">Catalogo Acustico Certificato 2.0 — Anteprima &amp; Esportazione</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-catalog-print" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-amber-500/20">
+          Stampa / Salva PDF
+        </button>
+        <button id="btn-catalog-download" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+          Esporta HTML (.html)
+        </button>
+        <button id="btn-catalog-close" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">
+          Chiudi
+        </button>
       </div>
     </div>
+    <div class="flex-1 overflow-auto p-3 sm:p-6 bg-slate-950">
+      <iframe id="catalog-iframe" title="Anteprima Catalogo Campane Tibetane 2.0" class="w-full h-full min-h-[75vh] bg-white rounded-2xl border border-slate-800 shadow-2xl"></iframe>
+    </div>
+  </div>
 
-    <div class="grid-2">
-      <!-- Dati Identificativi Campana -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Scheda Campana &amp; Parametri di Rilievo</div>
-            <div class="card-sub">Metadati salvati nell'archivio insieme allo spettro e ai grafici</div>
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-950/92 backdrop-blur-md border-b border-slate-800/90 pt-[env(safe-area-inset-top,0px)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/25 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M4 10c0 5.5 3.6 9 8 9s8-3.5 8-9H4Z" />
+            <path d="M3 10h18" />
+            <path d="M8 6c1.5-1.5 6.5-1.5 8 0" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Campane Tibetane Acoustic Lab Pro</h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">2.0 • SCHROEDER EDI &amp; Q</span>
           </div>
-          <select id="modeSelect" style="width:auto;">
-            <option value="percussion">Modo 1: Percussione (Battente)</option>
-            <option value="rim">Modo 2: Sfregamento Bordo (Rim)</option>
+          <p class="text-[11px] text-slate-400">Ideato da <span class="text-slate-200 font-semibold">Roberto Grasso</span></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-wakelock" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center gap-1.5 transition">
+          <span id="wakelock-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="wakelock-label">Schermo: OFF</span>
+        </button>
+
+        <button id="btn-header-a4" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 tabular-nums transition">
+          La4 = <span id="header-a4-val">440</span> Hz
+        </button>
+
+        <div class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-200 flex items-center gap-1.5 tabular-nums">
+          <span>Archivio:</span>
+          <span id="header-archive-count" class="font-mono font-bold text-amber-400">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- TAB 1: MISURA & ANALISI -->
+    <section id="tab-measure" class="tab-panel space-y-5">
+
+      <div id="loaded-archive-banner" class="hidden rounded-2xl bg-cyan-950/85 border border-cyan-500/45 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          <span id="loaded-archive-text" class="font-semibold">Scheda caricata dall'Archivio</span>
+        </div>
+        <button id="btn-clear-loaded-archive" type="button" class="px-3 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-[11px] transition">
+          Nuova Misura Libera
+        </button>
+      </div>
+
+      <!-- PARAMETRI ACUSTICI -->
+      <div class="glass-panel rounded-3xl overflow-hidden">
+        <button id="btn-toggle-settings-menu" type="button" aria-expanded="false" class="w-full px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 flex items-center justify-center text-xs font-bold">⚙</span>
+            <div>
+              <span class="text-xs sm:text-sm font-bold text-white block">Parametri Acustici &amp; Calibrazione Rilievo</span>
+              <span id="settings-summary-badge" class="text-[11px] font-mono text-slate-400">La4=440Hz • MEMS • f0≥65Hz • Trigger -42dB • Feltro Medio • 20cm</span>
+            </div>
+          </div>
+          <span id="settings-toggle-pill" class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-900 border border-slate-700 text-amber-300">
+            Apri Menu ▼
+          </span>
+        </button>
+
+        <div id="settings-menu-body" class="hidden p-4 sm:p-5 pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="space-y-1">
+            <label for="cfg-a4" class="block font-semibold text-slate-300">1. Scala Diapason La4</label>
+            <select id="cfg-a4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+              <option value="440">440 Hz (Standard ISO)</option>
+              <option value="432">432 Hz (Naturale / Aurea)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="cfg-mic-profile" class="block font-semibold text-slate-300">2. Profilo Microfono</label>
+            <select id="cfg-mic-profile" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
+              <option value="mems">Smartphone MEMS (Comp. sub-bassi)</option>
+              <option value="studio">Studio / Condensatore Lineare</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="cfg-min-f0" class="block font-semibold text-slate-300">3. Fondamentale Minima f0</label>
+            <select id="cfg-min-f0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+              <option value="35">35 Hz (HPF 22 Hz — Sub Jambati)</option>
+              <option value="65" selected>65 Hz (HPF 42 Hz — Standard)</option>
+              <option value="110">110 Hz (HPF 42 Hz — Campane Acute)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="cfg-trigger-db" class="block font-semibold text-slate-300">4. Sensibilità Trigger (dBFS)</label>
+            <select id="cfg-trigger-db" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+              <option value="-50">-50 dBFS (Molto sensibile)</option>
+              <option value="-42" selected>-42 dBFS (Bilanciata)</option>
+              <option value="-34">-34 dBFS (Ambiente rumoroso)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="cfg-mallet" class="block font-semibold text-slate-300">5. Batacchio Usato</label>
+            <select id="cfg-mallet" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
+              <option value="Feltro Morbido">Feltro Morbido (Somatico)</option>
+              <option value="Feltro Medio" selected>Feltro Medio (Standard)</option>
+              <option value="Pelle / Legno">Pelle Scamosciata / Legno</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="cfg-distance" class="block font-semibold text-slate-300">6. Distanza Microfono</label>
+            <select id="cfg-distance" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+              <option value="15 cm">15 cm (Ravvicinata)</option>
+              <option value="20 cm" selected>20 cm (Riferimento ISO)</option>
+              <option value="30 cm">30 cm (Ambiente)</option>
+            </select>
+          </div>
+          <div class="space-y-1 sm:col-span-2">
+            <label for="cfg-sustain-strictness" class="block font-semibold text-amber-300">7. Taratura Rigore Sustain (Schroeder EDI &amp; Q)</label>
+            <select id="cfg-sustain-strictness" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-amber-200 font-mono">
+              <option value="0.90">0.90× — Standard / Pratica</option>
+              <option value="1.10">1.10× — Professionale</option>
+              <option value="1.30" selected>1.30× — Selettivo / Collezione (Predefinito)</option>
+              <option value="1.55">1.55× — Maestro / Museale (Severo)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAPTURE & TIMER ROW -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Modalità di Rilievo</span>
+              <span id="capture-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                MIC SPENTO
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-mode="percussion" aria-pressed="true" class="mode-btn p-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-300 font-semibold text-xs sm:text-sm text-center transition">
+                A. Percussione
+              </button>
+              <button type="button" data-mode="rubbing" aria-pressed="false" class="mode-btn p-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-300 font-semibold text-xs sm:text-sm text-center transition">
+                B. Sfregamento
+              </button>
+              <button type="button" data-mode="combined" aria-pressed="false" class="mode-btn p-3 rounded-2xl border border-slate-700 bg-slate-900 text-slate-300 font-semibold text-xs sm:text-sm text-center transition">
+                C. Combinato
+              </button>
+            </div>
+
+            <div id="combined-wizard" class="hidden rounded-2xl bg-slate-950/90 border border-amber-500/30 p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-amber-300">
+                <span>Wizard Analisi Combinata (50% Percussione + 50% Sfregamento)</span>
+                <span id="wizard-progress-label" class="font-mono">Step 1/2</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div id="wiz-step-1" class="p-2 rounded-xl border border-amber-500/50 bg-amber-500/10 text-amber-200 flex items-center justify-between">
+                  <span>1. Percussione</span>
+                  <span id="wiz-step-1-score" class="font-mono font-bold tabular-nums">--</span>
+                </div>
+                <div id="wiz-step-2" class="p-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 flex items-center justify-between">
+                  <span>2. Sfregamento</span>
+                  <span id="wiz-step-2-score" class="font-mono font-bold tabular-nums">--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap justify-between text-[11px] font-mono text-slate-400 tabular-nums">
+                <span>Livello Segnale Live (Zona ottima: -16 → -4 dBFS)</span>
+                <span id="live-db-label">-90.0 dBFS</span>
+              </div>
+              <div class="relative h-3.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden p-0.5">
+                <div class="absolute top-0 bottom-0 bg-emerald-500/20 border-x border-emerald-400/50" style="left: 81%; width: 14%;"></div>
+                <div id="live-db-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-75" style="width: 2%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 tabular-nums">
+                <span id="strike-spl-status">Coerenza d'attacco: in attesa colpo</span>
+                <span id="strike-crest-label">Crest: -- dB</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-mic-toggle" type="button" class="flex-1 min-w-[140px] px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition">
+                Attiva Microfono
+              </button>
+              <button id="btn-force-capture" type="button" class="px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                Forza Misura
+              </button>
+              <button id="btn-reset-capture" type="button" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Timer Acquisizione</span>
+              <div id="timer-display" class="text-3xl sm:text-4xl font-mono font-extrabold text-white tracking-tight mt-1 tabular-nums">00.0 s</div>
+              <div id="timer-sublabel" class="text-xs font-mono text-slate-400 mt-0.5">Pronto • Finestra memorizzata</div>
+            </div>
+            <div class="w-40 space-y-1">
+              <label for="cfg-duration" class="block text-[11px] font-semibold text-slate-300">Finestra Test</label>
+              <select id="cfg-duration" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-amber-300">
+                <option value="auto">Auto-Suono</option>
+                <option value="10">10 s (Fisso)</option>
+                <option value="15">15 s (Fisso)</option>
+                <option value="20" selected>20 s (Fisso)</option>
+                <option value="30">30 s (Fisso)</option>
+                <option value="45">45 s (Fisso)</option>
+                <option value="60">60 s (1 min)</option>
+                <option value="90">90 s (1m 30s)</option>
+                <option value="120">120 s (2 min)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 tabular-nums">
+              <span>Avanzamento Finestra</span>
+              <span id="timer-pct-label">0%</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+              <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-100" style="width: 0%"></div>
+            </div>
+            <div class="pt-1 text-[11px] font-mono text-emerald-300/90 flex items-center gap-1.5">
+              <span>●</span>
+              <span>Auto-stop microfono e congelamento ottimale attivi a fine timer</span>
+            </div>
+          </div>
+
+          <div id="acquisition-confirmed-banner" class="hidden rounded-2xl bg-emerald-950/90 border border-emerald-500/50 px-3 py-2 flex items-center justify-between text-xs text-emerald-200 font-semibold">
+            <span id="acquisition-confirmed-text">✓ Rilevazione completata • Microfono disattivato e grafici congelati</span>
+            <span class="font-mono text-[10px] text-emerald-400">LOCKED</span>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btn-toggle-sim-menu" type="button" aria-expanded="false" class="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 font-bold text-[11px] flex items-center gap-1.5 transition">
+                <span>Simulatore DSP Reale</span>
+                <span id="sim-toggle-arrow" class="font-mono">▼</span>
+              </button>
+              <button id="btn-listen-f0" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-mono text-[11px] font-semibold transition">
+                ♪ Ascolta f0
+              </button>
+            </div>
+
+            <div id="sim-menu-body" class="hidden pt-1 flex gap-2">
+              <select id="sim-preset" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200">
+                <option value="jambati96">1. Jambati Madre Sub 96 Hz (Percussione)</option>
+                <option value="jambati174">2. Jambati Cuore 174 Hz (Percussione)</option>
+                <option value="thadobati256">3. Thadobati 256 Hz (Percussione)</option>
+                <option value="manipuri528">4. Manipuri 528 Hz (Percussione)</option>
+                <option value="rubbing220">5. Sfregamento + Rilascio 220 Hz (Sfregamento)</option>
+              </select>
+              <button id="btn-run-sim" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs whitespace-nowrap shadow-md shadow-purple-600/20 transition">
+                Avvia Test
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL EVALUATION SNAPSHOT CARD -->
+      <div id="acoustic-snapshot" class="glass-panel rounded-3xl p-4 sm:p-6 border-amber-500/30 space-y-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="text-xs font-mono font-bold uppercase tracking-widest text-amber-400">Valutazione Metrologica Selettiva 2.0</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Scheda Sintetica Finale di Valutazione</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 tabular-nums">
+            <div class="px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800 text-center min-w-[92px]">
+              <div class="text-[10px] font-semibold uppercase text-slate-400">Percussione</div>
+              <div id="snap-score-perc" class="text-lg sm:text-xl font-mono font-extrabold text-amber-400">--</div>
+            </div>
+            <div class="px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800 text-center min-w-[92px]">
+              <div class="text-[10px] font-semibold uppercase text-slate-400">Sfregamento</div>
+              <div id="snap-score-rub" class="text-lg sm:text-xl font-mono font-extrabold text-cyan-400">--</div>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/10 border border-amber-500/40 text-center min-w-[116px]">
+              <div class="text-[10px] font-bold uppercase text-amber-300">Combinato 50/50</div>
+              <div id="snap-score-comb" class="text-xl sm:text-2xl font-mono font-extrabold text-white">--</div>
+              <div id="snap-bonus-tag" class="text-[9px] font-mono text-amber-300/90">Bonus: +0.0 pt</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 tabular-nums">
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">Fondamentale f0</div>
+            <div id="snap-f0-hz" class="text-base sm:text-lg font-mono font-extrabold text-amber-400 mt-0.5">-- Hz</div>
+            <div id="snap-f0-note" class="text-[11px] font-mono text-slate-300">Nota: --</div>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">1° Sovratono f1</div>
+            <div id="snap-f1-hz" class="text-base sm:text-lg font-mono font-extrabold text-sky-400 mt-0.5">-- Hz</div>
+            <div id="snap-f1-ratio" class="text-[11px] font-mono text-slate-300">Rapporto: --×</div>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">Fattore Q &amp; Teff EDI</div>
+            <div id="snap-q-factor" class="text-base sm:text-lg font-mono font-extrabold text-emerald-400 mt-0.5">Q --</div>
+            <div id="snap-t20-rate" class="text-[11px] font-mono text-slate-300">Teff: --s | Rif: --s</div>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">Stabilità &amp; Doppietto</div>
+            <div id="snap-beat-hz" class="text-base sm:text-lg font-mono font-extrabold text-purple-400 mt-0.5">-- Hz</div>
+            <div id="snap-beat-desc" class="text-[11px] font-mono text-slate-300">Deriva σ: -- c</div>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">Indice Armonici</div>
+            <div id="snap-harm-score" class="text-base sm:text-lg font-mono font-extrabold text-indigo-400 mt-0.5">-- / 100</div>
+            <div id="snap-harm-desc" class="text-[11px] font-mono text-slate-300">Parziali: --</div>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">Profondità Suono</div>
+            <div id="snap-depth-score" class="text-base sm:text-lg font-mono font-extrabold text-orange-400 mt-0.5">-- / 100</div>
+            <div id="snap-depth-desc" class="text-[11px] font-mono text-slate-300">Dom f0: -- dB</div>
+          </div>
+        </div>
+
+        <!-- 6 Weighted Bars -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 tabular-nums">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
+              <span class="text-emerald-300">Sustain Selettivo (Schroeder EDI + Q)</span>
+              <div class="flex items-center gap-2">
+                <select id="inline-sustain-strictness" title="Taratura severità Sustain" class="bg-slate-900 border border-emerald-500/35 rounded-lg px-1.5 py-0.5 font-mono text-[10px] text-emerald-200">
+                  <option value="0.90">Rigore 0.90×</option>
+                  <option value="1.10">Rigore 1.10×</option>
+                  <option value="1.30" selected>Rigore 1.30×</option>
+                  <option value="1.55">Rigore 1.55×</option>
+                </select>
+                <span id="bar-sustain-val" class="font-mono text-emerald-400">0/100</span>
+              </div>
+            </div>
+            <div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div id="bar-sustain-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+            <div id="bar-sustain-desc" class="text-[11px] font-mono text-slate-400">In attesa di rilievo acustico...</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">Stabilità del Suono (σ + R² + DFT)</span><span id="bar-stability-val" class="font-mono text-cyan-400">0/100</span></div>
+            <div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div id="bar-stability-fill" class="h-full bg-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+            <div id="bar-stability-desc" class="text-[11px] font-mono text-slate-400">In attesa di rilievo acustico...</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-indigo-300">Armonici (Consonanza Modale &amp; HNR)</span><span id="bar-harmonics-val" class="font-mono text-indigo-400">0/100</span></div>
+            <div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div id="bar-harmonics-fill" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+            <div id="bar-harmonics-desc" class="text-[11px] font-mono text-slate-400">In attesa di rilievo acustico...</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-orange-300">Profondità del Suono (Dominanza f0 &amp; Centroide)</span><span id="bar-depth-val" class="font-mono text-orange-400">0/100</span></div>
+            <div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div id="bar-depth-fill" class="h-full bg-orange-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+            <div id="bar-depth-desc" class="text-[11px] font-mono text-slate-400">In attesa di rilievo acustico...</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-amber-300">Valutazione Percussione Ponderata</span><span id="bar-perc-val" class="font-mono text-amber-400">0/100</span></div>
+            <div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div id="bar-perc-fill" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+            <div id="bar-perc-desc" class="text-[11px] font-mono text-slate-400">Esegui un rilievo in Percussione.</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-sky-300">Valutazione Sfregamento Ponderata</span><span id="bar-rub-val" class="font-mono text-sky-400">0/100</span></div>
+            <div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div id="bar-rub-fill" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+            <div id="bar-rub-desc" class="text-[11px] font-mono text-slate-400">Esegui un rilievo in Sfregamento.</div>
+          </div>
+        </div>
+
+        <!-- 8 Telemetry Micro-Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-[11px] font-mono tabular-nums">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Teff / T20 f0</span><strong id="det-t20-f0" class="text-emerald-300">-- / --</strong></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Teff f1</span><strong id="det-t20-f1" class="text-sky-300">-- s</strong></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Pulizia Coda</span><strong id="det-tail-ratio" class="text-amber-300">--×</strong></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Tasso Decad.</span><strong id="det-decay-rate" class="text-slate-200">-- dB/s</strong></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Deriva σ</span><strong id="det-drift" class="text-cyan-300">-- c</strong></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Linearità R²</span><strong id="det-r2" class="text-slate-200">--</strong></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Dom. f0</span><strong id="det-f0-dom" class="text-orange-300">-- dB</strong></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2"><span class="text-slate-500 block text-[10px]">Centroide/SNR</span><strong id="det-centroid" class="text-indigo-300">--</strong></div>
+        </div>
+
+        <!-- Structured Judgment -->
+        <div id="structured-judgment-card" class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-3.5">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">Analisi Organologica &amp; Certificazione Acustica 2.0</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">Giudizio Completo &amp; Professionale</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="judg-tier-badge" class="px-3 py-1 rounded-full text-[11px] font-mono font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">Classe: --</span>
+              <span id="judg-profile-tag" class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-900 text-amber-300 border border-amber-500/30">In attesa di rilievo</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-amber-950/20 border border-amber-500/35 p-4 sm:p-5 space-y-2.5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Sintesi Esecutiva &amp; Verdetto Finale</span>
+              <span id="judg-exec-meta" class="text-[11px] font-mono text-slate-400">Taratura severa attiva</span>
+            </div>
+            <div id="judg-executive-summary" class="text-slate-100 text-[13.5px] sm:text-[14px] leading-[1.68] space-y-2.5 font-normal">
+              <p>Avvia una misura dal microfono o apri il Simulatore DSP per ottenere il verdetto completo.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">1. Caratteristiche Sonore &amp; Profilo Timbrico</div>
+              <div id="judg-timbre" class="text-slate-200 leading-[1.65] text-[13px] space-y-1">In attesa di rilievo acustico.</div>
+            </div>
+            <div class="bg-slate-900/80 border border-emerald-500/25 rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">2. Punti di Forza Acustici</div>
+              <div id="judg-strengths" class="text-slate-200 leading-[1.65] text-[13px] space-y-1">In attesa di rilievo acustico.</div>
+            </div>
+            <div class="bg-slate-900/80 border border-rose-500/25 rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-rose-400">3. Difetti &amp; Criticità Armoniche</div>
+              <div id="judg-flaws" class="text-slate-200 leading-[1.65] text-[13px] space-y-1">In attesa di rilievo acustico.</div>
+            </div>
+            <div class="bg-slate-900/80 border border-cyan-500/25 rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">4. Utilizzo Più Adatto in Sessione</div>
+              <div id="judg-best-use" class="text-slate-200 leading-[1.65] text-[13px] space-y-1">In attesa di rilievo acustico.</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/85 border border-violet-500/30 rounded-2xl p-4 space-y-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-violet-300">5. Abbinamenti Migliori con Altre Campane</div>
+            <div id="judg-pairings" class="text-slate-200 leading-[1.65] text-[13px] space-y-1">In attesa di rilievo acustico.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORGANOLOGICAL MODAL PARTIALS TABLE -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Mappa Intervallare Organologica &amp; Parziali Modali</h3>
+            <p class="text-xs text-slate-400">Identificazione intervalli musicali rispetto a f0 e riassegnazione manuale f0 / f1.</p>
+          </div>
+          <span id="det-snr" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 font-mono text-xs text-slate-300 tabular-nums">SNR: -- dB</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 font-mono">
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">Frequenza (Hz)</th>
+                <th class="py-2 px-2">Nota &amp; Cents</th>
+                <th class="py-2 px-2">Rapporto / f0</th>
+                <th class="py-2 px-2">Intervallo Organologico</th>
+                <th class="py-2 px-2">Livello Rel.</th>
+                <th class="py-2 px-2 text-right">Assegna</th>
+              </tr>
+            </thead>
+            <tbody id="peaks-tbody" class="divide-y divide-slate-800/60 font-mono">
+              <tr><td colspan="7" class="py-4 text-center text-slate-500 font-sans">Nessun picco spettrale acquisito.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SAVE TO ARCHIVE FORM -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-white">Salva Campana in Archivio Certificato</h3>
+          <span class="text-xs text-slate-400">Salva Percussione, Sfregamento &amp; tutti i 6 grafici</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="space-y-1">
+            <label for="save-name" class="block font-semibold text-slate-300">Nome / Sigla Campana *</label>
+            <input id="save-name" type="text" placeholder="es. Jambati Antica 26cm" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="save-type" class="block font-semibold text-slate-300">Tipologia</label>
+            <select id="save-type" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
+              <option value="Jambati">Jambati</option>
+              <option value="Thadobati">Thadobati</option>
+              <option value="Manipuri">Manipuri</option>
+              <option value="Ultabati">Ultabati</option>
+              <option value="Naga / Pedestal">Naga / Pedestal</option>
+              <option value="Lingam">Lingam</option>
+              <option value="Altra / Moderna">Altra / Moderna</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="save-dims" class="block font-semibold text-slate-300">Diametro / Peso</label>
+            <input id="save-dims" type="text" placeholder="es. 26 cm • 1.850 g" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="save-vib" class="block font-semibold text-slate-300">Vibrazione Somatica (1–5)</label>
+            <select id="save-vib" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-mono">
+              <option value="5">5 / 5 — Profonda &amp; Avvolgente</option>
+              <option value="4" selected>4 / 5 — Molto Presente</option>
+              <option value="3">3 / 5 — Equilibrata</option>
+              <option value="2">2 / 5 — Leggera</option>
+              <option value="1">1 / 5 — Sottile / Acuta</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="save-photo" class="block font-semibold text-slate-300">Foto Campana (opzionale)</label>
+            <input id="save-photo" type="file" accept="image/*" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-amber-500/20 file:text-amber-300 file:text-xs" />
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="save-notes" type="text" placeholder="Note artigianali, lega, provenienza..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
+          <button id="btn-save-archive" type="button" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition">
+            Salva in Archivio Completo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GRAFICI & ONDA -->
+    <section id="tab-charts" class="tab-panel hidden space-y-5">
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Analisi Grafica Congelata &amp; Selezione Tipologia Rilevata</h2>
+            <p class="text-xs text-slate-400">Ogni tipologia memorizza i propri grafici ottimali congelati e i relativi commenti tecnici.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-2xl bg-slate-950 p-1 border border-slate-800">
+              <button id="btn-chart-src-perc" type="button" aria-pressed="true" class="chart-source-btn px-3.5 py-1.5 rounded-xl border border-transparent text-xs text-slate-300 font-semibold transition">
+                A. Percussione <span id="badge-src-perc" class="font-mono text-[10px] opacity-80">(--)</span>
+              </button>
+              <button id="btn-chart-src-rub" type="button" aria-pressed="false" class="chart-source-btn px-3.5 py-1.5 rounded-xl border border-transparent text-xs text-slate-300 font-semibold transition">
+                B. Sfregamento <span id="badge-src-rub" class="font-mono text-[10px] opacity-80">(--)</span>
+              </button>
+            </div>
+            <button id="btn-reset-chart-layout" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Ripristina Ordine</button>
+          </div>
+        </div>
+
+        <div id="charts-frozen-banner" class="rounded-2xl bg-emerald-500/12 border border-emerald-500/40 px-3.5 py-2 text-xs text-emerald-200 font-semibold flex flex-wrap items-center justify-between gap-2">
+          <span id="charts-frozen-banner-text">❄ Situazione ottimale congelata al termine della rilevazione.</span>
+          <span id="charts-active-source-pill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">IN ATTESA</span>
+        </div>
+        <div id="chart-layout-controls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div id="charts-container" class="space-y-5">
+        <!-- 1. Spettro FFT -->
+        <div id="chart-card-fft" data-chart-id="fft" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Spettro FFT Ad Alta Risoluzione</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="chart-fft-summary" class="text-[11px] font-mono text-slate-400">Picchi modali</span>
+              <label class="flex items-center gap-1 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
+                <span>Scala:</span>
+                <select id="chart-fft-range-select" class="bg-transparent text-amber-300 font-bold focus:outline-none">
+                  <option value="600">40–600 Hz</option>
+                  <option value="1000" selected>40–1.000 Hz</option>
+                  <option value="1500">40–1.500 Hz</option>
+                  <option value="3000">40–3.000 Hz</option>
+                  <option value="6000">40–6.000 Hz</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-1 text-[11px] font-mono text-slate-300 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
+                <span>Picchi:</span>
+                <select id="chart-fft-peaks-count" class="bg-transparent text-cyan-300 font-bold focus:outline-none">
+                  <option value="2">2 Picchi (f0 + f1)</option>
+                  <option value="3">3 Picchi</option>
+                  <option value="5">5 Picchi</option>
+                  <option value="6" selected>6 Picchi</option>
+                  <option value="8">8 Picchi</option>
+                  <option value="12">Tutti (12)</option>
+                </select>
+              </label>
+              <button id="btn-toggle-fft-labels" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-mono text-[11px] font-semibold transition">Etichette: ON</button>
+            </div>
+          </div>
+          <div class="h-[290px] sm:h-[330px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden"><canvas id="canvas-fft"></canvas></div>
+          <div class="pt-1">
+            <button type="button" data-chart-comment="fft" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2"><span>📋 Commento &amp; Valutazione Spettro FFT</span><span id="badge-score-fft" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 font-mono text-[10px] text-amber-200">In attesa</span></span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
+            </button>
+            <div id="panel-comment-fft" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-amber-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200"><div id="content-comment-fft">In attesa di rilievo.</div></div>
+          </div>
+        </div>
+
+        <!-- 2. Oscilloscopio -->
+        <div id="chart-card-wave" data-chart-id="wave" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Oscilloscopio Forma d'Onda</span>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="flex items-center gap-1 text-slate-400"><span>Vert:</span>
+                <select id="osc-scale-v" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1 font-mono text-slate-200">
+                  <option value="auto" selected>Auto</option>
+                  <option value="1">±1.00</option><option value="0.5">±0.50</option><option value="0.25">±0.25</option><option value="0.1">±0.10</option><option value="0.05">±0.05</option><option value="0.02">±0.02</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-1 text-slate-400"><span>Base Tempi:</span>
+                <select id="osc-scale-h" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1 font-mono text-slate-200">
+                  <option value="auto4" selected>Auto (4 cicli f0)</option>
+                  <option value="5">5 ms</option><option value="10">10 ms</option><option value="25">25 ms</option><option value="50">50 ms</option><option value="100">100 ms</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="h-[240px] sm:h-[280px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden"><canvas id="canvas-wave"></canvas></div>
+          <div class="pt-1">
+            <button type="button" data-chart-comment="wave" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2"><span>📋 Commento &amp; Valutazione Forma d'Onda</span><span id="badge-score-wave" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-200">In attesa</span></span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
+            </button>
+            <div id="panel-comment-wave" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-emerald-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200"><div id="content-comment-wave">In attesa di rilievo.</div></div>
+          </div>
+        </div>
+
+        <!-- 3. Curva di Decadimento -->
+        <div id="chart-card-decay" data-chart-id="decay" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">3. Curva di Decadimento Schroeder EDI &amp; ISO T20</span>
+            <span id="chart-decay-summary" class="text-[11px] font-mono text-slate-400">Inviluppo f0, Schroeder EDI &amp; f1</span>
+          </div>
+          <div class="h-[260px] sm:h-[300px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden"><canvas id="canvas-decay"></canvas></div>
+          <div class="pt-1">
+            <button type="button" data-chart-comment="decay" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-orange-500/30 text-orange-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2"><span>📋 Commento &amp; Valutazione Decadimento Schroeder EDI</span><span id="badge-score-decay" class="px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/35 font-mono text-[10px] text-orange-200">In attesa</span></span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
+            </button>
+            <div id="panel-comment-decay" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-orange-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200"><div id="content-comment-decay">In attesa di rilievo.</div></div>
+          </div>
+        </div>
+
+        <!-- 4. Zoom Doppietto -->
+        <div id="chart-card-doublet" data-chart-id="doublet" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-400">4. Zoom Ultra-Fino Doppietto Modale (f0a vs f0b • ±10 Hz)</span>
+            <span id="chart-doublet-summary" class="text-[11px] font-mono text-slate-400">Separazione modi ortogonali</span>
+          </div>
+          <div class="h-[230px] sm:h-[260px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden"><canvas id="canvas-doublet"></canvas></div>
+          <div class="pt-1">
+            <button type="button" data-chart-comment="doublet" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-rose-500/30 text-rose-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2"><span>📋 Commento &amp; Valutazione Doppietto Modale f0a/f0b</span><span id="badge-score-doublet" class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] text-rose-200">In attesa</span></span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
+            </button>
+            <div id="panel-comment-doublet" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-rose-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200"><div id="content-comment-doublet">In attesa di rilievo.</div></div>
+          </div>
+        </div>
+
+        <!-- 5. Sonogramma -->
+        <div id="chart-card-waterfall" data-chart-id="waterfall" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">5. Sonogramma Spettrale nel Tempo</span>
+            <span class="text-[11px] font-mono text-slate-400">Evoluzione armonica</span>
+          </div>
+          <div class="h-[230px] sm:h-[260px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden"><canvas id="canvas-waterfall"></canvas></div>
+          <div class="pt-1">
+            <button type="button" data-chart-comment="waterfall" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-indigo-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2"><span>📋 Commento &amp; Valutazione Sonogramma Evolutivo</span><span id="badge-score-waterfall" class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/35 font-mono text-[10px] text-indigo-200">In attesa</span></span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
+            </button>
+            <div id="panel-comment-waterfall" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-indigo-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200"><div id="content-comment-waterfall">In attesa di rilievo.</div></div>
+          </div>
+        </div>
+
+        <!-- 6. Stabilità & DFT Beat -->
+        <div id="chart-card-stab" data-chart-id="stab" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">6. Stabilità Intonativa (Δ Cents) &amp; Spettro DFT Beat (0.25–12 Hz)</span>
+            <span id="chart-stab-summary" class="text-[11px] font-mono text-slate-400">DFT Beat: -- Hz</span>
+          </div>
+          <div class="h-[380px] sm:h-[420px] w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden"><canvas id="canvas-stab"></canvas></div>
+          <div class="pt-1">
+            <button type="button" data-chart-comment="stab" aria-expanded="true" class="btn-chart-comment w-full px-3.5 py-2 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center justify-between transition">
+              <span class="flex items-center gap-2"><span>📋 Commento &amp; Valutazione Stabilità &amp; Spettro DFT Beat</span><span id="badge-score-stab" class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/35 font-mono text-[10px] text-cyan-200">In attesa</span></span>
+              <span class="comment-arrow font-mono text-[11px]">Nascondi ▲</span>
+            </button>
+            <div id="panel-comment-stab" class="mt-2.5 rounded-2xl bg-slate-950/95 border border-cyan-500/25 p-4 space-y-2.5 text-xs leading-relaxed text-slate-200"><div id="content-comment-stab">In attesa di rilievo.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHIVIO -->
+    <section id="tab-archive" class="tab-panel hidden space-y-5">
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Archivio Campane Tibetane Certificate 2.0</h2>
+            <p class="text-xs text-slate-400">Ogni scheda conserva tutti i parametri, le rilevazioni (Percussione &amp; Sfregamento) e i 6 grafici.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-catalog" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition">Genera Catalogo</button>
+            <button id="btn-export-csv" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Esporta CSV</button>
+            <button id="btn-export-json" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Backup JSON</button>
+            <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs cursor-pointer transition">
+              Importa JSON
+              <input id="input-import-json" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <input id="arch-search" type="text" placeholder="Cerca per nome, nota, Hz o verdetto..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+          <select id="arch-filter-type" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
+            <option value="all">Tutte le tipologie</option>
+            <option value="Jambati">Jambati</option>
+            <option value="Thadobati">Thadobati</option>
+            <option value="Manipuri">Manipuri</option>
+            <option value="Ultabati">Ultabati</option>
+            <option value="Naga / Pedestal">Naga / Pedestal</option>
+            <option value="Lingam">Lingam</option>
+          </select>
+          <select id="arch-sort" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
+            <option value="newest">Ordina: Più recenti</option>
+            <option value="score">Ordina: Voto Combinato decrescente</option>
+            <option value="f0_asc">Ordina: Frequenza f0 crescente</option>
+            <option value="q_desc">Ordina: Fattore Q decrescente</option>
           </select>
         </div>
 
-        <div class="grid-2" style="gap:10px;">
-          <div class="form-group">
-            <label>Nome / Codice Campana</label>
-            <input type="text" id="bowlName" placeholder="Es. Jambati 212 Hz - Cuore">
-          </div>
-          <div class="form-group">
-            <label>Diametro (cm) / Peso (g)</label>
-            <div style="display:flex; gap:6px;">
-              <input type="number" id="bowlDiameter" placeholder="cm" step="0.5">
-              <input type="number" id="bowlWeight" placeholder="g" step="10">
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Tipologia / Lega</label>
-            <select id="bowlType">
-              <option value="Antica 7 Metalli">Antica / Forgiata 7 Metalli</option>
-              <option value="Jambati">Jambati</option>
-              <option value="Thadobati">Thadobati</option>
-              <option value="Ultabati">Ultabati</option>
-              <option value="Mani / Lingam">Mani / Lingam</option>
-              <option value="Full Moon">Full Moon</option>
-              <option value="Cristallo">Quarzo / Cristallo</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Battente Utilizzato</label>
-            <input type="text" id="malletType" placeholder="Es. Feltro morbido medio / Legno">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Note &amp; Commenti Personali sull'Ascolto</label>
-          <textarea id="bowlNotes" rows="2" placeholder="Impressioni timbriche, calore, stabilità del battimento, utilizzo in sessione..."></textarea>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
-          <button id="btnSaveBowl" class="btn btn-success" disabled>Salva Misura in Archivio</button>
-          <button id="btnDemoData" class="btn btn-cyan">Simula Campana Test (212 Hz)</button>
+        <div id="archive-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="col-span-full text-center py-8 text-xs text-slate-500">Nessuna campana salvata in archivio.</div>
         </div>
       </div>
+    </section>
 
-      <!-- KPI Risultati Principali -->
-      <div class="card">
-        <div class="card-header">
+    <!-- TAB 4: CONFRONTO -->
+    <section id="tab-compare" class="tab-panel hidden space-y-5">
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="card-title">Parametri Acustici Estratti</div>
-            <div class="card-sub">Analisi spettrale ad alta risoluzione &amp; decadimento Schroeder EDI</div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Confronto A vs B — Radar, Sovrapposizione Spettrale &amp; Binaurale</h2>
+            <p class="text-xs text-slate-400">Confronta due campane sul Radar a 6 assi, sovrapponi lo spettro FFT e ascolta il battimento.</p>
           </div>
-          <span id="detectedNoteBadge" class="brand-badge">Nota: --</span>
+          <button id="btn-play-binaural" type="button" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-lg shadow-violet-600/20 transition">♪ Ascolta Coppia Binaurale (5s)</button>
         </div>
 
-        <div class="grid-3" style="gap:10px;">
-          <div class="kpi-box">
-            <div class="kpi-label">Fondamentale f₀</div>
-            <div class="kpi-value" id="kpiF0">-- Hz</div>
-            <div class="kpi-note" id="kpiF0Diff">Deviazione 432/440: --</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="space-y-1"><label for="cmp-select-a" class="font-bold text-amber-400">Campana A (Ambra)</label><select id="cmp-select-a" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"></select></div>
+          <div class="space-y-1"><label for="cmp-select-b" class="font-bold text-cyan-400">Campana B (Ciano)</label><select id="cmp-select-b" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"></select></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-5 h-[290px] bg-slate-950 rounded-2xl border border-slate-800 p-2"><canvas id="canvas-radar"></canvas></div>
+          <div class="lg:col-span-7 h-[290px] bg-slate-950 rounded-2xl border border-slate-800 p-2"><canvas id="canvas-overlay-fft"></canvas></div>
+        </div>
+
+        <div id="cmp-details-box" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+          <div class="text-slate-400">Salva almeno 2 campane in archivio per attivare il confronto dettagliato.</div>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-white">Compositore Set, Matrice Plomp-Levelt &amp; Sequenziatore</h3>
+            <p class="text-xs text-slate-400">Analizza battimenti binaurali, intervalli armonici e rugosità critica (14–36 Hz).</p>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Doppietto Modale (f₀a / f₀b)</div>
-            <div class="kpi-value" id="kpiDoublet">-- / --</div>
-            <div class="kpi-note" id="kpiBeatFreq">Battimento Δf: -- Hz</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Sustain RT60 (EDI)</div>
-            <div class="kpi-value" id="kpiRT60">-- s</div>
-            <div class="kpi-note" id="kpiT30">T20/T30 estrapolato</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Fattore di Merito Q</div>
-            <div class="kpi-value" id="kpiQ">--</div>
-            <div class="kpi-note">Q = π · f₀ · RT60 / 6.91</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">1° Armonico (Rim / Over)</div>
-            <div class="kpi-value" id="kpiF1">-- Hz</div>
-            <div class="kpi-note" id="kpiRatio1">Rapporto f₁/f₀: --</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Centroide Spettrale</div>
-            <div class="kpi-value" id="kpiCentroid">-- Hz</div>
-            <div class="kpi-note" id="kpiWarmth">Indice Calore: --</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-play-set-seq" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">▶ Sequenza Terapeutica</button>
+            <button id="btn-play-set-chord" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">♪ Accordo Set (5s)</button>
           </div>
         </div>
+
+        <div id="set-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+        <div id="set-analysis-output" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 leading-relaxed">
+          Seleziona almeno 2 campane per analizzare la matrice di consonanza e rugosità del set.
+        </div>
       </div>
+    </section>
+
+    <!-- TAB 5: GUIDA PARAMETRI -->
+    <section id="tab-guide" class="tab-panel hidden space-y-5">
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5 text-xs sm:text-sm leading-relaxed text-slate-200">
+        <div class="border-b border-slate-800 pb-4">
+          <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">Manuale Scientifico &amp; Organologico 2.0</span>
+          <h2 class="text-xl font-extrabold text-white mt-1">Guida ai Parametri Acustici &amp; Calibrazione Metrologica</h2>
+          <p class="text-xs text-slate-400 mt-1">Ideazione e sviluppo: <strong class="text-slate-200">Roberto Grasso</strong></p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+            <h3 class="font-bold text-emerald-400">1. Sustain Selettivo — Schroeder EDI &amp; Q</h3>
+            <p class="text-xs text-slate-300">Integra l’energia residua inversa sull’inviluppo superiore di <strong>f0</strong> nella regione <span class="font-mono">-3 dB → -18 dB</span>, ricavando <strong>Teff</strong> e il <strong>Fattore di Qualità Modale Q = 0.681 · f0 · Teff</strong>.</p>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+            <h3 class="font-bold text-cyan-400">2. Stabilità ad Alta Precisione &amp; Doppietto f0a / f0b</h3>
+            <p class="text-xs text-slate-300">Valuta la deriva intonativa <strong>σ (cents)</strong>, la linearità di discesa <strong>R²</strong> e la regolarità del battimento DFT (<span class="font-mono">0.55–2.10 Hz</span>).</p>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+            <h3 class="font-bold text-indigo-400">3. Armonici &amp; Mappa Intervallare Organologica</h3>
+            <p class="text-xs text-slate-300">Verifica la vicinanza ai rapporti nobili: <strong>2.00×</strong> (Ottava), <strong>2.78×</strong> (Quinta composta himalayana) e <strong>5.25×</strong> (Doppia Ottava + Terza maggiore).</p>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+            <h3 class="font-bold text-orange-400">4. Profondità del Suono</h3>
+            <p class="text-xs text-slate-300">Combina la <strong>Dominanza Energetica di f0</strong> sui parziali superiori (dB), il <strong>Centroide Spettrale</strong> e la persistenza del bordone grave.</p>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-3xl bg-gradient-to-br from-amber-500/15 via-slate-900/95 to-orange-500/10 border border-amber-500/45 p-5 sm:p-7 shadow-2xl space-y-3">
+          <div class="flex items-center gap-2 text-amber-400"><span class="text-base">✦</span><span class="text-xs font-mono font-bold uppercase tracking-widest">Dedica &amp; Riconoscenza</span></div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Dedicato al Maestro Thonla Sonam</h3>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Questo laboratorio acustico è dedicato con profonda stima e gratitudine al <strong class="text-amber-300">Maestro Thonla Sonam</strong>, per il suo insegnamento, animato da profonda compassione e da una sincera attenzione verso il benessere dell'essere umano affinché il suono possa diventare non soltanto espressione di armonia, ma anche veicolo di consapevolezza, pace interiore e connessione profonda con sé stessi e con gli altri.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl" aria-label="Navigazione schede">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1.5">
+      <button type="button" data-tab="tab-measure" aria-selected="true" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-bold text-center truncate">1. Misura</button>
+      <button type="button" data-tab="tab-charts" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">2. Grafici</button>
+      <button type="button" data-tab="tab-archive" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">3. Archivio</button>
+      <button type="button" data-tab="tab-compare" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">4. Confronto</button>
+      <button type="button" data-tab="tab-guide" aria-selected="false" class="nav-tab-btn py-2.5 px-1.5 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 text-[11px] sm:text-xs font-semibold text-center truncate">5. Guida</button>
     </div>
+  </nav>
 
-    <!-- Box Valutazione Automatica & Commento Tecnico -->
-    <div id="evaluationContainer" class="verdict-box" style="display:none;">
-      <div class="verdict-header">
-        <div>
-          <strong style="font-size:1.05rem; color:var(--accent-gold);">Valutazione Acustica &amp; Diagnosi Qualitativa</strong>
-          <div id="evalSummaryText" style="font-size:0.88rem; color:var(--text-primary); margin-top:4px;"></div>
-        </div>
-        <div class="score-pill" id="evalTotalScore">Punteggio: -- / 100</div>
-      </div>
-      <div class="eval-grid" id="evalCardsGrid"></div>
-    </div>
-
-    <!-- Anteprima Spettro Live / Catturato -->
-    <div class="card" style="margin-top:18px;">
-      <div class="card-header">
-        <div class="card-title">Spettro Armonico &amp; Picchi Rilevati (0 – 2500 Hz)</div>
-        <div class="card-sub">Verde: Fondamentale f₀ | Oro: Armonici strutturali | Ciano: Battimento</div>
-      </div>
-      <canvas id="canvasMainSpectrum"></canvas>
-    </div>
-  </section>
-
-  <!-- SCHEDA 2: I 6 GRAFICI DI ANALISI APPROFONDITA -->
-  <section id="tab-charts" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">1. Forma d'Onda &amp; Inviluppo Temporale</div>
-          <div class="card-sub">Ampiezza istantanea e inviluppo RMS</div>
-        </div>
-        <canvas id="chartWaveform"></canvas>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">2. Curva di Decadimento Schroeder (EDI)</div>
-          <div class="card-sub">Integrazione energetica inversa in dB per calcolo RT60</div>
-        </div>
-        <canvas id="chartSchroeder"></canvas>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">3. Zoom Doppietto Modale (f₀ ± 12 Hz)</div>
-          <div class="card-sub">Risoluzione 0.05 Hz (Zero-Padded DFT) per splitting ovalizzazione</div>
-        </div>
-        <canvas id="chartDoublet"></canvas>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">4. Spettro dei Battimenti (0.25 – 12 Hz)</div>
-          <div class="card-sub">Frequenza di modulazione di ampiezza (effetto binaurale acustico)</div>
-        </div>
-        <canvas id="chartBeats"></canvas>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">5. Profilo Armonico &amp; Rapporti Modali</div>
-          <div class="card-sub">Distribuzione energetica tra fondamentale e armonici superiori</div>
-        </div>
-        <canvas id="chartHarmonics"></canvas>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">6. Decadimento Differenziale Fondamentale vs Armonici</div>
-          <div class="card-sub">Confronto persistenza tra f₀ (bassi) e f₁/f₂ (acuti)</div>
-        </div>
-        <canvas id="chartBandDecay"></canvas>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCHEDA 3: ARCHIVIO PERSISTENTE & ESPORTAZIONE -->
-  <section id="tab-archive" class="tab-panel">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Collezione Campane Analizzate (IndexedDB Locale)</div>
-          <div class="card-sub">I dati restano salvati nel browser; esporta sempre un backup JSON/CSV</div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="btnExportCSV" class="btn">Esporta CSV (Excel)</button>
-          <button id="btnExportJSON" class="btn">Backup JSON</button>
-          <label class="btn" style="cursor:pointer;">
-            Ripristina JSON
-            <input type="file" id="importJsonInput" accept=".json" style="display:none;">
-          </label>
-          <button id="btnPrintCatalog" class="btn btn-primary">Stampa / PDF Catalogo</button>
-        </div>
-      </div>
-
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Campana</th>
-              <th>Tipologia</th>
-              <th>f₀ (Hz)</th>
-              <th>Doppietto / Δf</th>
-              <th>RT60 (s)</th>
-              <th>Fattore Q</th>
-              <th>Score</th>
-              <th>Valutazione Sintetica</th>
-              <th class="no-print">Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="archiveTableBody">
-            <tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Nessuna campana salvata in archivio.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCHEDA 4: CONFRONTO MULTI-CAMPANA (RADAR A 6 ASSI) -->
-  <section id="tab-compare" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Seleziona fino a 4 Campane da Confrontare</div>
-          <div class="card-sub">Utile per verificare l'abbinamento armonico o binaurale nel tuo set</div>
-        </div>
-        <div id="compareCheckboxes" style="display:flex; flex-direction:column; gap:8px; max-height:340px; overflow-y:auto;"></div>
-        <div id="pairingAnalysisBox" class="verdict-box" style="margin-top:14px; display:none;">
-          <strong style="color:var(--accent-cyan);">Analisi Abbinamento &amp; Intervalli tra le Campane Selezionate:</strong>
-          <div id="pairingDetails" style="font-size:0.86rem; margin-top:6px;"></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Profilo Radar Comparativo (6 Dimensioni Acustiche)</div>
-          <div class="card-sub">Sustain, Purezza Q, Calore Timbrico, Ricchezza Armonica, Stabilità Battimento, Bilanciamento</div>
-        </div>
-        <canvas id="chartRadar" style="height:380px;"></canvas>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCHEDA 5: GUIDA METODOLOGICA & INTERPRETAZIONE PARAMETRI -->
-  <section id="tab-guide" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header"><div class="card-title">Protocollo di Misura Ripetibile</div></div>
-        <ul style="padding-left:18px; color:var(--text-secondary); font-size:0.9rem; display:flex; flex-direction:column; gap:8px;">
-          <li><strong>Distanza microfono:</strong> Posiziona il microfono a 30–40 cm dal bordo superiore della campana, leggermente inclinato (30°) per evitare saturazione da spostamento d'aria.</li>
-          <li><strong>Ambiente silenzioso:</strong> Riduci il rumore di fondo sotto i 35–40 dBA affinché la curva di Schroeder (EDI) possa calcolare il decadimento su almeno 25–30 dB reali.</li>
-          <li><strong>Singolo colpo netto:</strong> Esegui un colpo deciso ma non violento al terzo superiore della parete esterna e lascia vibrare senza toccare la campana per 12 secondi.</li>
-          <li><strong>Doppietto modale (f₀a / f₀b):</strong> Ogni campana forgiata a mano presenta una lieve asimmetria geometrica che sdoppia la fondamentale in due frequenze vicinissime (es. 211.4 Hz e 212.6 Hz). La loro differenza Δf = 1.2 Hz genera il tipico battimento pulsante.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title">Scala di Valutazione Acustica</div></div>
-        <table>
-          <thead><tr><th>Parametro</th><th>Eccellente</th><th>Buono / Nella Norma</th><th>Critico / Limitato</th></tr></thead>
-          <tbody>
-            <tr><td><strong>Sustain RT60</strong></td><td>&gt; 35 s (grandi) / &gt; 18 s (medie)</td><td>15 – 35 s</td><td>&lt; 10 s (smorzata)</td></tr>
-            <tr><td><strong>Fattore di Merito Q</strong></td><td>&gt; 3500 (lega molto elastica)</td><td>1800 – 3500</td><td>&lt; 1200 (alta dissipazione)</td></tr>
-            <tr><td><strong>Battimento Δf</strong></td><td>0.5 – 3.5 Hz (pulsazione ipnotica)</td><td>0.1 – 0.5 Hz o 3.5 – 6 Hz</td><td>&gt; 7 Hz (tremolo agitato)</td></tr>
-            <tr><td><strong>Rapporto f₁ / f₀</strong></td><td>2.65 – 2.85 (serie classica)</td><td>2.40 – 3.00</td><td>Dissonanze irregolari</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- Caricamento ordinato dei moduli JavaScript (compatibile anche in locale senza server) -->
-<script src="state.js"></script>
-<script src="dsp.js"></script>
-<script src="charts.js"></script>
-<script src="db.js"></script>
-<script src="app.js"></script>
+  <!-- PARTE 2: ENGINE JAVASCRIPT ESTERNO -->
+  <script src="app.js"></script>
 </body>
 </html>
