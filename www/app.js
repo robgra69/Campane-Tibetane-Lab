@@ -1695,7 +1695,7 @@ function buildStructuredProfessionalJudgment(res, comb) {
   return {
     tierLabel,
     profileTag: `${comb.vocation} • ${sb.register}`,
-    execMeta: `Voto ${score}/100 • Rigore ${sb.strict.toFixed(2)}×`,
+    execMeta: `Voto ${score}/100 • Rigore ${(Number(appSettings.sustainStrictness) || 1.30).toFixed(2)}×`,
     executiveHtml: `<p>${execPara1}</p><p>${execPara2}</p><p>${execPara3}</p>`,
     executivePlain: `${execPara1.replace(/<[^>]+>/g, '')} ${execPara2.replace(/<[^>]+>/g, '')} ${execPara3.replace(/<[^>]+>/g, '')}`,
     timbre: `<p>• <strong>Intonazione:</strong> ${res.f0Hz.toFixed(2)} Hz — <strong>${note0.full}</strong> (${appSettings.mallet}, ${appSettings.distance}).</p><p>• <strong>Profondità (${res.depthScore}/100):</strong> Centroide ${res.centroidRatio.toFixed(2)}× f0, Dom. f0 ${res.f0DominanceDb.toFixed(1)} dB.</p>`,
