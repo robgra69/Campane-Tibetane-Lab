@@ -1,3 +1,9 @@
+/* ==========================================================================
+   Campane Tibetane Acoustic Lab Pro 2.0 — app.js
+   Ideazione: Roberto Grasso
+   Allineato 100% a index.html
+   ========================================================================== */
+
 'use strict';
 
 // ==================== COSTANTI & CONFIGURAZIONE ====================
@@ -78,6 +84,8 @@ let optimalWaveSnapshot = null;
 let optimalWaveScore = -Infinity;
 let selectedFftPeakFreq = null;
 let renderedFftPeakPoints = [];
+let oscSmoothedF0 = 200;
+let oscSmoothedPeak = 0.05;
 
 let currentMeasurement = {
   percussion: null,
@@ -359,13 +367,8 @@ function bindAllUIEvents() {
     document.getElementById('catalog-modal')?.classList.add('hidden');
   });
   document.getElementById('btn-catalog-download')?.addEventListener('click', downloadCatalogHtmlFile);
-  document.getElementById('btn-catalog-print')?.addEventListener('click', () => {
-    const iframe = document.getElementById('catalog-iframe');
-    if (iframe && iframe.contentWindow) {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    }
-  });
+  document.getElementById('btn-catalog-print')?.addEventListener('click', triggerPrintCatalog);
+  document.getElementById('btn-print-archive-pdf')?.addEventListener('click', triggerPrintCatalog);
   document.getElementById('btn-export-csv')?.addEventListener('click', exportArchiveCSV);
   document.getElementById('btn-export-json')?.addEventListener('click', exportArchiveJSON);
   document.getElementById('input-import-json')?.addEventListener('change', importArchiveJSON);
@@ -565,6 +568,8 @@ async function startAcquisition(useSimulator = false, presetKey = 'jambati174') 
     liveSustainHistory = [];
     optimalWaveSnapshot = null;
     optimalWaveScore = -Infinity;
+    oscSmoothedF0 = presetKey && SIM_PRESETS[presetKey] ? SIM_PRESETS[presetKey].f0 : 200;
+    oscSmoothedPeak = 0.05;
 
     document.getElementById('acquisition-confirmed-banner')?.classList.add('hidden');
     updateAcquisitionStatusUI(true);
@@ -1871,17 +1876,19 @@ function renderChartsTabLive(timeDomain, sampleRate, liveData) {
     const targetMs = hMode === 'auto4' ? clamp((4 / Math.max(35, f0Hint)) * 1000, 4, 110) : Number(hMode);
     const samplesToShow = Math.min(timeDomain.length - 64, Math.max(48, Math.round((targetMs / 1000) * sampleRate)));
 
-    const { wave, startIdx, peak } = extractStabilizedWaveform(timeDomain, sampleRate, f0Hint, samplesToShow);
+    const { wave, startIdx, subSampleOffset, peak } = extractStabilizedWaveform(timeDomain, sampleRate, f0Hint, samplesToShow);
     const vMode = document.getElementById('osc-scale-v')?.value || 'auto';
-    const maxAmp = vMode === 'auto' ? peak * 1.18 : Number(vMode);
+    const maxAmp = vMode === 'auto' ? Math.max(0.005, peak * 1.20) : Number(vMode);
 
-    ctx.strokeStyle = '#10b981';
+    ctx.strokeStyle = '#34d399';
     ctx.lineWidth = 2.1;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.beginPath();
     for (let i = 0; i < samplesToShow; i++) {
+      const sampleVal = sampleWaveInterpolated(wave, startIdx + subSampleOffset + i);
       const x = padL + (i / (samplesToShow - 1)) * plotW;
-      const y = midY - clamp(wave[startIdx + i] / maxAmp, -1, 1) * (plotH * 0.45);
+      const y = midY - clamp(sampleVal / maxAmp, -1, 1) * (plotH * 0.45);
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
@@ -1889,7 +1896,7 @@ function renderChartsTabLive(timeDomain, sampleRate, liveData) {
     ctx.fillStyle = '#22d3ee';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(`● LIVE • ${targetMs.toFixed(1)} ms • Sync Fase`, padL + plotW - 4, h - 7);
+    ctx.fillText(`● LIVE • ${targetMs.toFixed(1)} ms • Sub-sample Sync`, padL + plotW - 4, h - 7);
   }
 
   const decaySetup = setupHiDpiCanvas(document.getElementById('canvas-decay'));
@@ -2017,13 +2024,43 @@ function drawFftSpectrumChart() {
   }
 }
 
-// ==================== OSCILLOSCOPIO STABILIZZATO (FILTRO + TRIGGER ISTERESI) ====================
-function extractStabilizedWaveform(rawWave, sampleRate, f0HintHz, samplesToShow) {
-  const len = rawWave.length;
-  if (len < samplesToShow + 32) return { wave: rawWave, startIdx: 0, peak: 0.01 };
+// ==================== OSCILLOSCOPIO STABILIZZATO (SUB-CAMPIONE + ISTERESI) ====================
+function smoothOscillatorTracking(rawF0, rawPeak) {
+  const validF0 = (typeof rawF0 === 'number' && Number.isFinite(rawF0) && rawF0 >= 40 && rawF0 <= 2500)
+    ? rawF0
+    : oscSmoothedF0;
 
-  const f0 = Math.max(45, f0HintHz || 200);
-  const halfWin = clamp(Math.round(sampleRate / (f0 * 28)), 2, 14);
+  const f0Alpha = Math.abs(validF0 - oscSmoothedF0) / Math.max(1, oscSmoothedF0) > 0.35 ? 0.12 : 0.28;
+  oscSmoothedF0 = oscSmoothedF0 * (1 - f0Alpha) + validF0 * f0Alpha;
+
+  if (typeof rawPeak === 'number' && Number.isFinite(rawPeak)) {
+    const safePeak = Math.max(0.004, rawPeak);
+    const pkAlpha = safePeak > oscSmoothedPeak ? 0.35 : 0.08;
+    oscSmoothedPeak = Math.max(0.004, oscSmoothedPeak * (1 - pkAlpha) + safePeak * pkAlpha);
+  }
+
+  return {
+    lockedF0: oscSmoothedF0,
+    lockedPeak: oscSmoothedPeak,
+    peak: oscSmoothedPeak
+  };
+}
+
+function extractStabilizedWaveform(rawWave, sampleRate, f0HintHz, samplesToShow) {
+  const len = rawWave ? rawWave.length : 0;
+  if (!rawWave || len < samplesToShow + 64) {
+    return {
+      wave: rawWave || new Float32Array(0),
+      startIdx: 0,
+      subSampleOffset: 0,
+      peak: 0.02,
+      lockedPeak: 0.02
+    };
+  }
+
+  const { lockedF0 } = smoothOscillatorTracking(f0HintHz, null);
+
+  const halfWin = clamp(Math.round(sampleRate / (lockedF0 * 32)), 2, 12);
   const smooth = new Float32Array(len);
   let runSum = 0;
   const fullWin = halfWin * 2 + 1;
@@ -2036,30 +2073,43 @@ function extractStabilizedWaveform(rawWave, sampleRate, f0HintHz, samplesToShow)
     smooth[i] = runSum / fullWin;
   }
 
-  const searchLimit = Math.max(64, len - samplesToShow - 16);
-  let peak = 0.005;
+  const searchLimit = Math.max(64, len - samplesToShow - 24);
+  let framePeak = 0.004;
   for (let i = 0; i < searchLimit; i++) {
     const a = Math.abs(smooth[i]);
-    if (a > peak) peak = a;
+    if (a > framePeak) framePeak = a;
   }
+  const { peak } = smoothOscillatorTracking(lockedF0, framePeak);
 
-  const armThreshold = -peak * 0.25;
+  const armThreshold = -peak * 0.28;
+  const minSlopeLookahead = Math.max(2, Math.round(sampleRate / (lockedF0 * 10)));
   let armed = false;
   let triggerIdx = 0;
+  let subSampleOffset = 0;
 
-  for (let i = 1; i < searchLimit; i++) {
+  for (let i = 2; i < searchLimit; i++) {
     if (!armed && smooth[i] <= armThreshold) {
       armed = true;
     } else if (armed && smooth[i - 1] <= 0 && smooth[i] > 0) {
-      const lookAhead = Math.min(len - 1, i + Math.max(2, Math.round(sampleRate / (f0 * 12))));
-      if (smooth[lookAhead] > peak * 0.20) {
+      const lookIdx = Math.min(len - 1, i + minSlopeLookahead);
+      if (smooth[lookIdx] > peak * 0.22) {
         triggerIdx = i;
+        const dy = smooth[i] - smooth[i - 1];
+        subSampleOffset = Math.abs(dy) > 1e-9 ? clamp(-smooth[i - 1] / dy, 0, 1) : 0;
         break;
       }
     }
   }
 
-  return { wave: smooth, startIdx: triggerIdx, peak };
+  return { wave: smooth, startIdx: triggerIdx, subSampleOffset, peak, lockedPeak: peak };
+}
+
+function sampleWaveInterpolated(wave, idxFloat) {
+  if (!wave || wave.length === 0) return 0;
+  if (wave.length === 1) return wave[0];
+  const i0 = Math.max(0, Math.min(wave.length - 2, Math.floor(idxFloat)));
+  const frac = idxFloat - i0;
+  return wave[i0] * (1 - frac) + wave[i0 + 1] * frac;
 }
 
 function drawOscilloscopeChart() {
@@ -2072,7 +2122,7 @@ function drawOscilloscopeChart() {
   const bundle = getActiveChartBundle();
   const rawWave = bundle ? bundle.wave : null;
   const res = bundle ? bundle.result : null;
-  const padL = 48, padR = 16, padT = 18, padB = 24;
+  const padL = 50, padR = 16, padT = 20, padB = 26;
   const plotW = Math.max(40, w - padL - padR);
   const plotH = Math.max(40, h - padT - padB);
   const midY = padT + plotH / 2;
@@ -2081,32 +2131,30 @@ function drawOscilloscopeChart() {
   ctx.lineWidth = 1;
   [0.25, 0.5, 0.75].forEach(frac => {
     const y = padT + frac * plotH;
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(padL + plotW, y);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
   });
+  for (let d = 1; d < 8; d++) {
+    const x = padL + (d / 8) * plotW;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+  }
 
-  ctx.strokeStyle = '#475569';
-  ctx.beginPath();
-  ctx.moveTo(padL, midY);
-  ctx.lineTo(padL + plotW, midY);
-  ctx.stroke();
+  ctx.strokeStyle = '#64748b';
+  ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
 
   if (!rawWave || rawWave.length < 32) return;
 
   const sr = (res && res.sampleRate) ? res.sampleRate : 48000;
-  const f0Hint = (res && res.f0Hz) ? res.f0Hz : 200;
+  const f0Hint = (res && res.f0Hz) ? res.f0Hz : oscSmoothedF0;
   const hMode = document.getElementById('osc-scale-h')?.value || 'auto4';
   const targetMs = hMode === 'auto4'
     ? clamp((4 / Math.max(35, f0Hint)) * 1000, 4, 110)
     : Number(hMode);
   const samplesToShow = Math.min(rawWave.length - 64, Math.max(48, Math.round((targetMs / 1000) * sr)));
 
-  const { wave, startIdx, peak } = extractStabilizedWaveform(rawWave, sr, f0Hint, samplesToShow);
+  const { wave, startIdx, subSampleOffset, peak } = extractStabilizedWaveform(rawWave, sr, f0Hint, samplesToShow);
 
   const vMode = document.getElementById('osc-scale-v')?.value || 'auto';
-  const maxAmp = vMode === 'auto' ? peak * 1.18 : Number(vMode);
+  const maxAmp = vMode === 'auto' ? Math.max(0.005, peak * 1.20) : Number(vMode);
 
   ctx.fillStyle = '#64748b';
   ctx.font = '9px monospace';
@@ -2115,32 +2163,45 @@ function drawOscilloscopeChart() {
   ctx.fillText('0.00', padL - 6, midY + 3);
   ctx.fillText(`-${maxAmp.toFixed(2)}`, padL - 6, padT + plotH - 2);
 
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.16)';
+  ctx.setLineDash([3, 3]);
+  [0.5, -0.5].forEach(lvl => {
+    const y = midY - lvl * (plotH * 0.45);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
   ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
   ctx.beginPath();
   ctx.moveTo(padL, midY);
   for (let i = 0; i < samplesToShow; i++) {
+    const sampleVal = sampleWaveInterpolated(wave, startIdx + subSampleOffset + i);
     const x = padL + (i / (samplesToShow - 1)) * plotW;
-    const y = midY - clamp(wave[startIdx + i] / maxAmp, -1, 1) * (plotH * 0.45);
+    const y = midY - clamp(sampleVal / maxAmp, -1, 1) * (plotH * 0.45);
     ctx.lineTo(x, y);
   }
   ctx.lineTo(padL + plotW, midY);
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = '#10b981';
-  ctx.lineWidth = 2.1;
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 2.2;
   ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
   ctx.beginPath();
   for (let i = 0; i < samplesToShow; i++) {
+    const sampleVal = sampleWaveInterpolated(wave, startIdx + subSampleOffset + i);
     const x = padL + (i / (samplesToShow - 1)) * plotW;
-    const y = midY - clamp(wave[startIdx + i] / maxAmp, -1, 1) * (plotH * 0.45);
+    const y = midY - clamp(sampleVal / maxAmp, -1, 1) * (plotH * 0.45);
     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   }
   ctx.stroke();
 
+  const msPerDiv = targetMs / 8;
   ctx.fillStyle = '#94a3b8';
+  ctx.font = '9.5px monospace';
   ctx.textAlign = 'right';
-  ctx.fillText(`Finestra: ${targetMs.toFixed(1)} ms • Sync Fase`, padL + plotW - 4, h - 7);
+  ctx.fillText(`Finestra: ${targetMs.toFixed(1)} ms (${msPerDiv.toFixed(1)} ms/div) • Sub-sample Sync`, padL + plotW - 4, h - 7);
 }
 
 // ==================== GRAFICI LIVE IN TEMPO REALE (SCHEDA 1) ====================
@@ -2227,16 +2288,18 @@ function drawLiveRealtimeCharts(timeDomain, sampleRate, liveData) {
     const targetMs = Number(document.getElementById('live-osc-speed')?.value || 12);
     const zoomVal = document.getElementById('live-osc-zoom')?.value || 'auto';
     const samplesToShow = Math.min(timeDomain.length - 64, Math.max(48, Math.round((targetMs / 1000) * sampleRate)));
-    const { wave, startIdx, peak } = extractStabilizedWaveform(timeDomain, sampleRate, liveData.dominantHz, samplesToShow);
-    const maxAmp = zoomVal === 'auto' ? Math.max(0.015, peak * 1.15) : Number(zoomVal);
+    const { wave, startIdx, subSampleOffset, peak } = extractStabilizedWaveform(timeDomain, sampleRate, liveData.dominantHz, samplesToShow);
+    const maxAmp = zoomVal === 'auto' ? Math.max(0.015, peak * 1.20) : Number(zoomVal);
 
-    ctx.strokeStyle = '#10b981';
-    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2.0;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.beginPath();
     for (let i = 0; i < samplesToShow; i++) {
+      const sampleVal = sampleWaveInterpolated(wave, startIdx + subSampleOffset + i);
       const x = padL + (i / (samplesToShow - 1)) * plotW;
-      const y = midY - clamp(wave[startIdx + i] / maxAmp, -1, 1) * (plotH * 0.46);
+      const y = midY - clamp(sampleVal / maxAmp, -1, 1) * (plotH * 0.46);
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
@@ -2408,6 +2471,45 @@ function drawWaterfallChart() {
   }
 }
 
+function stabilizeCentsSeries(centsSeries, options = {}) {
+  const windowSize = Math.max(1, options.windowSize || 5);
+  const emaAlpha = clamp(options.emaAlpha ?? 0.25, 0.05, 1);
+  const maxStepCents = options.maxStepCents ?? 25;
+
+  if (!Array.isArray(centsSeries) || centsSeries.length === 0) return [];
+  const validVals = centsSeries.filter(v => typeof v === 'number' && Number.isFinite(v));
+  if (validVals.length === 0) return centsSeries.map(() => 0);
+
+  const halfW = Math.floor(windowSize / 2);
+  const medianFiltered = centsSeries.map((val, idx) => {
+    if (typeof val !== 'number' || !Number.isFinite(val)) return null;
+    const slice = [];
+    for (let j = Math.max(0, idx - halfW); j <= Math.min(centsSeries.length - 1, idx + halfW); j++) {
+      const candidate = centsSeries[j];
+      if (typeof candidate === 'number' && Number.isFinite(candidate)) slice.push(candidate);
+    }
+    if (slice.length === 0) return val;
+    slice.sort((a, b) => a - b);
+    const mid = Math.floor(slice.length / 2);
+    return slice.length % 2 !== 0 ? slice[mid] : (slice[mid - 1] + slice[mid]) / 2;
+  });
+
+  let prev = medianFiltered.find(v => v !== null) ?? 0;
+  const stabilized = [];
+  for (let i = 0; i < medianFiltered.length; i++) {
+    const raw = medianFiltered[i];
+    if (raw === null) {
+      stabilized.push(prev);
+      continue;
+    }
+    const delta = clamp(raw - prev, -maxStepCents, maxStepCents);
+    const nextVal = prev * (1 - emaAlpha) + (prev + delta) * emaAlpha;
+    stabilized.push(nextVal);
+    prev = nextVal;
+  }
+  return stabilized;
+}
+
 function drawStabilityAndDftBeatCharts() {
   const setup = setupHiDpiCanvas(document.getElementById('canvas-stab'));
   if (!setup) return;
@@ -2418,13 +2520,33 @@ function drawStabilityAndDftBeatCharts() {
   const res = bundle ? bundle.result : null;
   if (!res || !res.centsSeries || res.centsSeries.length < 2) return;
 
+  const smoothCents = stabilizeCentsSeries(res.centsSeries, { windowSize: 5, emaAlpha: 0.25, maxStepCents: 20 });
   const padL = 44, padR = 16, topH = h * 0.45, botTop = h * 0.54, botH = h * 0.36, plotW = Math.max(40, w - padL - padR);
   const midY = 16 + topH / 2;
 
-  ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
-  ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.9; ctx.beginPath();
-  res.centsSeries.forEach((c, idx) => {
-    const x = padL + (idx / (res.centsSeries.length - 1)) * plotW;
+  ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+  ctx.lineWidth = 1;
+  [0.25, 0.75].forEach(frac => {
+    const y = 16 + topH * frac;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+  });
+
+  ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '8.5px monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('+12c', padL - 5, 22);
+  ctx.fillText('0c', padL - 5, midY + 3);
+  ctx.fillText('-12c', padL - 5, 16 + topH - 2);
+
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = 2.0;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  smoothCents.forEach((c, idx) => {
+    const x = padL + (idx / (smoothCents.length - 1)) * plotW;
     const y = midY - clamp(c / 12, -1, 1) * (topH * 0.44);
     idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   });
@@ -2432,7 +2554,10 @@ function drawStabilityAndDftBeatCharts() {
 
   if (res.dftSpectrum && res.dftSpectrum.length > 0) {
     const maxMag = Math.max(0.5, ...res.dftSpectrum.map(d => d.mag));
-    ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.0; ctx.beginPath();
+    ctx.strokeStyle = '#a855f7';
+    ctx.lineWidth = 2.0;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
     res.dftSpectrum.forEach((d, idx) => {
       const x = padL + ((d.freq - 0.25) / 11.75) * plotW;
       const y = botTop + botH - (d.mag / maxMag) * (botH - 12);
@@ -2851,60 +2976,148 @@ window.playArchivedBellTone = async function(id) {
 };
 
 // ==================== EXPORT CSV / JSON / CATALOGO ====================
-function buildCatalogDocumentHTML() {
+function buildCatalogDocumentHTML(options = {}) {
+  const includeCharts = options.includeCharts !== false;
   const dateStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
   const sorted = [...archiveItems].sort((a, b) => a.f0Hz - b.f0Hz);
 
   const cardsHtml = sorted.map((b, idx) => {
-    const imgs = (b.chartImages && (b.chartImages.percussion || b.chartImages.rubbing)) || {};
-    const imgGrid = Object.keys(imgs).length > 0
-      ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;">
-          ${Object.entries(imgs).map(([k, url]) => `<div style="border:1px solid #cbd5e1;border-radius:8px;padding:4px;background:#0f172a;"><div style="font-size:9px;color:#fbbf24;font-family:monospace;margin-bottom:2px;">${k.toUpperCase()}</div><img src="${url}" style="width:100%;height:auto;border-radius:4px;" /></div>`).join('')}
+    const imgs = includeCharts ? ((b.chartImages && (b.chartImages.percussion || b.chartImages.rubbing)) || {}) : {};
+    const imgEntries = Object.entries(imgs);
+    const imgGrid = imgEntries.length > 0
+      ? `<div class="charts-grid">
+          ${imgEntries.map(([k, url]) => `
+            <div class="chart-box">
+              <div class="chart-lbl">${escapeHtml(k.toUpperCase())}</div>
+              <img src="${url}" alt="Grafico ${escapeHtml(k)}" />
+            </div>
+          `).join('')}
         </div>`
       : '';
 
     return `
-      <article style="border:1px solid #cbd5e1;border-radius:14px;padding:16px;margin-bottom:18px;page-break-inside:avoid;background:#ffffff;">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+      <article class="bell-card">
+        <div class="card-head">
           <div>
-            <span style="font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase;">#${idx + 1} • ${escapeHtml(b.type)} • ${escapeHtml(b.dims)}</span>
-            <h2 style="margin:2px 0 0;font-size:18px;color:#0f172a;">${escapeHtml(b.name)}</h2>
+            <div class="card-meta">#${idx + 1} • ${escapeHtml(b.type)} • ${escapeHtml(b.dims)}</div>
+            <h2 class="card-title">${escapeHtml(b.name)}</h2>
           </div>
-          <div style="text-align:right;background:#fffbeb;border:1px solid #f59e0b;padding:6px 12px;border-radius:10px;">
-            <div style="font-size:10px;color:#92400e;font-weight:700;">VOTO GLOBALE</div>
-            <div style="font-size:20px;font-weight:800;color:#0f172a;">${b.scoreCombined}/100</div>
+          <div class="score-box">
+            <div class="score-lbl">VOTO GLOBALE</div>
+            <div class="score-val">${b.scoreCombined}/100</div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:12px;background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:10px;">
-          <div><strong>Fondamentale f0:</strong><br/>${b.f0Hz.toFixed(2)} Hz (${escapeHtml(b.noteFull)})</div>
-          <div><strong>1° Sovratono f1:</strong><br/>${Number(b.f1Hz).toFixed(1)} Hz (${Number(b.f1Ratio).toFixed(2)}×)</div>
+        <div class="metrics-grid">
+          <div><strong>Fondamentale f₀:</strong><br/>${b.f0Hz.toFixed(2)} Hz (${escapeHtml(b.noteFull)})</div>
+          <div><strong>1° Sovratono f₁:</strong><br/>${Number(b.f1Hz).toFixed(1)} Hz (${Number(b.f1Ratio).toFixed(2)}×)</div>
           <div><strong>Fattore Q &amp; Teff:</strong><br/>Q ${b.qFactor} • ${Number(b.teff_f0 || b.t20_f0).toFixed(1)} s</div>
           <div><strong>Perc / Sfr / Beat:</strong><br/>${b.scorePerc ?? '--'} / ${b.scoreRub ?? '--'} • ${Number(b.beatHz).toFixed(2)} Hz</div>
         </div>
-        <p style="font-size:12.5px;line-height:1.55;color:#1e293b;margin:0;">${escapeHtml(b.judgmentPlain || '')}</p>
+        <p class="judgment-txt">${escapeHtml(b.judgmentPlain || '')}</p>
         ${imgGrid}
       </article>
     `;
   }).join('');
 
-  return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8" /><title>Catalogo Campane Tibetane 2.0 — Roberto Grasso</title></head>
-    <body style="font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#0f172a;">
-      <header style="border-bottom:2px solid #f59e0b;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;">
-        <div>
-          <div style="font-size:11px;font-weight:800;color:#b45309;letter-spacing:1px;">CAMPANE TIBETANE ACOUSTIC LAB PRO 2.0</div>
-          <h1 style="margin:4px 0 0;font-size:24px;">Catalogo Acustico Certificato</h1>
-        </div>
-        <div style="text-align:right;font-size:12px;color:#475569;">Ideazione: <strong>Roberto Grasso</strong><br/>Data: ${dateStr} • ${sorted.length} strumenti</div>
-      </header>
-      ${cardsHtml}
-    </body></html>`;
+  return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8" />
+    <title>Catalogo Campane Tibetane 2.0 — Roberto Grasso</title>
+    <style>
+      @page { size: A4 portrait; margin: 14mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fff; }
+      .doc-header { border-bottom: 2px solid #f59e0b; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+      .doc-kicker { font-size: 11px; font-weight: 800; color: #b45309; letter-spacing: 0.8px; }
+      .doc-title { margin: 3px 0 0; font-size: 22px; color: #0f172a; }
+      .doc-meta { text-align: right; font-size: 12px; color: #475569; }
+      .bell-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; background: #ffffff; }
+      .card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; gap: 10px; }
+      .card-meta { font-size: 11px; font-weight: 700; color: #b45309; text-transform: uppercase; }
+      .card-title { margin: 2px 0 0; font-size: 17px; color: #0f172a; }
+      .score-box { text-align: right; background: #fffbeb; border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 9px; flex-shrink: 0; }
+      .score-lbl { font-size: 9px; color: #92400e; font-weight: 800; }
+      .score-val { font-size: 18px; font-weight: 800; color: #0f172a; }
+      .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 11.5px; background: #f8fafc; padding: 9px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+      .judgment-txt { font-size: 12px; line-height: 1.5; color: #1e293b; margin: 0; }
+      .charts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+      .chart-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px; background: #0f172a; break-inside: avoid; page-break-inside: avoid; }
+      .chart-lbl { font-size: 9px; color: #fbbf24; font-family: monospace; margin-bottom: 3px; }
+      .chart-box img { width: 100%; height: auto; border-radius: 4px; display: block; }
+      @media print {
+        body { max-width: none; padding: 0; }
+        .bell-card { margin-bottom: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="doc-header">
+      <div>
+        <div class="doc-kicker">CAMPANE TIBETANE ACOUSTIC LAB PRO 2.0</div>
+        <h1 class="doc-title">Catalogo Acustico Certificato</h1>
+      </div>
+      <div class="doc-meta">Ideazione: <strong>Roberto Grasso</strong><br/>Data: ${dateStr} • ${sorted.length} strumenti</div>
+    </header>
+    ${cardsHtml}
+  </body></html>`;
+}
+
+function triggerPrintCatalog() {
+  if (archiveItems.length === 0) {
+    showToast('Salva almeno una campana in archivio prima di stampare.', 'warn');
+    return;
+  }
+  const html = buildCatalogDocumentHTML({ includeCharts: true });
+  const modal = document.getElementById('catalog-modal');
+  const iframe = document.getElementById('catalog-iframe');
+
+  if (iframe && modal && !modal.classList.contains('hidden')) {
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      return;
+    } catch (_) {}
+  }
+
+  const printFrame = document.createElement('iframe');
+  printFrame.style.position = 'fixed';
+  printFrame.style.right = '0';
+  printFrame.style.bottom = '0';
+  printFrame.style.width = '0';
+  printFrame.style.height = '0';
+  printFrame.style.border = '0';
+  printFrame.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(printFrame);
+
+  const cleanup = () => {
+    setTimeout(() => {
+      if (printFrame.parentNode) printFrame.parentNode.removeChild(printFrame);
+    }, 1500);
+  };
+
+  printFrame.onload = () => {
+    try {
+      printFrame.contentWindow.focus();
+      printFrame.contentWindow.print();
+    } catch (_) {
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 250);
+      }
+    }
+    cleanup();
+  };
+
+  printFrame.srcdoc = html;
 }
 
 function openCatalogPreviewModal() {
   if (archiveItems.length === 0) { showToast('Salva almeno una campana in archivio prima di generare il catalogo.', 'warn'); return; }
   const modal = document.getElementById('catalog-modal');
   const iframe = document.getElementById('catalog-iframe');
-  if (iframe) iframe.srcdoc = buildCatalogDocumentHTML();
+  if (iframe) iframe.srcdoc = buildCatalogDocumentHTML({ includeCharts: true });
   if (modal) modal.classList.remove('hidden');
 }
 
